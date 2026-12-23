@@ -1,0 +1,22 @@
+# Saberi for Arch Linux and its family (Manjaro, EndeavourOS, CachyOS), from the release's .deb.
+#   makepkg -si
+# For a new version: set pkgver, then `updpkgsums` (pacman-contrib) to fill in the checksums.
+pkgname=saberi-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A tutor that teaches from what you already understand, on your own computer"
+arch=('x86_64' 'aarch64')
+url="https://github.com/edhlz/saberi"
+license=('AGPL-3.0-or-later')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'alsa-lib' 'vulkan-icd-loader')
+optdepends=('claude-code: the tutor through your Claude plan (the default)')
+provides=('saberi')
+conflicts=('saberi')
+source_x86_64=("https://github.com/edhlz/saberi/releases/download/v${pkgver}/Saberi_${pkgver}_amd64.deb")
+source_aarch64=("https://github.com/edhlz/saberi/releases/download/v${pkgver}/Saberi_${pkgver}_arm64.deb")
+sha256sums_x86_64=('04164ce8eff33d0b1c162d60035ed519d55d996441addfb32291e2fdab6b18fc')
+sha256sums_aarch64=('8121d329b8c3f92bb7aa4688e7784e6b1df306279ed904e38594c12b0470504d')
+
+package() {
+  bsdtar -xf data.tar.gz -C "$pkgdir"
+}

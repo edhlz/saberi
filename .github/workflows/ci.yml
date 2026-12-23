@@ -1,0 +1,68 @@
+# Checks every push and pull request: types, translations, the interface's tests and the Rust tests.
+name: CI
+
+on:
+  push:
+    branches: [main, open-source]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VULKAN_SDK_VERSION: "1.4.357.0"
+  BUN_VERSION: "1.4.3"
+  RUST_VERSION: "1.98.0"
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile
+      - name: Tipos
+        run: bun run typecheck
+      - name: Traduções
+        run: bun scripts/i18n.ts --check
+      - name: Testes da interface
+        run: bun run test
+
+      - name: Dependências do Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libasound2-dev libvulkan-dev
+
+      # Dictation's GPU path builds against Vulkan (headers and glslc).
+      - name: Vulkan SDK
+        uses: jakoch/install-vulkan-sdk-action@d17de7e2f5e50efb5d2123efed18497d3c58c533 # v1.7.0
+        with:
+          vulkan_version: ${{ env.VULKAN_SDK_VERSION }}
+          cache: true
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: src-tauri
+          key: ci
+
+      - name: Licenças de terceiros
+        run: bun scripts/licenses.ts --check
+
+      # The window's files must exist for the Rust side to build, even for tests.
+      - run: bun run build
+      - name: Testes do Rust
+        working-directory: src-tauri
+        run: cargo test --lib

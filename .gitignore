@@ -1,0 +1,20 @@
+node_modules
+dist
+# Copied from pdfjs-dist on install (scripts/pdfjs-assets.mjs).
+public/pdfjs
+
+# Secrets and local settings: never in the repository.
+.env
+.env.*
+*.key
+*.pem
+.dev.vars
+
+# Editors and systems
+.DS_Store
+.vscode/
+.idea/
+dist-embed
+
+# Avaliações de design do impeccable, só neste computador
+.impeccable/

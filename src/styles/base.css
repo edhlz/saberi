@@ -1,0 +1,580 @@
+/* Saberi — one dark canvas, a thin rail, and the tutor at the centre: a round
+   robot head shaded with black dithered pixels. The app is monochrome; colour
+   appears only on semantic states (held, now, wrong, practice), in the same
+   marca-texto tones as the site, as fills with dark ink. Every border is graphite. */
+
+:root {
+  --bg: #151517;
+  --rail: #101012;
+  --surface: #1c1c1f;
+  --surface-2: #222225;
+  --surface-3: #2a2a2e;
+  --line: #28282c;
+  --line-2: #35353a;
+  --fg: #ecebe7;
+  --fg-2: #c4c3be;
+  --muted: #96969b;
+  --faint: #8a8a90;
+
+  --hi-dim: #e9e8e4;
+  --hi: #ffffff;
+
+  /* Marca-texto, as on the site: mint held / right, sun now, rose wrong / to review, lilac
+     practice. Dark ink (--on-hl) on them when they're a fill. */
+  --mint: #8fe0bd;
+  --sun: #f3dc55;
+  --rose: #f59ac0;
+  --lilac: #c4adff;
+  --sky: #9cc2ff;
+  --peach: #ffb38a;
+  --on-hl: #151517;
+  --violet: var(--lilac);
+
+  --good: var(--mint);
+  --good-soft: #8fe0bd1a;
+  --bad: var(--rose);
+  --bad-soft: #f59ac01a;
+  --now: var(--sun);
+  --now-soft: #f3dc551a;
+
+  --ink-bg: #101012;
+  --ink-stroke: #f0efeb;
+  --ink-grid: #ffffff0a;
+
+  --font: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  /* Screen titles and the home question, as the site's headings. */
+  --display: "Familjen Grotesk Variable", "Manrope Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: dark;
+
+  /* Type: one scale for the whole app. Body text is 13px or more; 11 and 12 are for
+     labels, tags and meta. Reading text has its own size (--read-scale). */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 24px;
+  --fs-3xl: 28px;
+  --fs-4xl: 34px;
+
+  /* Corners: chips and tags, buttons, fields, cards, panels. Bars keep half their height; pills 999px. */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+  --r-2xl: 18px;
+  /* Two control heights: compact, in bars and beside fields; main, for the action of a page. */
+  --ctl: 32px;
+  --ctl-lg: 40px;
+
+  /* Graphite steps beyond --line-2, and the ink on a light button. */
+  --edge: #2a2a2e;
+  --line-3: #3e3e43;
+  --line-4: #4a4a50;
+  --line-strong: #75757b;
+  /* Keyboard focus and the field being typed in: over 3:1 on every surface and against the
+     resting border. */
+  --focus: #a9a9ae;
+  --on-hi: #111;
+
+  /* Motion: how long, and how it lands. Entrances ease out; things moving on screen ease
+     in-out; exits are short and accelerate away. Nothing frequent runs past --dur-slow. */
+  --dur-instant: 100ms; /* a press, a colour on hover */
+  --dur-fast: 160ms; /* toggles, tooltips, menus */
+  --dur-base: 220ms; /* a message, a popover */
+  --dur-slow: 320ms; /* a panel, a change of screen */
+  --dur-rare: 600ms; /* only for the rare moment */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 500 var(--fs-md)/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+input,
+textarea,
+.md,
+.user-text,
+.thinking-view,
+.graph-card p {
+  user-select: text;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 9px 12px;
+  min-width: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--focus);
+}
+
+textarea {
+  resize: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  /* Even lines, never one word left alone on the last. */
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Read by screen readers, not seen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: var(--fs-sm);
+}
+.error {
+  color: var(--bad);
+}
+.grow {
+  flex: 1;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--r-md);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+/* Without the swipe, the highlight is simply there: only the dark copy of the word shows. */
+@media (prefers-reduced-motion: reduce) {
+  .hl {
+    color: transparent;
+  }
+}
+
+:root[data-reduce-motion] .hl {
+  color: transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--ctl-lg);
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fg-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.btn:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+/* The way in, as a key you press: a lip underneath that it sinks into, as on the site. */
+.btn.primary {
+  color: var(--on-hi);
+  background: var(--fg);
+  border-color: var(--fg);
+  box-shadow:
+    inset 0 -3px 0 #b7b5ad,
+    0 4px 14px #00000055;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.15s;
+}
+.btn.primary:hover:not(:disabled) {
+  color: var(--on-hi);
+  background: #fff;
+}
+.btn.primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 -1px 0 #b7b5ad,
+    0 2px 8px #00000055;
+}
+.btn.primary:disabled {
+  box-shadow: none;
+}
+.btn.small {
+  height: var(--ctl);
+  padding: 0 12px;
+  font-size: var(--fs-sm);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ctl);
+  height: var(--ctl);
+  border-radius: var(--r-md);
+  color: var(--muted);
+}
+.icon-btn:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--surface-2);
+}
+.icon-btn.on {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+
+.link {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 4px;
+}
+.link:hover {
+  color: var(--fg);
+}
+
+/* Segmented control, as in the reference's "Chat Mode / Overview". */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.seg button {
+  height: calc(var(--ctl) - 6px);
+  padding: 0 13px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.seg button:hover {
+  color: var(--fg);
+}
+.seg button.on {
+  color: var(--on-hi);
+  background: var(--fg);
+}
+
+/* Every control answers the hand: colours ease in, and a press sinks it a little. */
+.btn,
+.icon-btn,
+.seg button,
+.chip-btn,
+.menu button,
+.qs-menu button,
+.rail-btn,
+.rail-logo,
+.new-goal,
+.status-pill,
+.q-opt {
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.btn:not(.primary):active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.seg button:active,
+.chip-btn:active,
+.rail-btn:active,
+.rail-logo:active,
+.new-goal:active,
+button.status-pill:active,
+.q-opt:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--dur-instant);
+}
+
+/* .seg with glide() (lib/motion.tsx): one pill slides under the chosen option. The .seg is known
+   by its pill, not by a class: a `class={…}` binding replaces the class list after glide() runs,
+   and the pill would then be placed against the whole screen (a white column while it enters). */
+.seg:has(> .seg-glide) {
+  position: relative;
+  isolation: isolate;
+}
+.seg-glide {
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  border-radius: var(--r-sm);
+  background: var(--fg);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    width var(--dur-base) var(--ease-out);
+}
+.seg:has(> .seg-glide) button.on {
+  background: transparent;
+}
+
+/* A dropdown menu, under its button (or over it, .up). Every screen's menus are this one; a
+   screen's own menu adds a class and overrides from its file, which comes later. */
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: 300px;
+  padding: 6px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  box-shadow: 0 22px 50px #000000b0;
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  color: var(--fg-2);
+}
+.menu button:hover {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+.menu button .mono {
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+.menu.up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+  width: 320px;
+}
+.menu h6 {
+  margin: 10px 10px 4px;
+}
+.menu button.on {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+.menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.menu button > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu .menu-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The motion shared by every screen: a panel popping in, a fade, a small sheet rising. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* A new screen arrives: a short rise from just below. Only on the way in; no fill, so
+   nothing stays transformed (fixed sheets inside must stay fixed to the window). The top bar is
+   the same on every screen: its arrows, search and window buttons stay put, and only what
+   changes in it (the crumbs, a screen's tools) fades in. */
+.stage > .screen > :not(.topbar) {
+  animation: screen-in var(--dur-slow) var(--ease-out);
+}
+.stage > .screen > .topbar > :not(.nav-arrows, .grow, .qs, .traffic, .win-btns) {
+  animation: screen-fade var(--dur-slow) var(--ease-out);
+}
+@keyframes screen-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ctl);
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.status-pill:not(:has(b)) {
+  padding-right: 12px;
+}
+button.status-pill:hover {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+/* A status isn't something to press, so it has no box: the dot and the word. */
+span.status-pill {
+  padding: 0 4px;
+  border-color: transparent;
+  background: none;
+  font-weight: 500;
+  color: var(--muted);
+}
+.status-pill.mono {
+  font: var(--fs-xs) var(--mono);
+  color: var(--muted);
+}
+.status-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.status-pill i.live {
+  background: var(--good);
+  box-shadow: 0 0 0 3px var(--good-soft);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.status-pill i.teach,
+.status-pill i.plan {
+  background: var(--now);
+}
+.status-pill i.practice {
+  background: var(--violet);
+}
+.status-pill i.done {
+  background: var(--good);
+}
+.status-pill b {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  font: 600 var(--fs-2xs) var(--mono);
+  color: var(--fg);
+  background: var(--surface-3);
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}

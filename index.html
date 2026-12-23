@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" href="/mark.svg" />
+    <meta name="theme-color" content="#151517" />
+    <title>Saberi</title>
+    <meta name="color-scheme" content="dark" />
+    <!-- The canvas's colour before the styles load, so starting up or reloading into another
+         language doesn't flash white (src/styles/base.css --bg). -->
+    <style>
+      html,
+      body {
+        background: #151517;
+        color-scheme: dark;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+[env]
+# whisper.cpp tunes itself to the CPU it's built on by default, and that build
+# crashes on older ones. A fixed baseline instead: AVX2 and FMA, on nearly every
+# x86 PC since 2015, and as fast here (the dictation code has no AVX-512 paths worth it).
+GGML_NATIVE = "OFF"
+GGML_AVX = "ON"
+GGML_AVX2 = "ON"
+GGML_FMA = "ON"
+GGML_F16C = "ON"

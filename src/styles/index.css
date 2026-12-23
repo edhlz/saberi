@@ -1,0 +1,18 @@
+/* The app's styles: here what every screen shares, and each screen's own next to it
+   (src/screens/<screen>/). They are read in this order, which is the order the rules had in one
+   file: a later file can override an earlier one, so keep it. A block in the tutor's messages
+   keeps its styles in its own folder (src/blocks/). */
+@import "./base.css";
+@import "../screens/graph/graph.css";
+@import "./shell.css";
+@import "./search.css";
+@import "../screens/home/home.css";
+@import "../screens/session/session.css";
+@import "../screens/library/library.css";
+@import "./ink-pad.css";
+@import "../screens/settings/settings.css";
+@import "./drawer.css";
+@import "../screens/review/review.css";
+@import "../screens/exam/exam.css";
+@import "../screens/progress/progress.css";
+@import "./print.css";

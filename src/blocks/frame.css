@@ -1,0 +1,76 @@
+/* The frame every block in a message shares (Frame.tsx): a box with a head (icon, title, actions)
+   and a foot (where it is, the note, the way through). */
+
+.model-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-md);
+  line-height: 1.3;
+}
+.model-head .mono {
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+}
+.model-head .faint {
+  color: var(--muted);
+}
+.model-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.model-foot p {
+  flex: 1 1 300px;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+.model-foot p .mono {
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+}
+.model-foot .md p {
+  margin: 0;
+}
+.model-nav {
+  display: flex;
+  gap: 6px;
+}
+.kx-frame {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.model-head > svg {
+  flex: none;
+  color: var(--fg-2);
+}
+.kx-title {
+  font-weight: 650;
+  min-width: 0;
+}
+.kx-title p {
+  margin: 0;
+}
+/* A head button that stays on (Cotas, Tabela): lit like the step that's showing. */
+.model-head .kx-toggle.on {
+  color: var(--sun);
+  border-color: #f3dc5555;
+  background: var(--now-soft);
+}

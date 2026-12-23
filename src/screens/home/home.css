@@ -1,0 +1,1095 @@
+/* The home screen (Home, HomeBoard, Welcome). */
+
+.hero {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 4vh 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* The mascot's glow lives on the whole screen, behind the top bar and sub-bar,
+   so the scroll area can't clip it. */
+.home-screen {
+  position: relative;
+  overflow: hidden;
+}
+.home-screen > * {
+  position: relative;
+  z-index: 1;
+}
+/* The top bar's search menu opens over the rest of the screen. */
+.home-screen > .topbar {
+  z-index: 2;
+}
+/* Blurred as a whole so the cone's edges go soft; the cone itself is the ::before, with fine
+   noise so the faint gradient doesn't band. It sits behind the top bar, so nothing clips it. */
+.home-screen > .home-beam {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: -60px;
+  width: 560px;
+  height: calc(4vh + 330px);
+  transform: translateX(-50%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+.home-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(transparent, #ffffff14 25%, #ffffff08 75%, transparent);
+  clip-path: polygon(42% 0, 58% 0, 88% 100%, 12% 100%);
+}
+.hero-mascot {
+  position: relative;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  cursor: default;
+}
+/* The pool of light it stands in. */
+.hero-mascot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -14px;
+  width: 220px;
+  height: 34px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff1a, #ffffff07 60%, transparent);
+  pointer-events: none;
+}
+.greet {
+  margin: 0;
+  font-size: var(--fs-lg);
+  color: var(--muted);
+}
+.hero h1 {
+  margin-top: 6px;
+  font: 700 40px/1.05 var(--display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-align: center;
+}
+/* The marca-texto on the question's word: a yellow bar slides under it while a dark copy
+   of the word is uncovered at the same pace (not background-clip: text, which some
+   browsers ignore per layer). Once covered, the light copy goes, so no edge shows. */
+.hl {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  /* Room inside so no letter meets the edge, and outside so the "?" after it doesn't touch it. */
+  padding: 0 0.14em;
+  margin: 0 0.04em;
+  animation: hl-covered 0s 1.05s forwards;
+}
+@keyframes hl-covered {
+  to {
+    color: transparent;
+  }
+}
+.hl::before,
+.hl::after {
+  animation: 0.7s 0.35s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.hl::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.04em 0 -0.02em;
+  border-radius: 0.06em 0.18em 0.08em 0.2em;
+  background: var(--sun);
+  transform-origin: left;
+  animation-name: hl-bar;
+}
+.hl::after {
+  content: attr(data-word);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: var(--on-hl);
+  animation-name: hl-ink;
+}
+@keyframes hl-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hl-ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.lede {
+  max-width: 480px;
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+.setup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #f3dc5540;
+  background: var(--now-soft);
+  color: var(--now);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.setup:hover {
+  border-color: #f3dc5580;
+}
+
+/* Prompt boxes: a quiet grey edge, a shade off the canvas. */
+.prompt,
+.composer .row {
+  border-radius: var(--r-xl);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  transition: border-color 0.2s;
+}
+.prompt:focus-within,
+.composer .row:focus-within {
+  border-color: var(--focus);
+}
+.prompt {
+  width: 100%;
+  margin-top: 30px;
+  box-shadow: 0 20px 60px #00000080;
+}
+.prompt textarea {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  max-height: 220px;
+  field-sizing: content;
+  padding: 16px 18px 6px;
+  border: 0;
+  background: none;
+  font-size: var(--fs-lg);
+}
+.prompt-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 10px 12px;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ctl);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--fg-2);
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chip-btn:hover {
+  color: var(--fg);
+  border-color: var(--line-2);
+}
+.hint {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  margin-right: 6px;
+}
+.send,
+.btn.send {
+  display: grid;
+  place-items: center;
+  width: var(--ctl);
+  height: var(--ctl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  color: var(--on-hi);
+  background: var(--fg);
+  box-shadow: inset 0 -2px 0 #b7b5ad;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.15s;
+}
+.send:active:not(:disabled),
+.btn.send:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 #b7b5ad;
+}
+.send:hover:not(:disabled),
+.btn.send:hover:not(:disabled) {
+  color: #000;
+  background: #fff;
+}
+.send:disabled,
+.btn.send:disabled {
+  opacity: 1;
+  color: var(--faint);
+  background: var(--surface-3);
+  box-shadow: none;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+
+/* First visit: what the learner studies for, in place of the prompt. */
+.welcome {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: welcome-in 0.25s ease;
+}
+.welcome h1 {
+  margin-top: 18px;
+}
+.welcome .lede {
+  max-width: 460px;
+}
+.welcome-areas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 26px;
+  text-align: left;
+}
+.welcome-area {
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.welcome-area:last-child {
+  grid-column: 1 / -1;
+}
+.welcome-area:hover,
+.welcome-area:focus-visible {
+  border-color: var(--line-2);
+  transform: translateY(-1px);
+}
+.welcome-area .tile {
+  flex: none;
+  color: var(--fg-2);
+  background: var(--surface-3);
+  box-shadow: none;
+}
+.welcome-area:hover .tile {
+  color: var(--on-hi);
+  background: var(--fg);
+}
+.welcome-area > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.welcome-area b {
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.welcome-area span span {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.welcome-skip {
+  margin-top: 18px;
+  font-size: var(--fs-sm);
+  color: var(--faint);
+}
+.welcome-more {
+  width: 100%;
+  margin-top: 24px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  text-align: left;
+}
+.welcome-more:focus-within {
+  border-color: var(--focus);
+}
+.welcome-more textarea {
+  display: block;
+  width: 100%;
+  padding: 16px 18px 6px;
+  border: 0;
+  background: none;
+  font-size: var(--fs-md);
+}
+.welcome-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.welcome-note {
+  margin: 12px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 560px) {
+  .welcome-areas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chip-btn.on {
+  color: var(--fg);
+  border-color: var(--line-2);
+  background: var(--surface-3);
+}
+
+/* The attached document, above the goal text. */
+.goal-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 8px 0;
+  padding: 8px 6px 8px 8px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.goal-doc-icon,
+.doc-cover span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 36px;
+  border-radius: 5px 9px 5px 5px;
+  background: var(--fg);
+  color: var(--on-hi);
+  font: 700 9px var(--mono);
+  letter-spacing: 0.04em;
+}
+.goal-doc-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.goal-doc-text b {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goal-doc-text span {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.goal-doc + .goal-doc {
+  margin-top: 6px;
+}
+.goal-docs-note {
+  margin: 6px 10px 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.chip-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-sm);
+  background: var(--fg);
+  color: var(--bg);
+  font: 700 var(--fs-2xs)/16px var(--mono);
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .hero h1 {
+    font-size: var(--fs-3xl);
+  }
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: 16px;
+  /* Each column as tall as what it holds: no empty card beside a long one. */
+  align-items: start;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 32px 56px;
+}
+.board-col {
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.board-col > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 6px;
+}
+.board-col h2 {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--fg);
+}
+.board-col header .link,
+.board-aside {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.continue {
+  padding: 0 6px 6px;
+}
+.continue > header {
+  padding-inline: 10px;
+}
+.board-sub {
+  padding: 12px 10px 4px;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--faint);
+}
+.cont-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-md);
+  transition: background 0.12s;
+}
+.cont-row:hover {
+  background: var(--surface-2);
+}
+.cont-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  text-align: left;
+}
+.cont-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cont-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cont-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cont-subject {
+  padding: 0 7px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-2xs);
+  line-height: 18px;
+  color: var(--fg-2);
+  border: 1px solid var(--line-2);
+}
+.cont-bar {
+  flex: none;
+  width: 72px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.cont-bar i {
+  display: block;
+  height: 100%;
+  background: var(--fg-2);
+}
+.cont-del {
+  flex: none;
+  margin-right: 6px;
+  opacity: 0;
+}
+.cont-row:hover .cont-del,
+.cont-del:focus-visible {
+  opacity: 1;
+}
+.starter-row {
+  width: 100%;
+  gap: 12px;
+  padding: 11px 12px;
+  color: var(--muted);
+  text-align: left;
+}
+.starter-row .cont-title {
+  flex: 1;
+  font-weight: 500;
+  color: var(--fg-2);
+}
+.starter-row .go {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.starter-row:hover .go,
+.starter-row:focus-visible .go {
+  opacity: 1;
+}
+.starter-row:hover .cont-title {
+  color: var(--fg);
+}
+
+.today {
+  padding-bottom: 16px;
+}
+.today-streak {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 16px 0;
+}
+.today-streak b {
+  font-size: var(--fs-lg);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.today-streak p {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.streak-flame {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  color: var(--faint);
+  background: var(--surface-3);
+}
+.streak-flame.lit {
+  color: var(--on-hi);
+  background: var(--fg);
+  box-shadow: 0 0 22px #ffffff26;
+}
+.today-map {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  margin: 16px 16px 14px;
+}
+.today-map > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.today-map i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.today-map .l0 {
+  background: var(--surface-3);
+}
+.today-map .l1 {
+  background: #ffffff30;
+}
+.today-map .l2 {
+  background: #ffffff5c;
+}
+.today-map .l3 {
+  background: #ffffff9c;
+}
+.today-map .l4 {
+  background: #ffffffe6;
+}
+.today-map i.future {
+  visibility: hidden;
+}
+.today-map i.now {
+  outline: 1.5px solid var(--fg-2);
+  outline-offset: 1px;
+}
+.today-review {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 20px);
+  margin: 0 10px;
+  padding: 11px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  text-align: left;
+  transition: border-color 0.12s;
+}
+/* The notebook of mistakes: open misconceptions, each closable, and a way to practise them. */
+.mistakes {
+  margin: 12px 10px 0;
+  padding: 12px 12px 10px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+}
+.mistakes h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--fg-2);
+}
+.mistakes-fixed {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--mint);
+}
+.mistakes-empty {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.mistake-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.mistake-row > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 10px;
+  border-left: 2px solid var(--peach);
+}
+.mistake-row b {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--fg);
+}
+.mistake-row small {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.mistakes-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mistakes-actions .btn {
+  margin-left: auto;
+}
+
+/* Confidence against right answers: one bar per level, the share it got right. */
+.calib {
+  margin: 12px 10px 0;
+  padding: 12px 12px 10px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+}
+.calib h3 {
+  margin-bottom: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--fg-2);
+}
+.calib-row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 3em;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.calib-row b {
+  font: 600 var(--fs-xs) var(--mono);
+  color: var(--fg-2);
+  text-align: right;
+}
+.calib-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.calib-bar i {
+  display: block;
+  height: 100%;
+  background: var(--fg-2);
+}
+.calib p {
+  margin-top: 8px;
+  font-size: var(--fs-xs);
+  color: var(--fg-2);
+}
+.calib small {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+.today-review:hover {
+  border-color: var(--line-2);
+}
+.today-review > span:first-of-type {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.today-review b {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--fg-2);
+}
+.today-review.due b {
+  color: var(--fg);
+}
+.today-review small {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.today-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--ctl);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--on-hi);
+  background: var(--fg);
+  box-shadow: inset 0 -2px 0 #b7b5ad;
+}
+@media (max-width: 900px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The goal box: the model is picked in Settings, and Enter needs no hint on a phone keyboard. */
+  .prompt-bar > .chip-btn:first-child,
+  .prompt-bar .hint {
+    display: none;
+  }
+  /* The tools scroll sideways; the fading edge says there is more. A gradient over the edge, not
+     a mask: a mask would clip the menus too, which open from here as sheets. */
+  .subbar {
+    gap: 8px;
+    padding: 6px 12px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subbar::after {
+    content: "";
+    position: sticky;
+    right: -12px;
+    flex: none;
+    align-self: stretch;
+    width: 28px;
+    /* At the bar's end: over the tools only while they run past it, never over the last one. */
+    margin: -6px -12px -8px auto;
+    background: linear-gradient(90deg, transparent, var(--bg));
+    pointer-events: none;
+  }
+  .subbar::-webkit-scrollbar {
+    display: none;
+  }
+  .subbar .board-pill {
+    display: inline-flex;
+  }
+  /* One gutter for every screen: 16px. */
+  .hero,
+  .settings-inner,
+  .library-inner,
+  .review-inner {
+    padding-inline: 16px;
+  }
+  /* Home: the drawer lists what's running; the bar keeps learn or practice. */
+  .home-screen .subbar .seg {
+    display: flex;
+  }
+  .home-screen .subbar .status-pill {
+    display: none;
+  }
+  .cont-bar {
+    width: 36px;
+  }
+}
+
+/* The calibration card, once there's enough to show: it fades in and its bars fill. */
+.calib {
+  animation: msg-in var(--dur-slow) var(--ease-out);
+}
+.calib-bar i {
+  transform-origin: left;
+  animation: bar-fill var(--dur-rare) var(--ease-out) 120ms both;
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.today-exams {
+  display: grid;
+  gap: 6px;
+  margin: 0 10px 8px;
+}
+.today-exam {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--sky);
+  text-align: left;
+  transition: border-color 0.12s;
+}
+.today-exam.near {
+  color: var(--sun);
+}
+.today-exam:hover {
+  border-color: var(--line-2);
+}
+.today-exam > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.today-exam b {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--fg);
+}
+.today-exam small {
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.exam .empty-state,
+.progress .empty-state {
+  position: static;
+  pointer-events: auto;
+  margin: 56px auto;
+}
+.today-exam-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 20px);
+  margin: 8px 10px 0;
+  padding: 9px 12px;
+  border-radius: var(--r-lg);
+  border: 1px dashed var(--line-2);
+  background: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--fg-2);
+  text-align: left;
+}
+.today-exam-link .go {
+  margin-left: auto;
+  color: var(--faint);
+}
+.today-exam-link:hover {
+  border-color: var(--line-3);
+  color: var(--fg);
+}
+
+/* Connecting the tutor (Connect.tsx): the welcome's frame, two steps in a box, the other ways under it. */
+.connect-box {
+  width: 100%;
+  margin-top: 24px;
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  text-align: left;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.connect-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.connect-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.connect-steps b {
+  font-weight: 650;
+}
+.connect-steps p {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.connect-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 var(--fs-xs) / 1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.connect-steps li:first-child:not(.done) .connect-dot,
+.connect-steps li.now .connect-dot {
+  color: var(--now);
+  background: var(--now-soft);
+  border-color: transparent;
+}
+.connect-steps li.done .connect-dot {
+  color: var(--good);
+  background: var(--good-soft);
+  border-color: transparent;
+}
+.connect-log {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--rail);
+  font: var(--fs-xs) / 1.6 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.connect-url {
+  display: block;
+  margin-top: 4px;
+  color: var(--fg);
+  user-select: all;
+}
+.connect-code {
+  display: flex;
+  gap: 8px;
+}
+.connect-code input {
+  flex: 1;
+  min-width: 0;
+  height: var(--ctl);
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.connect-error {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--bad);
+}
+.connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.connect-or {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.connect-or::before,
+.connect-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.connect-alts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.connect-alts .welcome-area:last-child {
+  grid-column: auto;
+}
+@media (max-width: 560px) {
+  .connect-alts {
+    grid-template-columns: 1fr;
+  }
+}

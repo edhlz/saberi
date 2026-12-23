@@ -1,0 +1,343 @@
+/* The ink pad, the board you draw on in a session (InkPad). */
+
+.inkpad {
+  position: relative;
+  flex: none;
+  width: 0;
+  transition: width 0.24s var(--ease-out);
+  z-index: 2;
+}
+.inkpad.open {
+  width: var(--ink-w);
+}
+.inkpad-body {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ink-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--ink-bg);
+  border-left: 1px solid var(--line);
+  visibility: hidden;
+  transition: visibility 0s linear 0.24s;
+}
+.inkpad.open .inkpad-body {
+  visibility: visible;
+  transition: none;
+}
+.inkpad-handle {
+  position: absolute;
+  left: -38px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 32px;
+  padding: 12px 0;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--fg-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.inkpad-handle span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.inkpad-handle:hover {
+  color: var(--fg);
+}
+.inkpad-handle .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hi-dim);
+}
+.inkpad-handle.attention {
+  color: var(--on-hi);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--hi), var(--hi-dim));
+  box-shadow: 0 8px 22px #ffffff1f;
+  animation: nudge 1.6s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translate(0, -50%);
+  }
+  50% {
+    transform: translate(-4px, -50%);
+  }
+}
+.inkpad-resize {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 3;
+}
+.inkpad:not(.open) .inkpad-resize {
+  display: none;
+}
+.inkpad {
+  order: 2;
+}
+.inkpad.left {
+  order: 0;
+}
+.inkpad.left .inkpad-body {
+  border-left: none;
+  border-right: 1px solid var(--line);
+}
+.inkpad.left .inkpad-handle {
+  left: auto;
+  right: -38px;
+  z-index: 3;
+}
+.inkpad.left .inkpad-handle span {
+  transform: none;
+}
+.inkpad.left .inkpad-handle.attention {
+  animation-name: nudge-right;
+}
+@keyframes nudge-right {
+  0%,
+  100% {
+    transform: translate(0, -50%);
+  }
+  50% {
+    transform: translate(4px, -50%);
+  }
+}
+.inkpad.left .inkpad-resize {
+  left: auto;
+  right: -3px;
+}
+.inkpad-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 10px;
+  padding: 4px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.inkpad-toolbar .tb {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+}
+.inkpad-toolbar .tb:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.inkpad-toolbar .tb.on {
+  color: var(--on-hi);
+  background: var(--fg);
+}
+.inkpad-toolbar .tb.danger:hover:not(:disabled) {
+  color: var(--bad);
+}
+.inkpad-toolbar .tb.size i {
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
+}
+.inkpad-toolbar .tb.size {
+  width: 26px;
+}
+.inkpad-toolbar .sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--line-2);
+}
+.swatch {
+  width: 18px;
+  height: 18px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.swatch.on {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--c);
+}
+.inkpad-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.inkpad-canvas canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.inkpad-canvas canvas.live {
+  touch-action: none;
+  cursor: crosshair;
+}
+.inkpad-canvas canvas.live.erasing {
+  cursor: cell;
+}
+.inkpad-canvas canvas.live.panning {
+  cursor: grab;
+}
+.inkpad-canvas canvas.live.panning:active {
+  cursor: grabbing;
+}
+.ink-help {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+}
+.ink-help-btn {
+  display: grid;
+  place-items: center;
+  width: var(--ctl);
+  height: var(--ctl);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ink-help-btn:hover,
+.ink-help-btn.on {
+  color: var(--fg);
+  border-color: var(--line-2);
+}
+.ink-help-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: 330px;
+  padding: 10px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  box-shadow: 0 22px 50px #000000b0;
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.ink-help-pop h6 {
+  margin: 2px 4px 8px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.ink-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+  color: var(--fg-2);
+}
+.ink-help-row .keys {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.ink-help-pop p {
+  margin: 8px 4px 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.inkpad-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 260px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--faint);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .inkpad:not(.open) .inkpad-handle {
+    display: none;
+  }
+  /* The board: a tab on the edge, then the whole screen, over the top bar and the tabs. */
+  .inkpad,
+  .inkpad.open {
+    position: static;
+    z-index: auto;
+    width: 0;
+  }
+  .inkpad-handle,
+  .inkpad.left .inkpad-handle {
+    position: fixed;
+    left: auto;
+    right: 0;
+    top: 38%;
+    z-index: 40;
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+  }
+  .inkpad.open .inkpad-handle {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    transform: none;
+    z-index: 71;
+    flex-direction: row;
+    width: auto;
+    padding: 0 12px;
+    height: 36px;
+    border-right: 1px solid var(--line-2);
+    border-radius: var(--r-md);
+  }
+  .inkpad.open .inkpad-handle > svg,
+  .inkpad.open .inkpad-handle span {
+    display: none;
+  }
+  .inkpad.open .ih-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .inkpad-body,
+  .inkpad.left .inkpad-body {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    width: auto;
+    border: 0;
+  }
+  .inkpad-toolbar {
+    padding-right: 110px;
+    overflow-x: auto;
+  }
+  .inkpad-resize {
+    display: none;
+  }
+  input,
+  textarea,
+  select {
+    font-size: var(--fs-lg) !important;
+  }
+}

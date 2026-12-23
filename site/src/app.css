@@ -1,0 +1,212 @@
+/* The app's own tokens: one graphite canvas and grey lines; colour only as highlighter,
+   on what it marks. */
+:root {
+  --bg: #151517;
+  --surface: #1c1c1f;
+  --surface-2: #222225;
+  --surface-3: #2a2a2e;
+  --line: #28282c;
+  --line-2: #35353a;
+  --fg: #ecebe7;
+  --fg-2: #c4c3be;
+  --muted: #96969b;
+  --faint: #8a8a90;
+
+  /* Marca-texto: fills, never borders, with dark ink on them. Sun, mint and rose mean being
+     learned, held and needs review; sky, lilac and peach only tell the exams apart. */
+  --sun: #f3dc55;
+  --mint: #8fe0bd;
+  --rose: #f59ac0;
+  --sky: #9cc2ff;
+  --lilac: #c4adff;
+  --peach: #ffb38a;
+  --on-hl: #151517;
+  /* The states, in the same family: right / held, now / partly, wrong. */
+  --good: var(--mint);
+  --now: var(--sun);
+  --bad: var(--rose);
+
+  --font: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --display: "Familjen Grotesk Variable", "Manrope Variable", system-ui, sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --page: 1120px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 500 15px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #ffffff66;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* The skip link's target (lib/Nav.svelte): focused so Tab carries on from there, not a control. */
+main:focus {
+  outline: none;
+}
+kbd {
+  font: 500 11px var(--mono);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line-2);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+/* Prices are written once per currency (lib/Money.svelte); <html data-cur> picks the one shown. */
+.cur {
+  display: none;
+}
+html[data-cur="brl"] .cur[data-cur="brl"],
+html[data-cur="usd"] .cur[data-cur="usd"],
+html[data-cur="eur"] .cur[data-cur="eur"] {
+  display: inline;
+}
+
+/* Headings break into even lines, never one word left alone on the last. */
+.display,
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+/* Section titles: Familjen Grotesk in sentence case. Only the hero's question shouts. */
+.display {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+/* The one word a title turns on, marked like a student's highlighter: dark ink on yellow,
+   a little crooked at the ends. */
+.display mark {
+  /* Room inside so no letter meets the edge, and outside so the next word or "?" doesn't touch it. */
+  padding: 0.02em 0.14em 0.06em;
+  margin: 0 0.04em;
+  /* As a block one line tall: inline, the bar would take the font's full height and cover
+     the bottom of the line above in these tight titles. */
+  display: inline-block;
+  line-height: 1;
+  border-radius: 0.06em 0.18em 0.08em 0.2em;
+  color: var(--on-hl);
+  background: var(--sun);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.eyebrow {
+  font: 600 11.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.wrap {
+  width: min(var(--page), 100% - 32px);
+  margin: 0 auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--fg-2);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.15s;
+}
+.btn:hover {
+  color: var(--fg);
+  border-color: #4a4a50;
+}
+/* The way in, as a key you press: a lip underneath that it sinks into. */
+.btn.primary {
+  color: var(--on-hl);
+  border-color: var(--fg);
+  background: var(--fg);
+  box-shadow:
+    inset 0 -3px 0 #b7b5ad,
+    0 6px 18px #00000055;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.15s;
+}
+.btn.primary:hover {
+  background: #fff;
+}
+.btn.primary:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 -1px 0 #b7b5ad,
+    0 3px 10px #00000055;
+}
+.btn.small {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+/* Icon tiles, as on the app's cards. */
+.tile {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+.tile.grey {
+  background: #3e3e43;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

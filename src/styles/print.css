@@ -1,0 +1,56 @@
+/* Printing a session: only the conversation goes on paper. */
+
+@media print {
+  .side-notes {
+    display: none !important;
+  }
+  :root {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #f3f3f3;
+    --surface-3: #e6e6e6;
+    --line: #dddddd;
+    --line-2: #cccccc;
+    --fg: #111111;
+    --fg-2: #222222;
+    --muted: #555555;
+    --faint: #777777;
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root,
+  .app,
+  .stage,
+  .screen,
+  .session-body,
+  .chat,
+  .scroller {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #fff !important;
+  }
+  .rail,
+  .drawer,
+  .topbar,
+  .subbar,
+  .side-map,
+  .composer,
+  .toasts,
+  .resume,
+  .pv {
+    display: none !important;
+  }
+  .msg {
+    break-inside: avoid;
+  }
+  .md [class^="tk-"],
+  .msg.assistant .md strong {
+    color: inherit;
+    background: none;
+  }
+  .lesson-head {
+    padding: 0 0 12px;
+  }
+}

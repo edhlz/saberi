@@ -1,0 +1,168 @@
+/* Chess boards (kx-chess). */
+
+/* While the board's code loads (the first board of a visit): its space, so nothing below jumps. */
+.chess-loading {
+  height: min(440px, 70vw);
+  max-width: 100%;
+}
+.chess:focus-visible {
+  outline: 2px solid var(--line-3);
+  outline-offset: 2px;
+}
+.chess-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px;
+}
+.chess-board {
+  flex: 1 1 300px;
+  max-width: 440px;
+}
+.chess-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.sq-light {
+  fill: #d8d3c6;
+}
+.sq-dark {
+  fill: #8d8678;
+}
+.sq-last {
+  fill: var(--sun);
+  opacity: 0.42;
+}
+.sq-mark {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 6;
+}
+.sq-check {
+  fill: var(--rose);
+  opacity: 0.7;
+}
+.chess-coord {
+  font: 600 22px var(--mono);
+}
+.chess-coord.on-light {
+  fill: #8d8678;
+}
+.chess-coord.on-dark {
+  fill: #d8d3c6;
+}
+.chess-piece {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", serif;
+  font-size: 78px;
+  stroke-width: 2.4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.chess-piece.white {
+  fill: #fbfaf7;
+  stroke: #1b1b1d;
+}
+.chess-piece.black {
+  fill: #1b1b1d;
+  stroke: #fbfaf7;
+  stroke-width: 1.2px;
+}
+.chess-arrow {
+  stroke: var(--sun);
+  stroke-width: 15;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.chess-arrow-head {
+  fill: var(--sun);
+}
+/* What the arrow means (kx-chess "arrows": [from, to, kind]). */
+.chess-arrow.threat { stroke: var(--rose); }
+.chess-arrow-head.threat { fill: var(--rose); }
+.chess-arrow.plan { stroke: var(--sky); }
+.chess-arrow-head.plan { fill: var(--sky); }
+.chess-arrow.defense { stroke: var(--mint); }
+.chess-arrow-head.defense { fill: var(--mint); }
+/* A piece goes from its square to the next as the learner steps through; a taken one fades. */
+.chess-piece-at {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s ease;
+}
+.chess-piece-at.gone {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chess-piece-at {
+    transition: none;
+  }
+}
+.chess-side {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chess-moves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  max-height: 220px;
+  overflow: auto;
+}
+.chess-moves li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.chess-moves button {
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.chess-moves button.mono {
+  font-family: var(--mono);
+}
+.chess-moves button:hover {
+  background: var(--surface-2);
+}
+.chess-moves button.on {
+  background: var(--now-soft);
+  border-color: #f3dc5555;
+}
+.chess-num {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  padding-left: 4px;
+}
+.chess-note {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+.chess-note p {
+  margin: 0;
+}
+.chess-state {
+  margin: 0;
+  font-weight: 650;
+  color: var(--rose);
+}
+.chess-illegal {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}

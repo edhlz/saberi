@@ -1,0 +1,206 @@
+# Builds the installers on each system and publishes them on the two update channels the app
+# follows (src-tauri/src/update.rs):
+#
+#   git push origin main                           rolling: replaces the "rolling" pre-release
+#   git tag v0.2.0 && git push origin v0.2.0      stable: publishes the v0.2.0 Release
+#   Actions › Instaladores › Run workflow          builds only, to try a change
+#
+# Each Release carries a latest.json the app reads to offer the update. Updates are signed:
+# TAURI_SIGNING_PRIVATE_KEY (the contents of the key file from `bun tauri signer generate`) and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD are secrets; without them the installers are built but the
+# app is not offered them. The public key is plugins.updater.pubkey in src-tauri/tauri.conf.json.
+#
+# Optional secrets, for macOS without the "unidentified developer" warning: APPLE_CERTIFICATE,
+# APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID.
+name: Instaladores
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  VULKAN_SDK_VERSION: "1.4.357.0"
+  # whisper.cpp needs macOS 10.15 (std::filesystem); matches bundle.macOS.minimumSystemVersion.
+  MACOSX_DEPLOYMENT_TARGET: "10.15"
+  BUN_VERSION: "1.4.3"
+  RUST_VERSION: "1.98.0"
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported Ubuntu, so the packages run on older glibc too.
+          - { runner: ubuntu-22.04, target: linux-x86_64, rust: x86_64-unknown-linux-gnu }
+          # ARM64 Linux: Raspberry Pi 5, ARM laptops and servers.
+          - { runner: ubuntu-22.04-arm, target: linux-aarch64, rust: aarch64-unknown-linux-gnu }
+          - { runner: windows-2022, target: windows-x86_64, rust: x86_64-pc-windows-msvc }
+          - { runner: macos-15, target: darwin-aarch64, rust: aarch64-apple-darwin }
+          # Intel Macs, built on an Apple Silicon runner.
+          - { runner: macos-15, target: darwin-x86_64, rust: x86_64-apple-darwin }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tag e versão do app
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          app=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          [ "v$app" = "$GITHUB_REF_NAME" ] || { echo "A tag $GITHUB_REF_NAME não é a versão do app (v$app). Suba a versão em src-tauri/tauri.conf.json."; exit 1; }
+
+      - name: Dependências do Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libasound2-dev xdg-utils libvulkan-dev
+
+      # Dictation's GPU path builds against Vulkan (headers and glslc); macOS uses Metal, and ARM
+      # Linux runs it on the CPU (src-tauri/Cargo.toml).
+      - name: Vulkan SDK
+        if: runner.os != 'macOS' && runner.arch != 'ARM64'
+        uses: jakoch/install-vulkan-sdk-action@d17de7e2f5e50efb5d2123efed18497d3c58c533 # v1.7.0
+        with:
+          vulkan_version: ${{ env.VULKAN_SDK_VERSION }}
+          cache: true
+
+      # whisper.cpp builds its Vulkan shader generator as a nested CMake project, which the
+      # Visual Studio generator can't give a compiler: build with Ninja inside the MSVC environment.
+      - name: Ambiente do MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+      - name: CMake com Ninja, o link.exe do MSVC e caminhos curtos
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+          # whisper.cpp's nested build nests deep enough to pass Windows' 260-character paths.
+          echo "CARGO_TARGET_DIR=C:/t" >> "$GITHUB_ENV"
+          # Git Bash's own coreutils `link` comes before MSVC's link.exe on the PATH.
+          rm -f /usr/bin/link
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: ${{ matrix.rust }}
+
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+
+      - run: bun install --frozen-lockfile
+
+      - name: Canal e versão
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then channel=stable
+          elif [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then channel=rolling
+          else channel=none; fi
+          node scripts/release.mjs conf "$channel" > ci.conf.json
+          echo "Canal: $channel"; cat ci.conf.json
+
+      - name: Build
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Empty Apple variables would make Tauri try to sign with nothing: drop them.
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
+            [ -n "${!v}" ] || unset "$v"
+          done
+          bun tauri build --target ${{ matrix.rust }} --config ci.conf.json
+
+      - name: Juntar os pacotes
+        shell: bash
+        run: |
+          out="out/${{ matrix.target }}"
+          bundle="${CARGO_TARGET_DIR:-src-tauri/target}/${{ matrix.rust }}/release/bundle"
+          mkdir -p "$out"
+          find "$bundle" -maxdepth 2 -type f \( \
+            -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' -o -name '*.msi' -o -name '*.dmg' \
+            -o -name '*.AppImage.sig' -o -name '*-setup.exe.sig' \) \
+            -exec cp {} "$out/" \;
+          # The macOS update is the .app in a tarball, the same name on both chips: named per target.
+          for f in "$bundle"/macos/*.app.tar.gz "$bundle"/macos/*.app.tar.gz.sig; do
+            [ -e "$f" ] && cp "$f" "$out/Saberi_${{ matrix.target }}.app.tar.gz${f##*.app.tar.gz}"
+          done
+          ls -la "out/${{ matrix.target }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: saberi-${{ matrix.target }}
+          path: out/${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 30
+
+  # Publishes what was built even when one system failed, so a broken target doesn't hold back
+  # the others; the failed one shows in the run. A tag is a stable Release; a push to main
+  # replaces the "rolling" pre-release, which the app's rolling channel follows.
+  release:
+    needs: build
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.event_name == 'push')) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts
+            src-tauri/tauri.conf.json
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release
+
+      - name: latest.json
+        env:
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then channel=stable tag="$GITHUB_REF_NAME"; else channel=rolling tag=rolling; fi
+          [ "$channel" = stable ] && NOTES=""
+          node scripts/release.mjs latest "$channel" release "$tag" > latest.json
+          [ -s latest.json ] && cat latest.json || rm latest.json
+          echo "CHANNEL=$channel" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Publicar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          files=(release/*/*)
+          [ -e latest.json ] && files+=(latest.json)
+          if [ "$CHANNEL" = stable ]; then
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --title "Saberi $TAG" --generate-notes --latest
+          else
+            # The previous rolling build goes, tag and all; the new one points at this commit.
+            gh release delete rolling --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+            gh release create rolling "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Saberi rolling #$GITHUB_RUN_NUMBER" --notes "$NOTES"$'\n\n'"Commit: $GITHUB_SHA"
+          fi

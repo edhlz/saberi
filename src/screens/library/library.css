@@ -1,0 +1,399 @@
+/* The library and the PDF viewer (Library, PdfViewer). */
+
+.pv-skel {
+  width: min(560px, 80%);
+  aspect-ratio: 1 / 1.414;
+  margin: 24px auto 0;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  animation: skel 1.6s ease-in-out infinite;
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 6px 0;
+}
+.typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: blink 1.2s infinite ease-in-out;
+}
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* Library */
+.library-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+.library-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.library-head h1 {
+  font: 700 var(--fs-3xl) / 1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+.library-head p {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.drop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 56px 24px;
+  border-radius: var(--r-xl);
+  border: 1.5px dashed var(--line-2);
+  background: var(--surface);
+  color: var(--fg);
+}
+.drop-empty:hover {
+  border-color: #46464c;
+}
+.drop-empty b {
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.drop-empty > span:last-child {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.doc {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.doc:hover {
+  border-color: var(--line-2);
+}
+.doc-cover span {
+  width: 38px;
+  height: 48px;
+  font-size: var(--fs-2xs);
+}
+/* The real first page, once drawn: a small book on the shelf. */
+.doc-thumb {
+  display: block;
+  width: 44px;
+  height: 58px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 3px 6px 6px 3px;
+  background: #fff;
+  box-shadow:
+    inset 3px 0 0 #00000022,
+    0 6px 16px #00000070;
+  animation: fade-in var(--dur-slow) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.doc:hover .doc-thumb {
+  transform: rotate(-3deg) translateY(-2px);
+}
+.doc-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.doc-title {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.doc-title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 4px;
+}
+.doc-rename {
+  height: var(--ctl);
+  padding: 4px 8px;
+  font-weight: 650;
+}
+.doc-meta {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.doc-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-xs);
+  color: var(--now);
+}
+.doc-warn {
+  flex-wrap: wrap;
+}
+.doc-warn .link,
+.doc-ocr .link {
+  font-size: inherit;
+}
+.doc-ocr {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--fg-2);
+}
+.doc-ocr.failed {
+  color: var(--now);
+}
+.doc-ocr-bar {
+  width: 90px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+.doc-ocr-bar i {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  transition: width var(--dur-fast) var(--ease-out);
+}
+.doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.doc-actions .btn {
+  height: var(--ctl);
+  font-size: var(--fs-sm);
+}
+.icon-btn.danger {
+  width: auto;
+  padding: 0 10px;
+  color: var(--bad);
+  background: var(--bad-soft);
+}
+.confirm-text {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+}
+.library-note {
+  margin: 14px 2px 0;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+
+/* PDF page viewer */
+.pv-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: #000000a8;
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.pv {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, calc(100vw - 64px));
+  height: calc(100vh - 64px);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 30px 80px #000000c0;
+  overflow: hidden;
+}
+.pv-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.pv-title {
+  min-width: 0;
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--fg);
+}
+.pv-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pv-page {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+.pv-page input {
+  width: 52px;
+  height: 30px;
+  padding: 0 6px;
+  text-align: center;
+  font: var(--fs-sm) var(--mono);
+}
+.pv-head .sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--line-2);
+}
+.pv-zoom {
+  min-width: 42px;
+  text-align: center;
+  font: var(--fs-xs) var(--mono);
+}
+.pv-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+}
+.pv-canvas {
+  display: inline-block;
+  border-radius: var(--r-xs);
+  background: #fff;
+  box-shadow: 0 10px 40px #00000080;
+}
+.pv-error {
+  margin-top: 40px;
+  font-size: var(--fs-sm);
+  color: var(--bad);
+}
+
+/* Asking about the open page, at the foot of the PDF viewer. */
+.pv-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.pv-ask textarea {
+  flex: 1;
+  min-height: 38px;
+  max-height: 140px;
+  field-sizing: content;
+  resize: none;
+  padding: 9px 12px;
+  background: var(--bg);
+  border-color: var(--edge);
+  line-height: 1.45;
+}
+.pv-ask textarea:focus {
+  border-color: var(--focus);
+  outline: none;
+}
+@media (max-width: 760px) {
+  .library-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+
+/* Touch screens: no dropping files, no hover. */
+@media (hover: none) and (pointer: coarse) {
+  .pointer-only {
+    display: none;
+  }
+}
+
+/* The empty library fills its room: a tall drop zone with three blank pages fanned out,
+   which lift apart when a file is held over it or the pointer comes near. */
+.drop-empty {
+  min-height: max(320px, 52vh);
+  justify-content: center;
+}
+.drop-pages {
+  position: relative;
+  width: 132px;
+  height: 104px;
+  margin-bottom: 18px;
+}
+.drop-pages i {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 62px;
+  height: 84px;
+  margin-left: -31px;
+  border-radius: 3px 7px 7px 3px;
+  border: 1px solid var(--line-2);
+  background:
+    linear-gradient(var(--line-2), var(--line-2)) 10px 16px / 30px 3px no-repeat,
+    linear-gradient(var(--line), var(--line)) 10px 26px / 40px 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 10px 33px / 36px 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 10px 40px / 40px 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 10px 47px / 24px 2px no-repeat,
+    var(--surface-2);
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.drop-pages i:nth-child(1) {
+  transform: rotate(-12deg) translateX(-8px);
+}
+.drop-pages i:nth-child(2) {
+  transform: rotate(10deg) translateX(8px);
+}
+.drop-pages i:nth-child(3) {
+  background-color: var(--surface-3);
+  border-color: var(--line-3);
+}
+.drop-empty:hover .drop-pages i:nth-child(1) {
+  transform: rotate(-20deg) translateX(-18px);
+}
+.drop-empty:hover .drop-pages i:nth-child(2) {
+  transform: rotate(18deg) translateX(18px);
+}
+.drop-empty:hover .drop-pages i:nth-child(3) {
+  transform: translateY(-8px);
+}

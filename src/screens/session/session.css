@@ -1,0 +1,1790 @@
+/* A study session: the conversation, the composer, the lesson map and margins, photos, dictation. */
+
+.session-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+}
+
+.side-map {
+  width: 290px;
+  flex: none;
+  overflow: auto;
+  padding: 18px;
+  border-right: 1px solid var(--line);
+}
+.side-map h4,
+.side-notes h4 {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* The right margin: what the session has made so far (SessionNotes). */
+.side-notes {
+  width: 290px;
+  flex: none;
+  overflow: auto;
+  padding: 18px;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.side-notes h4 {
+  margin-bottom: 0;
+}
+.side-notes h5 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font: 600 var(--fs-2xs) var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.side-notes h5 .mono {
+  color: var(--fg-2);
+}
+.notes-empty {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.notes-learned {
+  display: grid;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.notes-learned button {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 10px 9px 18px;
+  border-radius: var(--r-md);
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+/* A mint tick in the margin, as a pen would leave beside a line worth keeping. */
+.notes-learned button::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--mint);
+  opacity: 0.75;
+}
+.notes-learned button:hover {
+  background: var(--surface-2);
+}
+.notes-learned b {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--fg);
+}
+.notes-learned button > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--muted);
+}
+/* Learned while you watch: the note writes itself in, and its name gets the marker. */
+.notes-learned li.fresh {
+  animation: msg-in var(--dur-slow) var(--ease-out);
+}
+.hl-mint {
+  position: relative;
+  isolation: isolate;
+}
+.notes-learned li.fresh .hl-mint::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1px -3px;
+  border-radius: 3px;
+  background: #8fe0bd59;
+  transform-origin: left;
+  animation: q-swipe 1.8s cubic-bezier(0.6, 0, 0.2, 1) 200ms both;
+}
+.notes-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ans-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.ans-dot.right {
+  background: var(--mint);
+}
+.ans-dot.wrong {
+  /* Hollow, so it isn't told from a right one by colour alone. */
+  border: 3px solid var(--rose);
+}
+.ans-dot:hover {
+  transform: scale(1.3);
+}
+/* Not enough room for both margins beside the reading column: the notes go first. */
+@media (max-width: 1280px) {
+  .side-notes {
+    display: none;
+  }
+}
+
+.chat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* The "ask about this" offer is placed over it, by the selection. */
+  position: relative;
+}
+.scroller {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* As .scroll: the thread stays lined up with the composer under it, scrollbar or not. */
+  scrollbar-gutter: stable both-edges;
+}
+/* The conversation fades out just above the composer, where the mascot stands, so text
+   scrolled up behind it dissolves instead of running under its face. The thread's bottom
+   padding keeps the last message clear of the fade. */
+.chat .scroller {
+  /* Over the pool of light under the mascot (.tutor-presence::after), so it stays behind
+     what's written. */
+  position: relative;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(transparent 4px, #000 40px, #000 calc(100% - 112px), transparent calc(100% - 24px));
+  mask-image: linear-gradient(transparent 4px, #000 40px, #000 calc(100% - 112px), transparent calc(100% - 24px));
+}
+.thread {
+  max-width: var(--read-w, 720px);
+  font-size: calc(14px * var(--read-scale, 1));
+  font-family: var(--read-font, var(--font));
+  margin: 0 auto;
+  /* Room at the bottom for the mascot standing on the composer, and the fade under it. */
+  padding: 28px 28px 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.msg.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: calc(15px * var(--read-scale, 1));
+  line-height: var(--read-lh, 1.7);
+  color: var(--fg);
+}
+/* Older replies off the screen aren't laid out or painted until they come near it: a long session
+   with boards, plots and models scrolls as lightly as a short one. The latest few are left alone
+   (the open question, the one streaming). Content-visibility clips to the padding box, so a few
+   pixels of padding leave room for focus rings. */
+.thread > .msg.assistant:not(:nth-last-child(-n + 4)) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 320px;
+  padding: 4px;
+  margin: -4px;
+}
+.msg.user {
+  align-self: flex-end;
+  max-width: 80%;
+  border-radius: 14px 14px 4px 14px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.user-text {
+  white-space: pre-wrap;
+}
+.msg.user .meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.msg.user .meta:empty {
+  display: none;
+}
+.conf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.conf .sure {
+  width: 12px;
+  height: 12px;
+  border-color: var(--line-strong);
+  background: linear-gradient(to top, var(--hi-dim) var(--v), transparent var(--v));
+}
+.thinking-view {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--line-2);
+  font-size: var(--fs-md);
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+.answer-line {
+  font-weight: 650;
+  font-size: var(--fs-sm);
+}
+.answer-line.right {
+  color: var(--good);
+}
+.answer-line.wrong {
+  color: var(--bad);
+}
+.ink-thumb {
+  display: block;
+  margin-top: 8px;
+  max-width: 260px;
+  max-height: 200px;
+  border-radius: var(--r-md);
+  background: #fff;
+  cursor: zoom-in;
+}
+.ink-thumb.zoom {
+  max-width: 100%;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.md {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+.md p {
+  margin: 0 0 0.75em;
+}
+.md strong {
+  font-weight: 750;
+}
+/* What the tutor stresses, it marks: a low stroke of the highlighter under the words, the
+   same yellow as the heading's, faint enough to read through. */
+.msg.assistant .md strong {
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  border-radius: 0.15em 0.3em 0.2em 0.35em;
+  background: linear-gradient(
+    transparent 58%,
+    color-mix(in srgb, var(--sun) 30%, transparent) 58% 94%,
+    transparent 94%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Code in the palette's colours (see paint() in lib/markdown.ts). */
+.md .tk-s {
+  color: var(--mint);
+}
+.md .tk-n {
+  color: var(--sky);
+}
+.md .tk-k {
+  color: var(--lilac);
+}
+.md .tk-l {
+  color: var(--peach);
+}
+.md .tk-c {
+  color: var(--faint);
+  font-style: italic;
+}
+.md code {
+  font: 0.86em var(--mono);
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+}
+.md pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  overflow: auto;
+}
+.md pre code {
+  background: none;
+  padding: 0;
+}
+.md blockquote {
+  margin: 0 0 0.75em;
+  padding-left: 14px;
+  border-left: 2px solid var(--line-2);
+  color: var(--muted);
+}
+.md ul,
+.md ol {
+  margin: 0 0 0.75em;
+  padding-left: 1.4em;
+}
+.md table {
+  border-collapse: collapse;
+}
+.md th,
+.md td {
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+}
+.md a {
+  color: var(--fg);
+}
+/* A formula's last box and the punctuation after it, never on two lines (lib/mathTail.ts). */
+.math-end {
+  white-space: nowrap;
+}
+.math-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+.question {
+  width: 100%;
+  border-radius: var(--r-xl);
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.question.pending {
+  border-color: var(--line-2);
+  box-shadow: 0 16px 40px #00000066;
+}
+.q-kind {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+/* The question's number, as on a test: in the text colour, set off from the kind. */
+.q-num {
+  padding-right: 10px;
+  margin-right: 3px;
+  border-right: 1px solid var(--line-2);
+  font-weight: 700;
+  color: var(--fg);
+}
+.question.pending .q-kind {
+  color: var(--hi);
+}
+.q-prompt {
+  font-size: calc(15.5px * var(--read-scale, 1));
+  font-weight: 600;
+}
+.q-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: var(--fs-xs);
+}
+.q-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.q-opt {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.q-opt:disabled {
+  opacity: 1;
+}
+.q-opt:hover:not(:disabled) {
+  border-color: var(--line-2);
+}
+/* Each option's letter in a cartão-resposta bubble: an empty ring until it's marked, then
+   filled: white while picked, mint once it's right, rose when it's wrong. */
+.q-opt .letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #5a5a60;
+  font: 700 var(--fs-xs) var(--mono);
+  color: var(--muted);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.q-opt:hover:not(:disabled) .letter {
+  border-color: var(--fg-2);
+}
+.q-opt.selected {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.q-opt.selected .letter {
+  border-color: transparent;
+  background: var(--fg);
+  color: var(--on-hi);
+}
+.q-opt.right {
+  border-color: #8fe0bd80;
+  background: var(--good-soft);
+}
+.q-opt.right .letter {
+  border-color: transparent;
+  background: var(--good);
+  color: var(--on-hl);
+}
+.q-opt.wrong {
+  border-color: #f59ac080;
+  background: var(--bad-soft);
+}
+.q-opt.wrong .letter {
+  border-color: transparent;
+  background: var(--bad);
+  color: var(--on-hl);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  /* Grows with a long label in a narrow column. */
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.chip.good {
+  color: var(--good);
+  border-color: #8fe0bd40;
+  background: var(--good-soft);
+}
+
+/* A message that arrives while you're here rises into place; yours grows from its corner. */
+.msg.enter {
+  animation: msg-in var(--dur-base) var(--ease-out);
+}
+.msg.user.enter {
+  transform-origin: 100% 100%;
+  animation-name: msg-in-user;
+}
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes msg-in-user {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+/* While the tutor writes, each new part (a paragraph block, a question, a chip) fades in;
+   the text itself isn't animated token by token. */
+.msg.assistant.streaming > * {
+  animation: msg-part-in var(--dur-fast) var(--ease-out);
+}
+@keyframes msg-part-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The pen at the end of the line, where the text grows. */
+.msg.assistant.streaming > .md:last-child > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.18em;
+  border-radius: 2px;
+  background: var(--fg-2);
+  animation: pen 1.1s ease-in-out infinite;
+}
+@keyframes pen {
+  50% {
+    opacity: 0.2;
+  }
+}
+/* The mascot stands on the composer, beside the last message. */
+.composer {
+  position: relative;
+}
+.tutor-presence {
+  position: absolute;
+  left: 22px;
+  bottom: calc(100% - 6px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+/* Three layers in the chat column, with no stacking context of their own here so they can
+   interleave with the conversation: the pool of light at 0, the scroller at 1
+   (.chat .scroller), and the mascot and its status at 2. The light stays behind the
+   messages; the tutor stands in front of them. */
+.tutor-presence > .mascot,
+.presence-status {
+  position: relative;
+  z-index: 2;
+}
+/* The tutor stands in a pool of light on the composer, with no cone from above: over the
+   messages it looked like a smudge. The light comes up while it thinks and writes, and dims
+   back when it's your turn. */
+.tutor-presence::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: -40px;
+  bottom: -12px;
+  width: 152px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff24, #ffffff0a 60%, transparent);
+  opacity: 0.6;
+  transition: opacity 0.6s ease;
+}
+.tutor-presence.speaking::after {
+  opacity: 1;
+}
+
+/* The lesson's heading: where you are in it, above the conversation, which scrolls under
+   its edge. Same column as the thread. */
+.lesson-head {
+  flex: none;
+  width: 100%;
+  max-width: var(--read-w, 720px);
+  margin: 0 auto;
+  padding: 22px 28px 10px;
+}
+.lh-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 var(--fs-2xs) var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lh-kicker i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.lh-kicker i.teach,
+.lh-kicker i.plan {
+  background: var(--now);
+}
+.lh-kicker i.practice {
+  background: var(--violet);
+}
+.lh-kicker i.done {
+  background: var(--good);
+}
+.lh-kicker i.live {
+  box-shadow: 0 0 0 3px var(--surface-3);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.lesson-head h2 {
+  margin: 8px 0 0;
+  font: 700 26px/1.15 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.presence-status {
+  padding: 4px 10px;
+  border-radius: 10px 10px 10px 3px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  color: var(--fg-2);
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.error-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid #f59ac040;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: var(--fs-sm);
+}
+
+.composer {
+  flex: none;
+  max-width: var(--read-w, 720px);
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.composer .row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  box-shadow: 0 16px 50px #00000080;
+}
+/* The answer takes the box's whole width; what goes with it, help, voice and send sit under it. */
+.composer .answer {
+  width: 100%;
+  min-height: 44px;
+  max-height: 200px;
+  field-sizing: content;
+  padding: 8px 10px 2px;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-md);
+}
+.composer .thinking {
+  width: 100%;
+  font-size: var(--fs-md);
+  background: transparent;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  max-height: 160px;
+  field-sizing: content;
+}
+.composer .bar {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+/* Help, by name: it's where a learner who's stuck goes. */
+.help-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ctl);
+  padding: 0 10px 0 8px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.help-chip:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--surface-2);
+}
+.help-chip.on {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+.help-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.help-chip:focus-visible {
+  outline: 2px solid var(--fg-2);
+  outline-offset: 2px;
+}
+/* Photos and the board's drawing, above the box. */
+.attached {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.attached .photo-strip {
+  margin: 0;
+}
+.att-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 3px 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  color: var(--fg-2);
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.att-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 6px 0 2px;
+  border-radius: 999px;
+}
+.att-open:hover {
+  color: var(--fg);
+}
+.att-thumb {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--ink-bg);
+  color: var(--ink-stroke);
+}
+.att-x {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.att-x:hover {
+  color: var(--fg);
+  background: var(--surface-3);
+}
+/* Offered, not yet attached: dashed, and the whole chip attaches it. */
+.att-chip.offer {
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  border-style: dashed;
+  background: none;
+  color: var(--muted);
+}
+.att-chip.offer:hover {
+  border-color: var(--line-4);
+  color: var(--fg);
+}
+.confidence {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.confidence > span {
+  margin-right: 8px;
+}
+.confidence button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ctl);
+  padding: 0 12px 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.confidence button:hover {
+  border-color: var(--line-2);
+  color: var(--fg-2);
+}
+.confidence button.on {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.confidence button:focus-visible {
+  outline: 2px solid var(--fg-2);
+  outline-offset: 2px;
+}
+/* How sure, as a bubble filled from the bottom to that level, like the answer sheet's; the
+   same mark sits on the answer once it's sent. */
+.sure {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #5a5a60;
+  background: linear-gradient(to top, var(--muted) var(--v), transparent var(--v));
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.confidence button.on .sure {
+  border-color: var(--fg);
+  background: linear-gradient(to top, var(--fg) var(--v), transparent var(--v));
+}
+
+/* A rail of stops in study order: struck through when already known, a solid check when
+   learned, a yellow halo on the current idea, hollow for what's ahead. */
+.lm-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font: var(--fs-xs) var(--mono);
+  color: var(--muted);
+}
+.lm-progress .bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.lm-progress .bar i {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  transition: width 0.4s ease;
+}
+.lm-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lm-stop {
+  --dot: 22px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 5px 0 13px;
+  scroll-margin: 24px;
+}
+/* The rail down to the next stop: green once this stop is behind the learner. */
+.lm-stop:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--dot) / 2 - 1px);
+  top: calc(5px + var(--dot));
+  bottom: -5px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line-2);
+  transition: background 0.4s ease;
+}
+.lm-stop.lead-on::before {
+  background: var(--good);
+}
+.lm-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  background: var(--bg);
+  color: var(--bg);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.lm-label {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.lm-label span {
+  transition: color 0.3s ease;
+}
+.lm-tag {
+  flex: none;
+  margin-top: 1px;
+  padding: 2px 7px;
+  border-radius: var(--r-xs);
+  font: 600 var(--fs-2xs) / 1.5 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--faint);
+  background: #ffffff08;
+}
+
+.lm-stop.known .lm-dot {
+  border-color: var(--good);
+  background: var(--good-soft);
+  color: var(--good);
+}
+.lm-stop.known .lm-label {
+  color: var(--faint);
+}
+.lm-stop.done .lm-dot {
+  border-color: var(--good);
+  background: var(--good);
+}
+.lm-stop.done .lm-label {
+  color: var(--fg-2);
+}
+.lm-stop.known .lm-tag,
+.lm-stop.done .lm-tag {
+  color: var(--good);
+  background: var(--good-soft);
+}
+.lm-stop.current .lm-dot {
+  border-color: var(--now);
+  background: var(--now);
+  box-shadow: 0 0 0 5px var(--now-soft);
+  animation: lm-halo 2s ease-in-out infinite;
+}
+.lm-stop.current .lm-label {
+  color: var(--fg);
+}
+.lm-stop.current .lm-tag {
+  color: var(--now);
+  background: var(--now-soft);
+}
+@keyframes lm-halo {
+  50% {
+    box-shadow: 0 0 0 8px #f3dc5510;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-stop.current .lm-dot {
+    animation: none;
+  }
+  .lm-dot,
+  .lm-label span,
+  .lm-stop::before {
+    transition: none;
+  }
+}
+
+/* Board on the left, for left-handed pen-on-screen use: it sits between the
+   lesson map and the conversation, so its handle always borders the chat. */
+.session-body > .chat {
+  order: 1;
+}
+
+/* Session: the document pill and page citations */
+.doc-pill {
+  max-width: 260px;
+  padding-right: 12px;
+  cursor: pointer;
+}
+.doc-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-pill:hover {
+  color: var(--fg);
+  border-color: var(--line-2);
+}
+/* The session's documents: one shows its title with a + beside it; several, a count. */
+.doc-pill-pair {
+  display: inline-flex;
+  gap: 4px;
+}
+.doc-add.status-pill {
+  width: var(--ctl);
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.doc-add:hover {
+  color: var(--fg);
+  border-color: var(--line-2);
+}
+.docs-menu {
+  width: 320px;
+}
+.docs-menu h6 {
+  margin: 10px 10px 4px;
+}
+.docs-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.docs-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.docs-row > .icon-btn {
+  flex: none;
+  width: 30px;
+  justify-content: center;
+  padding: 0;
+}
+.docs-menu .mono {
+  flex: none;
+  white-space: nowrap;
+}
+.docs-note {
+  margin: 8px 10px;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.md .cite {
+  display: inline;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.92em;
+  font-weight: 650;
+  cursor: pointer;
+}
+.md .cite:hover {
+  background: var(--line-2);
+}
+@media (max-width: 1100px) {
+  .side-map {
+    width: 240px;
+  }
+  /* In the narrow column the hollow dot says "a fazer" alone; the label gets the room. */
+  .side-map .lm-stop.todo .lm-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .lesson-head {
+    padding: 14px 16px 2px;
+  }
+  .lesson-head h2 {
+    font-size: 20px;
+  }
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.error-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.dot {
+  flex: none;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.dot.teach,
+.dot.plan {
+  background: var(--now);
+}
+.dot.practice {
+  background: var(--violet);
+}
+.dot.done {
+  background: var(--good);
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  font: 600 var(--fs-2xs) var(--mono);
+  color: var(--muted);
+}
+.about-page {
+  margin-bottom: 4px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.about-page .cite {
+  padding: 0 4px;
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  color: var(--fg);
+  font-weight: 650;
+}
+
+/* The quick requests under the latest answer: quiet until wanted. */
+/* Under a picked option: how sure, and choosing it sends the answer. */
+.q-sure {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 4px 38px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  animation: msg-in var(--dur-base) var(--ease-out);
+}
+.q-sure > span {
+  margin-right: 4px;
+}
+.q-sure button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--ctl);
+  padding: 0 8px 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--fg-2);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.q-sure button:hover {
+  color: var(--fg);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.q-sure button:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-instant);
+}
+.q-sure kbd {
+  min-width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+/* The quick requests, behind the help button in the answer box: the menu opens upward,
+   from the button, with what each one does. */
+.menu.ask-menu {
+  /* Both menus open above the whole box, not over what's being typed. */
+  left: 40px;
+  width: 280px;
+  transform-origin: 0 100%;
+}
+.menu.ask-menu button {
+  height: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 10px;
+}
+.menu.ask-menu .muted {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+/* What goes with the answer: an icon, a name and what it does. */
+.menu.add-menu {
+  width: 330px;
+  transform-origin: 0 100%;
+}
+.menu.add-menu button {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: center;
+  height: auto;
+  padding: 8px 10px;
+}
+.menu.add-menu button > svg {
+  color: var(--muted);
+}
+.menu.add-menu button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.add-label {
+  font-weight: 600;
+  color: var(--fg);
+}
+.add-on {
+  margin-left: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--mint);
+}
+.menu.add-menu .muted {
+  grid-column: 2;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.menu-rule {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--line-2);
+}
+
+.ask-line {
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  color: var(--lilac);
+}
+.quote-line {
+  margin: 0 0 6px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--lilac);
+  color: var(--fg-2);
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+}
+.ask-passage {
+  position: absolute;
+  z-index: 20;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-3);
+  background: var(--surface-3);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  box-shadow: 0 8px 24px #00000066;
+  cursor: pointer;
+}
+.quote-draft {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 6px 6px 10px;
+  border-left: 2px solid var(--lilac);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  color: var(--fg-2);
+}
+.quote-draft span {
+  flex: 1;
+  min-width: 0;
+}
+.quote-draft b {
+  color: var(--fg);
+  margin-right: 4px;
+}
+.mic-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 300px;
+  padding: 8px 6px 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  box-shadow: 0 12px 30px #00000080;
+  font-size: var(--fs-sm);
+  color: var(--fg-2);
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.mic-tip .link {
+  flex: none;
+  font-weight: 600;
+}
+.subject-menu {
+  width: 260px;
+}
+.subject-menu input {
+  width: 100%;
+  height: var(--ctl);
+  margin-bottom: 4px;
+  font-size: var(--fs-sm);
+}
+.subject-menu b {
+  font-weight: 650;
+  color: var(--fg);
+}
+.subject-menu .subject-clear {
+  color: var(--muted);
+}
+.export-menu {
+  width: 320px;
+}
+.export-menu hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+/* The bar's "more" button: just the dots, square. (Doubled class: the label padding of
+   .status-pill:not(:has(b)) would push the dots off centre.) */
+.more-pill.status-pill {
+  justify-content: center;
+  width: var(--ctl);
+  padding: 0;
+}
+/* Two lines each: the shared menu row is one line tall, so these grow. */
+.menu.export-menu button {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+  height: auto;
+  padding: 10px;
+}
+.menu.export-menu button > span.export-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--fg-2);
+}
+.menu.export-menu button:hover > span.export-icon {
+  color: var(--fg);
+  border-color: var(--line-4);
+}
+.export-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  white-space: normal;
+}
+.export-text b {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--fg);
+}
+.export-text small {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.export-done {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--fg-2);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  box-shadow: 0 12px 30px #00000090;
+}
+.export-done.bad {
+  color: var(--bad);
+}
+
+/* Back to a session after a while: one line, where it stood and the way back in. */
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 4px;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--muted);
+  animation: welcome-in 0.25s ease;
+}
+.resume > svg {
+  flex: none;
+}
+.resume p {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--fg-2);
+}
+.resume b {
+  font-weight: 650;
+  color: var(--fg);
+}
+.resume p span {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.resume .btn {
+  flex: none;
+}
+.chip.mistake {
+  color: var(--peach);
+  border-color: color-mix(in srgb, var(--peach) 35%, var(--line));
+}
+
+/* The lesson map on a phone: a pill in the session's bar, and a sheet from the bottom. */
+.map-pill {
+  display: none;
+  gap: 6px;
+}
+.map-pill .mono {
+  color: var(--faint);
+}
+.board-pill,
+.ih-close {
+  display: none;
+}
+.board-pill {
+  gap: 6px;
+}
+.board-pill.drawn::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg-2);
+}
+.board-pill.attention {
+  color: var(--on-hi);
+  border-color: var(--fg);
+  background: var(--fg);
+  box-shadow: inset 0 -2px 0 #b7b5ad;
+}
+.map-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #00000080;
+  animation: fade-in 0.18s ease;
+}
+.map-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 61;
+  max-height: 72vh;
+  overflow: auto;
+  padding: 6px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: 18px 18px 0 0;
+  border-top: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 -18px 50px #00000080;
+  animation: sheet-up 0.24s var(--ease-out);
+}
+.map-sheet header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  background: var(--surface);
+}
+.map-sheet h4 {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--muted);
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-sheet,
+  .map-scrim {
+    animation: none;
+  }
+}
+
+/* ---------- phone ----------
+   Up to 760px wide (the web app on a phone): the rail becomes a tab bar under the thumb, the
+   sessions list a full-screen sheet, the lesson map steps aside for the conversation, and the
+   board opens over everything. Inputs stay at 16px so iOS doesn't zoom into them. */
+@media (max-width: 760px) {
+  :root {
+    --tabbar: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+  .app {
+    flex-direction: column;
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: var(--tabbar);
+  }
+  .rail {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 50;
+    width: auto;
+    height: var(--tabbar);
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    padding: 0 6px env(safe-area-inset-bottom, 0px);
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  /* The composer: the mascot would sit over the last message, so only its status shows. */
+  .thread {
+    padding: 20px 16px 40px;
+  }
+  .composer {
+    padding: 8px 16px 12px;
+  }
+  .tutor-presence {
+    left: 16px;
+  }
+  .tutor-presence .mascot,
+  .tutor-presence::after {
+    display: none;
+  }
+  .confidence {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  /* The three answers say what they mean; the label would cost the composer a row. */
+  .confidence > span {
+    display: none;
+  }
+  .confidence button {
+    padding: 7px 4px;
+    white-space: nowrap;
+  }
+  .subbar > * {
+    flex: none;
+  }
+  .subbar .seg {
+    display: none;
+  }
+  .subbar .map-pill {
+    display: inline-flex;
+  }
+  .subbar .field-pill {
+    flex: 1 1 auto;
+    min-width: 140px;
+  }
+  .side-map {
+    display: none;
+  }
+}
+
+/* Right, picked here: a mint marker swipes across the option, as the home's question is
+   marked, and fades to the option's resting tint; its letter gives a small nod. */
+.q-options.live .q-opt.right {
+  position: relative;
+  isolation: isolate;
+}
+.q-options.live .q-opt.right::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: #8fe0bd33;
+  transform-origin: left;
+  animation: q-swipe 1s cubic-bezier(0.6, 0, 0.2, 1) both;
+  pointer-events: none;
+}
+.q-options.live .q-opt.right .letter {
+  animation: q-nod 420ms var(--ease-out) 260ms both;
+}
+/* Picked wrong, the right one is marked a beat later, after the wrong one has shaken. */
+.q-options.live .q-opt.wrong ~ .q-opt.right::before,
+.q-options.live .q-opt.right:has(~ .q-opt.wrong)::before {
+  animation-delay: 320ms;
+}
+@keyframes q-swipe {
+  0% {
+    transform: scaleX(0);
+  }
+  45% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes q-nod {
+  45% {
+    transform: scale(1.18);
+  }
+}
+/* Wrong: a short shake, and only the colour stays. */
+.q-options.live .q-opt.wrong {
+  animation: q-shake 300ms var(--ease-in-out);
+}
+@keyframes q-shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+/* "+N no grafo" as it's written: the chip arrives with a little lift. */
+.msg.assistant.streaming > .chip.good {
+  animation: chip-earn var(--dur-slow) var(--ease-out);
+}
+@keyframes chip-earn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+}
+
+.photo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.photo-strip.sent {
+  margin: 8px 0 0;
+  justify-content: flex-end;
+}
+.photo {
+  position: relative;
+  animation: pop-in var(--dur-fast) var(--ease-out);
+}
+.photo-open {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #fff;
+  cursor: zoom-in;
+}
+.photo-open img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+.photo-strip.sent .photo-open img {
+  width: 112px;
+  height: 112px;
+}
+.photo-x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--fg-2);
+}
+.photo-x:hover {
+  color: var(--fg);
+}
+.photo-view {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000000c0;
+  cursor: zoom-out;
+  animation: fade-in var(--dur-fast) var(--ease-out);
+  outline: none;
+}
+.photo-view img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--r-md);
+  box-shadow: 0 18px 40px #000000a0;
+}
+
+.exam-menu {
+  width: 280px;
+  padding: 10px;
+}
+.exam-field {
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--fg-2);
+}
+.exam-field input {
+  color-scheme: dark;
+}
+.exam-note {
+  margin: 8px 0 10px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--faint);
+}
+/* Scoped to the menu: the exam screen has its own .exam-actions (exam.css). */
+.exam-menu .exam-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.menu.exam-menu .btn {
+  height: var(--ctl);
+}
+.exam-pill .icon,
+.exam-pill svg {
+  color: var(--sky);
+}
+.exam-pill.near svg {
+  color: var(--sun);
+}

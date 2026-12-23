@@ -1,0 +1,12 @@
+# The site: static pages served by a Worker's static assets (free, with no request limit).
+#   bun run build && CLOUDFLARE_ACCOUNT_ID=… bunx wrangler deploy
+name = "saberi-site"
+compatibility_date = "2026-10-01"
+routes = [
+  { pattern = "saberi.com.br", custom_domain = true },
+  { pattern = "www.saberi.com.br", custom_domain = true },
+]
+
+[assets]
+directory = "./build"
+not_found_handling = "404-page"

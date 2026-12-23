@@ -1,0 +1,69 @@
+[package]
+name = "saberi"
+version = "0.1.5"
+description = "Saberi: a tutor that teaches from what you already understand, on your own computer"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/edhlz/saberi"
+edition = "2024"
+
+[lib]
+name = "saberi_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cpal = "0.18.2"
+# Home and data folders, to find Claude Code (plano.rs).
+dirs = "7.0.0"
+futures-util = "0.3.34"
+reqwest = { version = "0.13.5", default-features = false, features = ["http2", "json", "rustls", "stream"] }
+rusqlite = { version = "0.41.0", features = ["bundled"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tauri = { version = "2", features = [] }
+# The save and open windows for backups, opened from Rust (backup.rs).
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2.7.0"
+# Updates on the stable and rolling channels (update.rs).
+tauri-plugin-updater = "2"
+uuid = { version = "1.29.0", features = ["v4"] }
+# The same build whisper-rs links: lists the GPUs, to pick a dedicated one.
+whisper-rs-sys = "0.15.0"
+# Backups (backup.rs): the database and the PDFs in one .saberi file.
+# Checks each downloaded voice model against its published SHA-256 (dictation.rs).
+sha2 = "0.10.9"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Dictation on the GPU, on the CPU without one: through Metal on Intel Macs, and through
+# Vulkan elsewhere (NVIDIA, AMD, Intel). Building with Vulkan needs its headers and
+# glslc (Arch: vulkan-headers, shaderc; elsewhere the Vulkan SDK); running, only the
+# loader every GPU driver ships. Apple Silicon runs it on the CPU: whisper-rs-sys 0.15
+# fails to link Metal's residency sets with the macOS 15 SDK, and the M chips' CPU is
+# fast enough for dictation.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(all(target_os = "macos", target_arch = "x86_64"))'.dependencies]
+whisper-rs = { version = "0.16.0", features = ["metal"] }
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+whisper-rs = "0.16.0"
+
+[target.'cfg(not(any(target_os = "macos", all(target_os = "linux", target_arch = "aarch64"))))'.dependencies]
+whisper-rs = { version = "0.16.0", features = ["vulkan"] }
+
+# ARM Linux (Raspberry Pi, ARM laptops) on the CPU: few of its GPUs run Vulkan well.
+[target.'cfg(all(target_os = "linux", target_arch = "aarch64"))'.dependencies]
+whisper-rs = "0.16.0"

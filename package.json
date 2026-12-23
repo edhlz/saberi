@@ -1,0 +1,49 @@
+{
+  "name": "saberi",
+  "version": "0.1.5",
+  "description": "Saberi: a tutor that teaches from what you already understand, on your own computer.",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/edhlz/saberi.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:embed": "VITE_EMBED=1 vite build --base /saberi/ --outDir dist-embed",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests",
+    "i18n": "bun scripts/i18n.ts",
+    "licenses": "bun scripts/licenses.ts",
+    "eval": "bun --conditions=browser scripts/eval-tutor.ts",
+    "tauri": "tauri",
+    "postinstall": "bun scripts/pdfjs-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/opendyslexic": "^5.3.0",
+    "@tauri-apps/api": "^2.12.4",
+    "chess.js": "^1.4.0",
+    "dompurify": "^3.4.17",
+    "katex": "^0.19.1",
+    "manifold-3d": "^4.0.0",
+    "marked": "^18.1.2",
+    "pdfjs-dist": "^6.4.299",
+    "perfect-freehand": "^1.2.3",
+    "solid-js": "^1.9.17",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.4",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vite-plugin-solid": "^2.11.14"
+  }
+}
