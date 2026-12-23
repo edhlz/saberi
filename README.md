@@ -231,6 +231,11 @@ com Vulkan no Windows e no Linux x64 (no Arch: `vulkan-headers shaderc`; no Ubun
 `libvulkan-dev glslc`; no Windows: o [Vulkan SDK](https://vulkan.lunarg.com/sdk/home) e Ninja). A
 primeira compilação é pesada; com pouca memória, use `cargo build -j 4`.
 
+> [!WARNING]
+> Com o `shaderc` 2026.5 (o atual do Arch), a compilação do zero para em `undefined symbol: set_rows_…`:
+> ele recusa alguns shaders do whisper.cpp. O 2026.4 os aceita, e o GitHub Actions compila com o
+> Vulkan SDK 1.4.357. Isso só afeta quem compila; os pacotes prontos funcionam.
+
 A interface é SolidJS e TypeScript (`src/`): cada tela fica em `src/screens/<tela>/` com o seu CSS,
 o que várias telas usam em `src/components/`, os recursos do tutor em `src/blocks/`, e a lógica sem
 tela em `src/lib/` (a conversa com o modelo em `lib/tutor/`, revisão e simulados em `lib/study/`).
