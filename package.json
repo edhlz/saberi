@@ -12,7 +12,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:embed": "VITE_EMBED=1 vite build --base /saberi/ --outDir dist-embed",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
     "i18n": "bun scripts/i18n.ts",
@@ -30,7 +29,7 @@
     "@fontsource/opendyslexic": "^5.3.0",
     "@tauri-apps/api": "^2.12.4",
     "chess.js": "^1.4.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.2",
     "katex": "^0.19.1",
     "manifold-3d": "^4.0.0",
     "marked": "^18.1.2",
@@ -43,7 +42,7 @@
     "@tauri-apps/cli": "^2.12.4",
     "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5",
-    "vite-plugin-solid": "^2.11.14"
+    "vite": "^8.4.6",
+    "vite-plugin-solid": "^2.11.17"
   }
 }
