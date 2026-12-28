@@ -563,13 +563,13 @@ pub fn message_text(role: &str, body: &Value) -> Option<String> {
             let block = &rest[i + 3..];
             let end = block.find("```").unwrap_or(block.len());
             let (head, json) = block[..end].split_once('\n').unwrap_or((&block[..end], ""));
-            if head.starts_with("kx-question") {
-                if let Ok(q) = serde_json::from_str::<Value>(json) {
-                    out.push_str(q.get("prompt").and_then(Value::as_str).unwrap_or(""));
-                    for o in q.get("options").and_then(Value::as_array).into_iter().flatten() {
-                        out.push(' ');
-                        out.push_str(o.as_str().unwrap_or(""));
-                    }
+            if head.starts_with("kx-question")
+                && let Ok(q) = serde_json::from_str::<Value>(json)
+            {
+                out.push_str(q.get("prompt").and_then(Value::as_str).unwrap_or(""));
+                for o in q.get("options").and_then(Value::as_array).into_iter().flatten() {
+                    out.push(' ');
+                    out.push_str(o.as_str().unwrap_or(""));
                 }
             }
             rest = block.get(end + 3..).unwrap_or("");
@@ -823,11 +823,6 @@ pub fn mistakes_upsert(conn: &mut Connection, session_id: Option<&str>, items: &
         }
     }
     tx.commit().map_err(err)
-}
-
-pub fn mistake_delete(conn: &Connection, id: &str) -> DbResult<()> {
-    conn.execute("DELETE FROM mistakes WHERE id = ?1", [id]).map_err(err)?;
-    Ok(())
 }
 
 // ---------- reviews ----------
@@ -1608,7 +1603,7 @@ pub fn progress(conn: &Connection, since: i64, now: i64) -> DbResult<Progress> {
         for s in &mut by {
             s.recall /= s.ideas.max(1) as f64;
         }
-        by.sort_by(|a, b| b.ideas.cmp(&a.ideas));
+        by.sort_by_key(|s| std::cmp::Reverse(s.ideas));
         by
     };
     Ok(Progress { reviews, answers, subjects })
@@ -1718,8 +1713,6 @@ mod tests {
         // Seen again: open once more.
         mistakes_upsert(&mut conn, None, &[seen("div-antes")]).unwrap();
         assert_eq!(mistakes_list(&conn).unwrap()[0].fixed_at, None);
-        mistake_delete(&conn, "div-antes").unwrap();
-        assert!(mistakes_list(&conn).unwrap().is_empty());
     }
 
     #[test]

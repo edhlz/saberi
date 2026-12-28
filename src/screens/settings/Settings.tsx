@@ -2,7 +2,7 @@ import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, o
 import { Presence, glide } from "../../lib/motion";
 import { createStore, produce, reconcile, unwrap } from "solid-js/store";
 import { api, tutorPrefs, TUTOR_DEFAULTS, type BackupManifest, type BackupSnapshot, type UsageStats, type ModelRef, type Provider, type ProviderKind, type Settings, type TutorPrefs } from "../../lib/ipc";
-import { dateLong, formatCost, note, reloadSettings, restorePrefs, setSettingsTab as setTab, settings, settingsTab as tab, type SettingsTab as Tab } from "../../lib/store";
+import { dateLong, formatCost, formatSpent, note, reloadSettings, restorePrefs, setSettingsTab as setTab, settings, settingsTab as tab, type SettingsTab as Tab } from "../../lib/store";
 import { Icon, type IconName } from "../../components/Icon";
 import { createPopover } from "../../components/Popover";
 import { getVersion } from "@tauri-apps/api/app";
@@ -18,11 +18,10 @@ import {
   updateSupport,
   versionLabel,
 } from "../../lib/update";
-import { PLAN, modelName, newestFirst, picks, type Role } from "../../lib/tutor/models";
+import { PLAN, isLocal, modelName, newestFirst, picks, unpriced, type Role } from "../../lib/tutor/models";
 import { LanguagePane, PenPane, ReadingPane, TutorPane, VoicePane } from "./SettingsPrefs";
 import { TopBar, homeCrumb } from "../../components/TopBar";
 import { UI_LANGS, locale, t } from "../../lib/i18n";
-import { EMBED } from "../../lib/platform";
 
 const PRESETS: { name: string; kind: ProviderKind; base_url: string }[] = [
   { name: t("Anthropic"), kind: "anthropic", base_url: "https://api.anthropic.com" },
@@ -37,7 +36,6 @@ const PRESETS: { name: string; kind: ProviderKind; base_url: string }[] = [
 ];
 
 const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-const isLocal = (p: { base_url: string }) => /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(p.base_url);
 /** Scheme, host and port: what a key is kept for. */
 const server = (url: string) => {
   try {
@@ -414,7 +412,7 @@ function AddProvider(props: { onAdd: (i: number) => void }) {
 const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
 
 /** What the tutor has cost, and what the prompt cache took off it. */
-function SpendCard(props: { stats: UsageStats }) {
+function SpendCard(props: { stats: UsageStats; unpriced: boolean }) {
   const st = () => props.stats;
   const fresh = () => Math.max(0, st().prompt - st().cache_read - st().cache_write);
   const parts = () => [
@@ -432,11 +430,11 @@ function SpendCard(props: { stats: UsageStats }) {
       </div>
       <div class="spend">
         <div>
-          <b>{formatCost(st().total_cost)}</b>
+          <b>{formatSpent(st().total_cost, props.unpriced)}</b>
           <span>{t("gasto no total")}</span>
         </div>
         <div classList={{ bad: st().saved < 0 }}>
-          <b>{formatCost(Math.abs(st().saved))}</b>
+          <b>{props.unpriced && !st().saved ? "—" : formatCost(Math.abs(st().saved))}</b>
           <span>{st().saved < 0 ? t("a mais por causa do cache") : t("poupado pelo cache")}</span>
         </div>
         <div>
@@ -584,7 +582,7 @@ function UpdateRows() {
     return looked() ? t("Você está na versão mais recente.") : "";
   };
   return (
-    <Show when={updateSupport() !== "embedded"}>
+    <>
       <div class="set-row">
         <div class="set-text">
           <b>{t("Canal de atualização")}</b>
@@ -629,7 +627,7 @@ function UpdateRows() {
           </Show>
         </div>
       </div>
-    </Show>
+    </>
   );
 }
 
@@ -1013,10 +1011,7 @@ export function SettingsView() {
 
           <Show when={tab() === "about"}>
             <AboutPane />
-            {/* Inside the Oficina, its own folder and backups hold the app's data. */}
-            <Show when={!EMBED}>
-              <BackupPane />
-            </Show>
+            <BackupPane />
           </Show>
           <Show when={tab() === "models"}>
             <ClaudeModels value={s.teacher} flush={flush} onChange={(model) => setS("teacher", { provider_id: PLAN, model })} />
@@ -1088,7 +1083,7 @@ export function SettingsView() {
               </div>
             </section>
 
-            <Show when={stats()}>{(st) => <SpendCard stats={st()} />}</Show>
+            <Show when={stats()}>{(st) => <SpendCard stats={st()} unpriced={unpriced(s).length > 0} />}</Show>
 
             <section class="card">
               <div class="card-head">
@@ -1112,6 +1107,9 @@ export function SettingsView() {
                         <Show when={inUse().has(m)}>
                           <em>{t("em uso")}</em>
                         </Show>
+                        <Show when={unpriced(s).includes(m)}>
+                          <em class="missing">{t("sem preço definido")}</em>
+                        </Show>
                       </span>
                       <For each={[0, 1]}>
                         {(k) => (
@@ -1119,7 +1117,8 @@ export function SettingsView() {
                             <span>$</span>
                             <input
                               inputmode="decimal"
-                              value={s.prices[m]?.[k] ?? 0}
+                              placeholder="—"
+                              value={s.prices[m]?.[k] ?? (unpriced(s).includes(m) ? "" : 0)}
                               onInput={(e) => {
                                 const cur = s.prices[m] ?? [0, 0];
                                 const next: [number, number] = [cur[0], cur[1]];

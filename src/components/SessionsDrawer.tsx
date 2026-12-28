@@ -3,8 +3,8 @@
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { glide } from "../lib/motion";
 import type { Session } from "../lib/ipc";
-import { PLAN } from "../lib/tutor/models";
-import { bucket, deleteSession, drawerOpen, formatCost, navigate, newGoal, pref, route, sessions, setDrawerOpen, settings, stamp, usage } from "../lib/store";
+import { PLAN, unpriced } from "../lib/tutor/models";
+import { bucket, deleteSession, drawerOpen, formatSpent, navigate, newGoal, pref, route, sessions, setDrawerOpen, settings, stamp, usage } from "../lib/store";
 import { Icon } from "./Icon";
 import { PHASE_LABEL } from "./Message";
 import { locale, t } from "../lib/i18n";
@@ -23,6 +23,8 @@ export const phaseText = (s: Session) => (s.mode === "practice" ? t("Prática") 
 export const msgCount = (n: number) => (n === 1 ? "1 mensagem" : `${n} mensagens`);
 
 export function SessionsDrawer() {
+  /** A model in use is paid by the token and has no price: the cost isn't known. */
+  const noPrice = () => !!settings() && unpriced(settings()!).length > 0;
   const [q, setQ] = createSignal("");
 
   const groups = createMemo(() => {
@@ -140,7 +142,7 @@ export function SessionsDrawer() {
         <footer class="drawer-foot">
           {sessions().length} {sessions().length === 1 ? t("sessão") : t("sessões")}
           {/* Dollars only mean something on one's own key, in development. */}
-          <Show when={settings()?.teacher.provider_id !== PLAN}>{" "}{t("· {cost} gastos", { cost: formatCost(usage()?.total_cost ?? 0) })}</Show>
+          <Show when={settings()?.teacher.provider_id !== PLAN && (usage()?.total_cost || !noPrice())}>{" "}{t("· {cost} gastos", { cost: formatSpent(usage()?.total_cost ?? 0, noPrice()) })}</Show>
         </footer>
       </div>
     </aside>

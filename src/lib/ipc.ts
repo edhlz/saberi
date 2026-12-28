@@ -296,7 +296,7 @@ export type LlmEvent =
   | { type: "error"; message: string };
 
 /** Whether this copy can update itself (src-tauri/src/update.rs). */
-export type UpdateSupport = "ok" | "dev" | "package" | "embedded";
+export type UpdateSupport = "ok" | "dev" | "package";
 export interface UpdateFound {
   version: string;
   notes: string | null;
@@ -430,7 +430,6 @@ export const api = {
 
   mistakesList: () => invoke<Mistake[]>("mistakes_list"),
   mistakesUpsert: (sessionId: string | null, items: MistakeInput[]) => invoke<void>("mistakes_upsert", { sessionId, items }),
-  mistakeDelete: (id: string) => invoke<void>("mistake_delete", { id }),
 
   usageAdd: (sessionId: string | null, model: string, u: Usage) =>
     invoke<UsageSummary>("usage_add", {

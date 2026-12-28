@@ -546,11 +546,6 @@ async fn mistakes_upsert(state: State<'_, AppState>, session_id: Option<String>,
     db::mistakes_upsert(&mut *state.db()?, session_id.as_deref(), &items)
 }
 
-#[tauri::command]
-async fn mistake_delete(state: State<'_, AppState>, id: String) -> CmdResult<()> {
-    db::mistake_delete(&*state.db()?, &id)
-}
-
 // ---------- usage ----------
 
 #[tauri::command]
@@ -866,7 +861,7 @@ async fn dictation_cancel(state: State<'_, AppState>) -> CmdResult<()> {
 
 /// Opens the database and the folders in `dir` and hands the commands their state.
 fn setup_state(app: &AppHandle, dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
-    std::fs::create_dir_all(&dir)?;
+    std::fs::create_dir_all(dir)?;
     let conn = db::open(&dir.join("saberi.db"))?;
     let docs_dir = dir.join("docs");
     std::fs::create_dir_all(&docs_dir)?;
@@ -889,104 +884,8 @@ fn setup_state(app: &AppHandle, dir: &std::path::Path) -> Result<(), Box<dyn std
     Ok(())
 }
 
-/// Every command, as a list (to route to them from another app) and as a handler.
-macro_rules! commands {
-    ($($c:ident),* $(,)?) => {
-        pub const COMMANDS: &[&str] = &[$(stringify!($c)),*];
-        pub fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
-            tauri::generate_handler![$($c),*]
-        }
-    };
-}
-commands![
-    claude_status,
-    claude_install,
-    claude_login,
-    claude_login_code,
-    claude_login_cancel,
-    ui_prefs_set,
-    ui_prefs_get,
-    backup_info,
-    backup_save,
-    backup_reveal,
-    backup_pick,
-    backup_restore,
-    update_support,
-    update_check,
-    update_install,
-    settings_get,
-    open_url,
-    reviews_due,
-    review_stats,
-    review_card,
-    graph_recall,
-    node_detail,
-    node_update,
-    node_merge,
-    review_grade,
-    settings_save,
-    sessions_list,
-    session_create,
-    session_set_docs,
-    session_get,
-    session_update,
-    session_delete,
-    session_trash,
-    session_set_subject,
-    session_set_exam,
-    exam_add,
-    exams_list,
-    exam_update,
-    progress,
-    doc_page_set,
-    doc_reindex,
-    export_save,
-    usage_stats,
-    dictation_models,
-    dictation_download,
-    dictation_remove,
-    dictation_start,
-    dictation_stop,
-    dictation_cancel,
-    session_restore,
-    message_add,
-    message_update,
-    graph_get,
-    graph_upsert,
-    mistakes_list,
-    mistakes_upsert,
-    mistake_delete,
-    usage_add,
-    usage_summary,
-    llm_stream,
-    llm_cancel,
-    list_models,
-    doc_create,
-    doc_file_put,
-    doc_file,
-    docs_list,
-    doc_get,
-    doc_rename,
-    doc_delete,
-    doc_pages,
-    doc_search,
-    search,
-    activity,
-    remind,
-];
-
 /// The provider that answers through Claude Code on the owner's plan (plano.rs).
 const PLAN_PROVIDER: &str = "plano";
-/// Where the Oficina serves the same bridge, when it hosts the app.
-const OFICINA_PLAN_URL: &str = "http://127.0.0.1:8788";
-
-/// Runs the app inside the Oficina: the state in `dir` (the Oficina's own folder for it) and the
-/// tutor on the bridge the Oficina keeps running, unless the owner picked another model.
-/// The Oficina registers `handler()` for `COMMANDS` and shows the app built with VITE_EMBED=1.
-pub fn embed(app: &AppHandle, dir: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
-    setup_state(app, dir)?;
-    use_plan(app, OFICINA_PLAN_URL, "local")
-}
 
 /// Makes the "Claude (seu plano)" provider, at `url` with `key`, the teacher unless another model
 /// was picked.
@@ -1028,7 +927,6 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
-            update::READY.store(true, std::sync::atomic::Ordering::Relaxed);
             let dir = app.path().app_data_dir()?;
             setup_state(app.handle(), &dir)?;
             // The tutor on this computer's Claude Code, through a bridge on localhost (plano.rs).
@@ -1044,7 +942,81 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(handler())
+        .invoke_handler(tauri::generate_handler![
+            claude_status,
+            claude_install,
+            claude_login,
+            claude_login_code,
+            claude_login_cancel,
+            ui_prefs_set,
+            ui_prefs_get,
+            backup_info,
+            backup_save,
+            backup_reveal,
+            backup_pick,
+            backup_restore,
+            update_support,
+            update_check,
+            update_install,
+            settings_get,
+            open_url,
+            reviews_due,
+            review_stats,
+            review_card,
+            graph_recall,
+            node_detail,
+            node_update,
+            node_merge,
+            review_grade,
+            settings_save,
+            sessions_list,
+            session_create,
+            session_set_docs,
+            session_get,
+            session_update,
+            session_delete,
+            session_trash,
+            session_set_subject,
+            session_set_exam,
+            exam_add,
+            exams_list,
+            exam_update,
+            progress,
+            doc_page_set,
+            doc_reindex,
+            export_save,
+            usage_stats,
+            dictation_models,
+            dictation_download,
+            dictation_remove,
+            dictation_start,
+            dictation_stop,
+            dictation_cancel,
+            session_restore,
+            message_add,
+            message_update,
+            graph_get,
+            graph_upsert,
+            mistakes_list,
+            mistakes_upsert,
+            usage_add,
+            usage_summary,
+            llm_stream,
+            llm_cancel,
+            list_models,
+            doc_create,
+            doc_file_put,
+            doc_file,
+            docs_list,
+            doc_get,
+            doc_rename,
+            doc_delete,
+            doc_pages,
+            doc_search,
+            search,
+            activity,
+            remind,
+        ])
         .build(tauri::generate_context!())
         .expect("error while running Saberi")
         .run(|_app, event| {

@@ -7,9 +7,6 @@ import { Home } from "./screens/home/Home";
 import { Icon, type IconName } from "./components/Icon";
 import { SessionView } from "./screens/session/Session";
 import { SessionsDrawer, narrow } from "./components/SessionsDrawer";
-import { EMBED } from "./lib/platform";
-import { QuickSearch } from "./components/QuickSearch";
-import { startEmbedBridge } from "./lib/bridge";
 import { applyReading } from "./lib/prefs";
 import { Presence, SINK } from "./lib/motion";
 import { installUpdate, putOffUpdate, updateError, updateOffer, updateProgress, versionLabel, watchUpdates } from "./lib/update";
@@ -192,7 +189,7 @@ export function App() {
     reloadSettings();
     refreshClaude();
     // The language and preferences as they are, for the day's backup.
-    if (!EMBED) mirrorPrefs();
+    mirrorPrefs();
     refreshLibrary();
     refreshDocs();
   };
@@ -213,7 +210,6 @@ export function App() {
       }
     } catch {}
     loadData();
-    if (EMBED) onCleanup(startEmbedBridge());
     // After startup settles: formulas get ready, and the voice model downloads in the background.
     setTimeout(() => import("./lib/markdown").then((m) => m.loadMath()), 1500);
     import("./lib/study/reminder").then((r) => r.startReminders());
@@ -270,8 +266,6 @@ export function App() {
 
   return (
         <div class="app">
-          {/* Inside the Oficina its rail and top bar are the app's: the screens are tabs up there. */}
-          <Show when={!EMBED}>
           <nav class="rail" data-tauri-drag-region>
             <button class="rail-logo" onClick={newGoal} aria-label={t("Saberi, novo objetivo")}>
               <img src={`${import.meta.env.BASE_URL}mark.svg`} alt="" />
@@ -301,12 +295,6 @@ export function App() {
             <span class="grow" data-tauri-drag-region />
             <RailBtn icon="settings" label={t("Configurações")} active={is("settings")} onClick={() => navigate({ name: "settings" })} />
           </nav>
-          </Show>
-          <Show when={EMBED}>
-            <div class="embed-qs">
-              <QuickSearch />
-            </div>
-          </Show>
           <SessionsDrawer />
           <main class="stage">
             <Switch>

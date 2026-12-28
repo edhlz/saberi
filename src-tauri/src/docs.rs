@@ -95,7 +95,7 @@ mod tests {
     #[test]
     fn chunks_respect_size_and_pages() {
         let para = "Uma frase qualquer sobre vetores. ".repeat(10);
-        let page = vec![para.clone(); 6].join("\n\n");
+        let page = vec![para; 6].join("\n\n");
         let pages = vec![page.clone(), "Capítulo 2".into(), page];
         let chunks = chunk_pages(&pages);
         assert!(chunks.iter().all(|c| c.text.len() <= CHUNK * 2));

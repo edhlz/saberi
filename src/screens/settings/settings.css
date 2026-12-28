@@ -813,6 +813,9 @@
   font: normal 600 var(--fs-2xs) var(--font);
   color: var(--faint);
 }
+.price-row em.missing {
+  color: var(--peach);
+}
 .money {
   display: flex;
   align-items: center;

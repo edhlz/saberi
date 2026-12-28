@@ -5,8 +5,8 @@ import { Cancelled, readPages, runTurn, type Turn } from "../../lib/tutor/agent"
 import { api, type AssistantBody, type Doc, type Message, type Session, type UsageSummary, type UserBody } from "../../lib/ipc";
 import { inkAutoOpen, inkSide, reducedMotion } from "../../lib/prefs";
 import { lastQuestion } from "../../lib/tutor/protocol";
-import { PLAN } from "../../lib/tutor/models";
-import { MAX_SESSION_DOCS, formatCost, formatTokens, openSettings, pref, refreshLibrary, setImportInto, setPhotosInto, settings } from "../../lib/store";
+import { PLAN, unpriced } from "../../lib/tutor/models";
+import { MAX_SESSION_DOCS, formatSpent, formatTokens, openSettings, pref, refreshLibrary, setImportInto, setPhotosInto, settings } from "../../lib/store";
 import { MAX_PHOTOS, imageFiles, photosFrom, pickPhotos } from "../../lib/tutor/vision";
 import { PhotoStrip } from "../../components/PhotoStrip";
 import { daysUntil, examDate, examIn } from "../../lib/study/deadline";
@@ -35,6 +35,8 @@ export function SessionView(props: { id: string; focus?: string }) {
   const [status, setStatus] = createSignal<string | null>(null);
   const [error, setError] = createSignal<string | null>(null);
   const [usage, setUsage] = createSignal<UsageSummary | null>(null);
+  /** A model in use is paid by the token and has no price: the cost isn't known. */
+  const noPrice = () => !!settings() && unpriced(settings()!).length > 0;
   /** About how many messages today's free allowance has left; undefined without one. */
 
   const [text, setText] = createSignal("");
@@ -536,8 +538,8 @@ export function SessionView(props: { id: string; focus?: string }) {
           {/* On an API key, what the session cost; Claude Code's plan isn't paid by the token. */}
           <Show when={settings()?.teacher.provider_id !== PLAN && usage()}>
             {(u) => (
-              <span class="status-pill mono" title={t("Total em todas as sessões: {cost}", { cost: formatCost(u().total_cost) })}>
-                {t("{cost} · {tokens} tokens", { cost: formatCost(u().session_cost), tokens: formatTokens(u().session_tokens) })}
+              <span class="status-pill mono" title={t("Total em todas as sessões: {cost}", { cost: formatSpent(u().total_cost, noPrice()) })}>
+                {t("{cost} · {tokens} tokens", { cost: formatSpent(u().session_cost, noPrice()), tokens: formatTokens(u().session_tokens) })}
               </span>
             )}
           </Show>

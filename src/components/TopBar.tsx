@@ -1,13 +1,12 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { For, Show, type JSX } from "solid-js";
 import { back, canBack, canForward, forward, navigate } from "../lib/store";
-import { EMBED, MAC } from "../lib/platform";
+import { MAC } from "../lib/platform";
 import { Icon, type IconName } from "./Icon";
 import { QuickSearch } from "./QuickSearch";
 import { t } from "../lib/i18n";
 
-// Inside the Oficina, its window has the buttons.
-const win = EMBED ? null : getCurrentWindow();
+const win = getCurrentWindow();
 
 export interface Crumb {
   label: string;
@@ -15,9 +14,6 @@ export interface Crumb {
 }
 
 export function TopBar(props: { crumbs: Crumb[]; children?: JSX.Element }) {
-  // Inside the Oficina, the screen's name, the arrows and the search are in the Oficina's bar:
-  // only a screen's own tools (a session's) stay, in a row of their own.
-  if (EMBED) return props.children ? <header class="topbar embed-tools">{props.children}</header> : null;
   return (
     <header class="topbar" data-tauri-drag-region>
       <div class="nav-arrows">
@@ -54,7 +50,6 @@ export function TopBar(props: { crumbs: Crumb[]; children?: JSX.Element }) {
 
 /** The window has no system frame: these are its minimize, maximize and close. */
 function WindowControls() {
-  if (!win) return null;
   const Btn = (b: { kind: string; label: string; icon: IconName; onClick(): void }) => (
     <button class={b.kind} title={b.label} aria-label={b.label} onClick={b.onClick}>
       <Show when={!MAC}>

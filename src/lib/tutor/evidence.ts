@@ -188,7 +188,7 @@ const RECENT = 6;
  * the pace: a steady run of right answers asks for bigger steps, misses close together for
  * smaller ones. Aiming between the two keeps them right most of the time, not every time.
  */
-export function recentContext(all: Attempt[]): string {
+function recentContext(all: Attempt[]): string {
   const marked = all.filter((a) => a.correct !== null).slice(-RECENT);
   if (marked.length < 3) return "";
   const right = marked.filter((a) => a.correct).length;

@@ -373,7 +373,7 @@ fn capture(stop: &AtomicBool, events: &Channel<Event>, ready: &mpsc::Sender<Resu
         f32: FromSample<T>,
     {
         device.build_input_stream(
-            config.clone(),
+            *config,
             move |data: &[T], _: &_| {
                 let Ok(mut out) = samples.lock() else { return };
                 let mut loud = f32::from_bits(peak.load(Ordering::Relaxed));
@@ -389,7 +389,7 @@ fn capture(stop: &AtomicBool, events: &Channel<Event>, ready: &mpsc::Sender<Resu
         )
     }
 
-    let cfg: cpal::StreamConfig = config.clone().into();
+    let cfg: cpal::StreamConfig = config.into();
     let (s, p) = (samples.clone(), peak.clone());
     let stream = match config.sample_format() {
         SampleFormat::F32 => build::<f32>(&device, &cfg, channels, s, p),
@@ -531,10 +531,10 @@ pub fn release_when_idle(engine: Arc<Mutex<Engine>>) {
     let Ok(uses) = engine.lock().map(|e| e.uses) else { return };
     std::thread::spawn(move || {
         std::thread::sleep(KEEP_LOADED);
-        if let Ok(mut e) = engine.lock() {
-            if e.uses == uses {
-                e.loaded.clear();
-            }
+        if let Ok(mut e) = engine.lock()
+            && e.uses == uses
+        {
+            e.loaded.clear();
         }
     });
 }
@@ -553,8 +553,7 @@ impl Engine {
         let i = match self.loaded.iter().position(|(p, _)| p == path) {
             Some(i) => i,
             None => {
-                let mut params = WhisperContextParameters::default();
-                params.gpu_device = gpu_device();
+                let params = WhisperContextParameters { gpu_device: gpu_device(), ..Default::default() };
                 let ctx = WhisperContext::new_with_params(path, params)
                     .map_err(|e| format!("Não consegui carregar o modelo de voz: {e}"))?;
                 if self.loaded.len() >= 2 {
@@ -707,7 +706,7 @@ mod tests {
         let data = wav.windows(4).position(|w| w == b"data").unwrap() + 8;
         let pcm = wav[data..]
             .chunks_exact(2 * channels)
-            .map(|f| f.chunks_exact(2).map(|s| i16::from_le_bytes([s[0], s[1]]) as f32 / 32768.0).sum::<f32>() / channels as f32)
+            .map(|f| f.as_chunks::<2>().0.iter().map(|s| i16::from_le_bytes(*s) as f32 / 32768.0).sum::<f32>() / channels as f32)
             .collect();
         (pcm, rate)
     }

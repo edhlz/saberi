@@ -7,7 +7,6 @@
 // build takes whatever is newest on its channel, and someone who goes back to stable waits for
 // the next stable version rather than being taken backwards.
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Serialize;
 use tauri::ipc::Channel;
@@ -16,8 +15,6 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 
 const REPO: &str = "https://github.com/edhlz/saberi";
 
-/// Set once the updater plugin is in: not inside the Oficina, which has its own.
-pub static READY: AtomicBool = AtomicBool::new(false);
 /// The update last found, kept for when the learner says yes.
 static PENDING: Mutex<Option<Update>> = Mutex::new(None);
 
@@ -30,13 +27,11 @@ fn endpoint(channel: &str) -> Result<Url, String> {
     Url::parse(&url).map_err(|e| e.to_string())
 }
 
-/// Whether this copy can update itself: "ok", "dev" (a development build), "package" (Linux
-/// installed by a package manager, which updates it instead) or "embedded" (in the Oficina).
+/// Whether this copy can update itself: "ok", "dev" (a development build) or "package"
+/// (Linux installed by a package manager, which updates it instead).
 #[tauri::command]
 pub fn update_support() -> &'static str {
-    if !READY.load(Ordering::Relaxed) {
-        "embedded"
-    } else if cfg!(debug_assertions) {
+    if cfg!(debug_assertions) {
         "dev"
     } else if cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_none() {
         // Only the AppImage replaces itself; a .deb, .rpm or the AUR package is the system's.

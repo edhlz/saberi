@@ -203,10 +203,10 @@ fn handle_payload(kind: &str, data: &str, ch: &Channel<LlmEvent>, usage: &mut Us
             _ => {}
         }
     } else {
-        if let Some(t) = v.pointer("/choices/0/delta/content").and_then(Value::as_str) {
-            if !t.is_empty() {
-                let _ = ch.send(LlmEvent::Delta { text: t.to_owned() });
-            }
+        if let Some(t) = v.pointer("/choices/0/delta/content").and_then(Value::as_str)
+            && !t.is_empty()
+        {
+            let _ = ch.send(LlmEvent::Delta { text: t.to_owned() });
         }
         if let Some(u) = v.get("usage").filter(|u| !u.is_null()) {
             usage.input = u.get("prompt_tokens").and_then(Value::as_u64).unwrap_or(usage.input);
@@ -260,10 +260,10 @@ async fn stream_inner(http: &reqwest::Client, p: &Provider, req: &ChatRequest, c
             let line = &buf[start..start + pos];
             start += pos + 1;
             let line = std::str::from_utf8(line).unwrap_or("").trim_end_matches('\r');
-            if let Some(data) = line.strip_prefix("data:") {
-                if !handle_payload(&p.kind, data.trim_start(), ch, &mut usage)? {
-                    break 'outer;
-                }
+            if let Some(data) = line.strip_prefix("data:")
+                && !handle_payload(&p.kind, data.trim_start(), ch, &mut usage)?
+            {
+                break 'outer;
             }
         }
         buf.drain(..start);

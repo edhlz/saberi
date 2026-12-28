@@ -13,6 +13,20 @@ export function teacherReady(s: Settings) {
   return !!p && (p.kind !== "anthropic" || !!p.has_key);
 }
 
+/** A server on this computer: no key, and nothing to pay. */
+export const isLocal = (p: { base_url: string }) => /^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(p.base_url);
+
+/** The models in use that are paid by the token and have no price in the settings: what they cost
+ * isn't known, which is not the same as nothing. */
+export function unpriced(s: Settings): string[] {
+  const paid = [s.teacher, s.vision].filter((m) => {
+    if (!m.model || m.provider_id === PLAN || s.prices[m.model]) return false;
+    const p = s.providers.find((p) => p.id === m.provider_id);
+    return !!p && !isLocal(p);
+  });
+  return [...new Set(paid.map((m) => m.model))];
+}
+
 /** "claude-opus-5-5" → "Opus 5.5", "claude-haiku-4-5-20251001" → "Haiku 4.5"; other ids as they are. */
 export function modelName(id: string): string {
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?(\[1m\])?$/.exec(id);

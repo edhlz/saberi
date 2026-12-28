@@ -23,7 +23,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-/// The first port tried; the next few are tried when it's taken (by the Oficina, say).
+/// The first port tried; the next few are tried when it's taken.
 pub const FIRST_PORT: u16 = 8789;
 /// Claude Code runs at once; more wait their turn as the API's rate limit.
 const MAX_RUNS: usize = 4;

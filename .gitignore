@@ -14,7 +14,6 @@ public/pdfjs
 .DS_Store
 .vscode/
 .idea/
-dist-embed
 
 # Avaliações de design do impeccable, só neste computador
 .impeccable/

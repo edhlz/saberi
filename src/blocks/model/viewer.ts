@@ -16,7 +16,6 @@ const CUT: Record<Plane, { axis: 0 | 1 | 2; keep: V3 }> = {
   top: { axis: 2, keep: [0, 0, -1] },
   right: { axis: 0, keep: [-1, 0, 0] },
 };
-export const cutAxis = (p: Plane) => CUT[p].axis;
 
 /** Diagonal lines, as a section is hatched in technical drawing. */
 function hatch(fill: THREE.Color, line: THREE.Color): THREE.Texture {

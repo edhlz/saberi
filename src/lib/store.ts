@@ -1,5 +1,4 @@
 import { createSignal } from "solid-js";
-import { EMBED } from "./platform";
 import { api, type Activity, type ClaudeStatus, type Doc, type Graph, type ReviewStats, type Session, type Settings, type UsageSummary } from "./ipc";
 import { locale, t } from "./i18n";
 
@@ -41,10 +40,9 @@ export async function reloadSettings() {
 }
 
 /** Claude Code on this computer, once asked: the tutor answers through it unless another model
- * was picked. Inside the Oficina, which runs its own, it isn't asked. */
+ * was picked. */
 export const [claude, setClaude] = createSignal<ClaudeStatus | null>(null);
 export async function refreshClaude() {
-  if (EMBED) return;
   try {
     setClaude(await api.claudeStatus());
   } catch {
@@ -180,6 +178,12 @@ export function formatCost(usd: number) {
   if (usd === 0) return "$0";
   if (usd < 0.01) return `$${usd.toFixed(4)}`;
   return `$${usd.toFixed(2)}`;
+}
+
+/** What was spent, when a model in use may have no price: its calls were counted as zero. */
+export function formatSpent(usd: number, unpriced: boolean) {
+  if (!unpriced) return formatCost(usd);
+  return usd ? t("mais de {cost}", { cost: formatCost(usd) }) : t("sem preço definido");
 }
 
 export function formatTokens(n: number) {
@@ -414,46 +418,8 @@ export async function importFiles(files: File[]) {
   newGoal();
 }
 
-/** Inside the Oficina the file comes through its own picker and is read by its backend: the
- * page is a frame of the Oficina's window, where the WebView's file input isn't reliable. */
-async function pickPdfNative() {
-  const { invoke } = await import("@tauri-apps/api/core");
-  const picked = await invoke<string | string[] | null>("plugin:dialog|open", {
-    options: { multiple: true, title: t("Importar PDF"), filters: [{ name: "PDF", extensions: ["pdf", "PDF"] }] },
-  });
-  const paths = picked == null ? [] : Array.isArray(picked) ? picked : [picked];
-  const files: File[] = [];
-  for (const path of paths) {
-    const name = path.split("/").pop() || "material.pdf";
-    try {
-      // saberi_pdf hands over the raw bytes with no size cap; attachment_read (the chat's, capped
-      // at 30 MB) only covers an Oficina that does not have it yet.
-      let bytes: Uint8Array;
-      try {
-        bytes = new Uint8Array(await invoke<ArrayBuffer>("saberi_pdf", { path }));
-      } catch (e) {
-        if (!String(e).includes("saberi_pdf")) throw e;
-        const a = await invoke<{ kind: string; data?: string }>("attachment_read", { path });
-        if (a.kind !== "pdf" || !a.data) throw new Error(t("não é um PDF"));
-        const bin = atob(a.data);
-        bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      }
-      files.push(new File([bytes as BlobPart], name, { type: "application/pdf" }));
-    } catch (e) {
-      setImporting({ name, page: 0, pages: 0, error: t("Não consegui ler {name}: {x}", { name, x: e instanceof Error ? e.message : String(e) }) });
-      return;
-    }
-  }
-  if (files.length) await importFiles(files);
-}
-
 /** Opens the system file picker for PDFs. */
 export function pickPdf() {
-  if (EMBED) {
-    pickPdfNative().catch((e) => setImporting({ name: "", page: 0, pages: 0, error: String(e) }));
-    return;
-  }
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "application/pdf,.pdf";

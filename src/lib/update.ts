@@ -3,14 +3,13 @@
 // downloads, installs and restarts (src-tauri/src/update.rs).
 import { createEffect, createRoot, createSignal, on } from "solid-js";
 import { api, type UpdateFound, type UpdateSupport } from "./ipc";
-import { EMBED } from "./platform";
 import { note, pref } from "./store";
 
 export type UpdateChannel = "stable" | "rolling";
 
 export const [updateChannel, setUpdateChannel] = pref<UpdateChannel>("update.channel", "stable");
 
-const [support, setSupport] = createSignal<UpdateSupport>(EMBED ? "embedded" : "dev");
+const [support, setSupport] = createSignal<UpdateSupport>("dev");
 const [found, setFound] = createSignal<UpdateFound | null>(null);
 const [checking, setChecking] = createSignal(false);
 const [lastError, setLastError] = createSignal<string | null>(null);
@@ -67,7 +66,6 @@ const EVERY = 4 * 60 * 60 * 1000;
 
 /** Starts looking for updates. Call once. */
 export function watchUpdates() {
-  if (EMBED) return;
   api
     .updateSupport()
     .then((s) => {
