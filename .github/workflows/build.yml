@@ -156,7 +156,7 @@ jobs:
           name: saberi-${{ matrix.target }}
           path: out/${{ matrix.target }}
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   # Publishes what was built even when one system failed, so a broken target doesn't hold back
   # the others; the failed one shows in the run. A tag is a stable Release; a push to main
