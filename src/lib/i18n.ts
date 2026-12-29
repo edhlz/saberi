@@ -31,10 +31,15 @@ function stored(): UiLang | null {
   }
 }
 
-/** The browser's language on a first visit: English and Spanish when it says so, else Portuguese. */
+/** The system's language on a first visit: the first one it lists that the app has. English when
+ * it has none of them, since it's the one most people elsewhere can read. */
 function fromBrowser(): UiLang {
-  const l = (typeof navigator !== "undefined" && navigator.language) || "";
-  return /^en\b/i.test(l) ? "en" : /^es\b/i.test(l) ? "es" : "pt";
+  const listed = typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language ?? ""];
+  for (const l of listed) {
+    const id = UI_LANGS.find((u) => u.id === l.slice(0, 2).toLowerCase())?.id;
+    if (id) return id;
+  }
+  return "en";
 }
 
 export const lang: UiLang = (() => {

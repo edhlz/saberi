@@ -200,14 +200,14 @@ export function stamp(ms: number) {
   if (d.toDateString() === now.toDateString()) return time.format(d);
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
-  if (d.toDateString() === y.toDateString()) return "ontem";
+  if (d.toDateString() === y.toDateString()) return t("ontem");
   return short.format(d);
 }
 
 /** "agora", "há 5 min", "há 3 h", "há 2 dias" */
 export function ago(ms: number) {
   const s = (Date.now() - ms) / 1000;
-  if (s < 60) return "agora";
+  if (s < 60) return t("agora");
   if (s < 3600) return t("há {floor} min", { floor: Math.floor(s / 60) });
   if (s < 86400) return t("há {floor} h", { floor: Math.floor(s / 3600) });
   const d = Math.floor(s / 86400);

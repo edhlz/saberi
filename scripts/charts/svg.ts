@@ -27,9 +27,6 @@ const FONT = "'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const n2 = (v: number) => (Math.round(v * 10) / 10).toString();
 
-/** A number the Brazilian way: 0,75 · 1.088. */
-export const br = (v: number, digits = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-
 export interface Frame {
   title: string;
   subtitle: string;

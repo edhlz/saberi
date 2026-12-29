@@ -129,6 +129,7 @@ export const es: Record<string, string> = {
   "já sabe": "ya lo sabe",
   "a fazer": "por hacer",
   "agora": "ahora",
+  "ontem": "ayer",
   "aprendido": "aprendido",
   "Mapa da lição": "Mapa de la lección",
   "Depois de": "Después de",
