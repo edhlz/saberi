@@ -202,8 +202,8 @@ El tutor aprende el bloque por el `prompt`, y ningún otro archivo cambia. Un bl
 [`figures/`](src/blocks/figures), que solo dibuja, y [`misconception/`](src/blocks/misconception), que
 dibuja, registra, informa al tutor y tiene un panel.
 
-**La guía completa está en [Criar um recurso](https://github.com/edhlz/saberi/wiki/Criar-um-recurso) (en
-portugués):** un bloque desde cero, cómo lograr que el tutor lo use en el momento justo, cómo guardar datos
+**La guía completa está en [Build a feature](https://github.com/edhlz/saberi/wiki/Build-a-feature) (en
+inglés):** un bloque desde cero, cómo lograr que el tutor lo use en el momento justo, cómo guardar datos
 y qué revisar antes de enviarlo.
 
 ```mermaid

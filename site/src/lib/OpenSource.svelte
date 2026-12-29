@@ -12,7 +12,7 @@
   const o = t.open;
 </script>
 
-<section class="open" id="codigo-aberto">
+<section class="open" id="open">
   <div class="wrap">
     <header class="head" use:reveal>
       <p class="eyebrow">{o.eyebrow}</p>

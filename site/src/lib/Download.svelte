@@ -11,7 +11,7 @@
   let mood = $state<Mood>("happy");
 </script>
 
-<section class="download" id="baixar">
+<section class="download" id="download">
   <div class="wrap box">
     <Mascot size={112} {mood} />
     <i class="pool" aria-hidden="true"></i>

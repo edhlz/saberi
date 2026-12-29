@@ -44,7 +44,7 @@
   }
 </script>
 
-<section class="who" id="para-quem">
+<section class="who" id="who">
   <div class="wrap">
     <header class="head" use:reveal>
       <p class="eyebrow">{t.who.eyebrow}</p>

@@ -205,8 +205,7 @@ The tutor learns the block from its `prompt`, and no other file changes. A block
 [`figures/`](src/blocks/figures), which only draws, and [`misconception/`](src/blocks/misconception), which
 draws, records, informs the tutor and has a panel.
 
-**The full walkthrough is in [Criar um recurso](https://github.com/edhlz/saberi/wiki/Criar-um-recurso)
-(in Portuguese):** a block from scratch, how to get the tutor to use it at the right time, how to store
+**The full walkthrough is in [Build a feature](https://github.com/edhlz/saberi/wiki/Build-a-feature):** a block from scratch, how to get the tutor to use it at the right time, how to store
 data and what to check before sending it.
 
 ```mermaid

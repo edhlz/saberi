@@ -22,7 +22,7 @@
 </svelte:head>
 
 <Nav />
-<main id="conteudo" tabindex="-1">
+<main id="content" tabindex="-1">
   <Hero />
   <Audiences />
   <HowItWorks />

@@ -2,6 +2,7 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
   import { useI18n } from "./i18n";
+  import Languages from "./Languages.svelte";
   import { REPO } from "./site";
 
   const { t, home } = useI18n();
@@ -12,23 +13,24 @@
 <svelte:window onscroll={() => (scrolled = window.scrollY > 8)} />
 
 <!-- For the keyboard: the first Tab lands here, and Enter skips the bar to the page's <main>. -->
-<a class="skip" href="#conteudo">{t.nav.skip}</a>
+<a class="skip" href="#content">{t.nav.skip}</a>
 
 <header class="nav" class:scrolled>
   <div class="wrap nav-in">
-    <a class="brand" href={home || "/"} aria-label={t.nav.home}>
+    <a class="brand" href={home} aria-label={t.nav.home}>
       <img src="/logo.svg" alt="" width="28" height="28" />
       Saberi
     </a>
     <nav aria-label={t.nav.sections}>
-      <a href="{home}/#para-quem">{t.nav.who}</a>
-      <a href="{home}/#como-funciona">{t.nav.how}</a>
-      <a href="{home}/#comparar">{t.nav.compare}</a>
-      <a href="{home}/#codigo-aberto">{t.nav.open}</a>
-      <a href="{home}/#perguntas">{t.nav.faq}</a>
+      <a href="{home}#who">{t.nav.who}</a>
+      <a href="{home}#how">{t.nav.how}</a>
+      <a href="{home}#compare">{t.nav.compare}</a>
+      <a href="{home}#open">{t.nav.open}</a>
+      <a href="{home}#faq">{t.nav.faq}</a>
     </nav>
+    <Languages />
     <a class="sign-in" href={REPO}>{t.nav.github}</a>
-    <a class="btn primary small" href="{home}/#baixar">
+    <a class="btn primary small" href="{home}#download">
       {t.nav.download}
       <Icon name="download" size={14} />
     </a>
@@ -117,21 +119,33 @@
   nav a {
     white-space: nowrap;
   }
-  @media (max-width: 960px) {
+  /* The languages sit between the sections and the code, a little closer to both. */
+  .nav-in > :global(.langs) {
+    margin: 0 -18px;
+  }
+  @media (max-width: 1020px) {
     nav {
       display: none;
     }
-    .sign-in {
+    .nav-in > :global(.langs) {
       margin-left: auto;
     }
   }
-  @media (max-width: 440px) {
+  /* On a phone the code is one scroll away (hero and footer). */
+  @media (max-width: 520px) {
     .nav-in {
       gap: 12px;
     }
+    .nav-in > :global(.langs) {
+      margin-right: 0;
+    }
     .sign-in {
-      margin: 0 -4px 0 auto;
+      display: none;
     }
   }
-
+  @media (max-width: 360px) {
+    .btn :global(svg) {
+      display: none;
+    }
+  }
 </style>

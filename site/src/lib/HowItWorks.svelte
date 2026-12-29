@@ -13,7 +13,7 @@
   const PASSED = Math.round((STATUS.filter((s) => s === "known" || s === "done").length / STATUS.length) * 100);
 </script>
 
-<section class="how" id="como-funciona">
+<section class="how" id="how">
   <div class="wrap">
     <header class="head">
       <p class="eyebrow">{t.how.eyebrow}</p>

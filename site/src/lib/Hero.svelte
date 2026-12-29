@@ -51,7 +51,7 @@
   /** The app runs on the learner's computer: the box leads to where to get it. */
   const start = (e?: SubmitEvent) => {
     e?.preventDefault();
-    document.getElementById("baixar")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("download")?.scrollIntoView({ behavior: "smooth" });
   };
   const key = (e: KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) start();
@@ -136,7 +136,7 @@
 
       <div class="cta">
         <div class="cta-row">
-          <a class="btn primary key" href="{home}/#baixar" onpointerenter={() => hover("excited")} onpointerleave={() => hover("idle")}>
+          <a class="btn primary key" href="{home}#download" onpointerenter={() => hover("excited")} onpointerleave={() => hover("idle")}>
             {h.start}
             <Icon name="download" size={15} />
           </a>

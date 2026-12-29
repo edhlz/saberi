@@ -36,7 +36,7 @@
   ];
 </script>
 
-<section class="features" id="recursos">
+<section class="features" id="features">
   <div class="wrap">
     <header class="head">
       <p class="eyebrow">{f.eyebrow}</p>

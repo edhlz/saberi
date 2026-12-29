@@ -1,6 +1,7 @@
 <!-- The foot of the page: the mark, the sections again, the code, and who made it. -->
 <script lang="ts">
   import { useI18n } from "./i18n";
+  import Languages from "./Languages.svelte";
   import { AUTHOR, RELEASES, REPO } from "./site";
 
   const { t, home } = useI18n();
@@ -10,13 +11,14 @@
   <div class="wrap row">
     <span class="brand"><img src="/logo.svg" alt="" width="22" height="22" /> Saberi</span>
     <nav aria-label={t.footer.label}>
-      <a href="{home}/#como-funciona">{t.nav.how}</a>
-      <a href="{home}/#codigo-aberto">{t.nav.open}</a>
-      <a href="{home}/#perguntas">{t.nav.faq}</a>
+      <a href="{home}#how">{t.nav.how}</a>
+      <a href="{home}#open">{t.nav.open}</a>
+      <a href="{home}#faq">{t.nav.faq}</a>
       <a href={RELEASES}>{t.footer.releases}</a>
       <a href={REPO}>{t.footer.github}</a>
       <a href="{REPO}/blob/main/LICENSE">{t.footer.license}</a>
     </nav>
+    <Languages full />
     <span class="copy">{t.footer.by} <a class="by" href={AUTHOR.url}>{AUTHOR.name}</a></span>
   </div>
 </footer>

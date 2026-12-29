@@ -18,7 +18,7 @@
   <p class="code">{page.status}</p>
   <h1 class="display">{missing ? t.missing.heading : t.missing.failed}</h1>
   <p class="text">{missing ? t.missing.text : t.missing.failedText}</p>
-  <a class="btn primary" href={home || "/"} data-sveltekit-reload>{t.missing.back}</a>
+  <a class="btn primary" href={home} data-sveltekit-reload>{t.missing.back}</a>
 </main>
 
 <style>

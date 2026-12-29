@@ -7,7 +7,7 @@
   const QA = t.faq.qa;
 </script>
 
-<section class="faq" id="perguntas">
+<section class="faq" id="faq">
   <div class="wrap grid">
     <header>
       <p class="eyebrow">{t.faq.eyebrow}</p>

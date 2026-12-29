@@ -42,7 +42,7 @@
   </td>
 {/snippet}
 
-<section class="compare" id="comparar">
+<section class="compare" id="compare">
   <div class="wrap">
     <header class="head" use:reveal>
       <p class="eyebrow">{c.eyebrow}</p>
