@@ -175,7 +175,7 @@ export function ChessBoard(props: { spec: ChessSpec }) {
             <ol class="chess-moves" aria-label={t("Lances")}>
               <li>
                 <button classList={{ on: at() === 0 }} onClick={() => go(0)}>
-                  {t("Início")}
+                  {t("Começo")}
                 </button>
               </li>
               <For each={moves()}>

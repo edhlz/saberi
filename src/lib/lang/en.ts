@@ -44,6 +44,7 @@ export const en: Record<string, string> = {
   "Quero praticar": "I want to practice",
   "Quero entender": "I want to understand",
   "Início": "Home",
+  "Começo": "Start",
   "Aprender": "Learn",
   "Praticar": "Practice",
   "Problemas variados, sem dizer qual método usar, com dicas só quando você travar.": "Mixed problems, without saying which method to use, with hints only when you get stuck.",
