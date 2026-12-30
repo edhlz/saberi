@@ -1,15 +1,15 @@
-// A small SVG chart kit for the README, in the app's look (src/styles/base.css) and the banner's: a
+// A small SVG chart kit for the README, in the app's look (src/styles/base.css): a
 // dark card with the light from above, a large title, the legend, the plot with its numbers on the
 // points, and the note and source underneath. GitHub shows it at about half its size, so no text
 // here is under 20. No dependencies, so anyone can run it: `bun scripts/charts/index.ts`.
 
 export const C = {
-  bg: "#151517",
-  ink: "#ecebe7",
-  sub: "#c4c3be",
+  bg: "#0e0e10",
+  ink: "#e6e5e1",
+  sub: "#c0bfba",
   faint: "#96969b",
-  grid: "#28282c",
-  axis: "#3e3e43",
+  grid: "#26262a",
+  axis: "#3b3b40",
   /** The marca-texto: mint is what holds (with Saberi, right), sun what takes effort. */
   mint: "#8fe0bd",
   mintDim: "#5b8e78",
@@ -227,4 +227,27 @@ export function barChart(
     if (o.side) parts.push(text({ x: W - 72, y: mid + 8, text: o.side(g), size: 22, weight: 700, color: C.mint, anchor: "end" }));
   });
   return page(f, legend(o.legend), parts.join("\n"));
+}
+
+/** The README's memory chart: no card, for GitHub's light and dark pages, and named at the lines' ends. */
+export function memoryStrip(theme: "light" | "dark", p: { saberi: Point[]; alone: Point[]; days: number; ticks: { at: number; label: string }[]; saberiEnd: string; saberiNote: string; aloneEnd: string }): string {
+  const c = theme === "dark" ? { ink: C.ink, sub: "#9a9aa0", grid: "#33333a", mint: C.mint } : { ink: "#1b1b1e", sub: "#62626a", grid: "#d9d9de", mint: "#14805a" };
+  const x = (d: number) => 64 + (d / p.days) * 680;
+  const y = (v: number) => 28 + (1 - v / 100) * 230;
+  const path = (pts: Point[]) => pts.map((q, i) => `${i ? "L" : "M"}${n2(x(q.x))},${n2(y(q.y))}`).join("");
+  const end = (pts: Point[]) => y(pts[pts.length - 1].y);
+  const label = (t: Text) => text({ size: 15, color: c.sub, ...t });
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">`,
+    ...[100, 50, 0].map((v) => `<path d="M64 ${y(v)}H744" stroke="${c.grid}"/>${label({ x: 54, y: y(v) + 5, text: `${v}%`, anchor: "end" })}`),
+    `<path d="${path(p.alone)}" fill="none" stroke="${c.sub}" stroke-width="2.5" stroke-dasharray="6 6"/>`,
+    `<path d="${path(p.saberi)}" fill="none" stroke="${c.mint}" stroke-width="3" stroke-linejoin="round"/>`,
+    ...p.saberi.filter((q) => q.marked && q.y === 100).map((q) => `<circle cx="${n2(x(q.x))}" cy="${y(100)}" r="5" fill="${c.mint}"/>`),
+    ...p.ticks.map((t) => label({ x: x(t.at), y: 285, text: t.label, anchor: t.at ? "middle" : "start" })),
+    label({ x: 758, y: end(p.saberi) + 1, text: p.saberiEnd, color: c.mint, weight: 600 }),
+    label({ x: 758, y: end(p.saberi) + 21, text: p.saberiNote }),
+    label({ x: 758, y: end(p.alone) + 5, text: p.aloneEnd, color: c.ink, weight: 600 }),
+    "</svg>",
+    "",
+  ].join("\n");
 }

@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { first, intervalDays, next, retrievability, gaps } from "./fsrs";
-import { C, barChart, lineChart, type Point } from "./svg";
+import { C, barChart, lineChart, memoryStrip, type Point } from "./svg";
 import { WORDS, type Words } from "./words";
 
 const DOCS = join(import.meta.dir, "..", "..", "docs");
@@ -76,6 +76,20 @@ function draw(dir: string, w: Words) {
     }
     const end = saberi[saberi.length - 1];
     Object.assign(end, { label: pct(end.y / 100), marked: true });
+
+    for (const theme of ["light", "dark"] as const)
+      save(
+        `memory-${theme}.svg`,
+        memoryStrip(theme, {
+          saberi,
+          alone,
+          days: DAYS,
+          ticks: [0, 30, 60, 90].map((at) => ({ at, label: at ? w.memory.day(at) : w.memory.lesson })),
+          saberiEnd: `${pct(end.y / 100)} ${w.memory.short.with}`,
+          saberiNote: w.memory.short.reviews(reviews.length),
+          aloneEnd: `${pct(retrievability(DAYS, s0))} ${w.memory.short.without}`,
+        }),
+      );
 
     save(
       "memory.svg",

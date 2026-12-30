@@ -14,6 +14,7 @@ const en = {
     x: "Days after the lesson",
     y: "Chance of recall",
     band: "Saberi reviews before it falls below 90%",
+    short: { with: "with Saberi", without: "without", reviews: (n: number) => `${n} short reviews` },
   },
   intervals: {
     title: "When each idea comes back",
@@ -59,6 +60,7 @@ const pt: Words = {
     x: "Dias depois da lição",
     y: "Chance de lembrar",
     band: "o Saberi revisa antes de cair abaixo de 90%",
+    short: { with: "com o Saberi", without: "sem revisar", reviews: (n) => `${n} revisões curtas` },
   },
   intervals: {
     title: "Quando cada ideia volta",
@@ -103,6 +105,7 @@ const es: Words = {
     x: "Días después de la lección",
     y: "Probabilidad de recordar",
     band: "Saberi repasa antes de que baje del 90%",
+    short: { with: "con Saberi", without: "sin repasar", reviews: (n) => `${n} repasos cortos` },
   },
   intervals: {
     title: "Cuándo vuelve cada idea",
