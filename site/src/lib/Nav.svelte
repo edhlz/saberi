@@ -63,7 +63,7 @@
   }
   .nav.scrolled {
     border-color: var(--line);
-    background: #151517d9;
+    background: #0e0e10d9;
     backdrop-filter: blur(12px);
   }
   .nav-in {

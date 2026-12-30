@@ -306,7 +306,7 @@
       box-shadow 0.2s;
   }
   .prompt:hover {
-    border-color: #3e3e43;
+    border-color: #3b3b40;
   }
   .prompt.focused {
     border-color: #525258;
@@ -530,7 +530,7 @@
     transform: rotate(-7deg);
     background:
       radial-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 14px 14px,
-      #101012;
+      #0b0b0d;
     color: #f0efeb;
   }
   .board svg {

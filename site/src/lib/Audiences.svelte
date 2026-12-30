@@ -189,7 +189,7 @@
   }
   .tabs button:hover {
     color: var(--fg-2);
-    border-color: #4a4a50;
+    border-color: #47474d;
   }
   .tabs button.on {
     color: var(--fg);

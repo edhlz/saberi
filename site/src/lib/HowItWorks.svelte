@@ -366,7 +366,7 @@
     border: 1px solid var(--line-2);
     background:
       radial-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 14px 14px,
-      #101012;
+      #0b0b0d;
     color: #f0efeb;
   }
   .ink-tag {
