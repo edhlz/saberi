@@ -111,7 +111,7 @@
 }
 .qs-menu button.on .qs-icon {
   color: var(--fg);
-  background: #3c3c41;
+  background: #38383d;
 }
 .qs-icon.ask {
   color: var(--on-hi);

@@ -329,7 +329,7 @@ button.crumb:hover {
   z-index: 95;
   display: grid;
   place-items: center;
-  background: #151517d0;
+  background: #0e0e10d0;
   pointer-events: none;
   animation: pop-in var(--dur-fast) var(--ease-out);
 }

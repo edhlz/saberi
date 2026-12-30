@@ -4,15 +4,15 @@
    marca-texto tones as the site, as fills with dark ink. Every border is graphite. */
 
 :root {
-  --bg: #151517;
-  --rail: #101012;
-  --surface: #1c1c1f;
-  --surface-2: #222225;
-  --surface-3: #2a2a2e;
-  --line: #28282c;
-  --line-2: #35353a;
-  --fg: #ecebe7;
-  --fg-2: #c4c3be;
+  --bg: #0e0e10;
+  --rail: #09090b;
+  --surface: #161619;
+  --surface-2: #1c1c1f;
+  --surface-3: #242428;
+  --line: #26262a;
+  --line-2: #323237;
+  --fg: #e6e5e1;
+  --fg-2: #c0bfba;
   --muted: #96969b;
   --faint: #8a8a90;
 
@@ -27,7 +27,7 @@
   --lilac: #c4adff;
   --sky: #9cc2ff;
   --peach: #ffb38a;
-  --on-hl: #151517;
+  --on-hl: #0e0e10;
   --violet: var(--lilac);
 
   --good: var(--mint);
@@ -37,7 +37,7 @@
   --now: var(--sun);
   --now-soft: #f3dc551a;
 
-  --ink-bg: #101012;
+  --ink-bg: #0b0b0d;
   --ink-stroke: #f0efeb;
   --ink-grid: #ffffff0a;
 
@@ -71,9 +71,9 @@
   --ctl-lg: 40px;
 
   /* Graphite steps beyond --line-2, and the ink on a light button. */
-  --edge: #2a2a2e;
-  --line-3: #3e3e43;
-  --line-4: #4a4a50;
+  --edge: #28282c;
+  --line-3: #3b3b40;
+  --line-4: #47474d;
   --line-strong: #75757b;
   /* Keyboard focus and the field being typed in: over 3:1 on every surface and against the
      resting border. */

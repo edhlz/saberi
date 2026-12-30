@@ -152,7 +152,7 @@
   border-radius: 4px;
   font: 500 11px var(--mono);
   color: var(--fg);
-  background: #101012cc;
+  background: #0b0b0dcc;
   white-space: nowrap;
 }
 .model-reset {
@@ -226,7 +226,7 @@
   padding: 6px 10px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
-  background: #101012d9;
+  background: #0b0b0dd9;
   backdrop-filter: blur(6px);
 }
 .model-cut .seg {
