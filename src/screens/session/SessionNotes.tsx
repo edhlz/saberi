@@ -15,7 +15,8 @@ export function SessionNotes(props: { messages: Message[]; onJump: (id: string) 
   const cache = new Map<string, Learned>();
 
   const learned = createMemo(() => {
-    const out: Learned[] = [];
+    // The tutor may record an idea again later on: it is listed once, where it was first learned.
+    const out = new Set<Learned>();
     for (const m of props.messages) {
       if (m.role !== "assistant") continue;
       for (const s of parseSegments((m.body as AssistantBody).text)) {
@@ -23,12 +24,12 @@ export function SessionNotes(props: { messages: Message[]; onJump: (id: string) 
         for (const node of s.nodes) {
           let e = cache.get(node.id);
           if (!e) cache.set(node.id, (e = { node, msg: m.id, fresh: !!initial }));
-          out.push(e);
+          out.add(e);
         }
       }
     }
-    if (!initial && props.messages.length) initial = new Set(out.map((e) => e.node.id));
-    return out;
+    if (!initial && props.messages.length) initial = new Set([...out].map((e) => e.node.id));
+    return [...out];
   });
 
   const kept = new Map<string, Answer>();
