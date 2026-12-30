@@ -1,7 +1,7 @@
 import { For, Index, Match, Show, Switch, createContext, createMemo, createSignal, useContext } from "solid-js";
 import type { AssistantBody, Message, UserBody } from "../lib/ipc";
 import { renderMarkdown, sanitize } from "../lib/markdown";
-import { citedDoc, keepSegments, parseSegments, type Question, type Segment } from "../lib/tutor/protocol";
+import { citedDoc, keepSegments, openingText, parseSegments, type Question, type Segment } from "../lib/tutor/protocol";
 import { Icon } from "./Icon";
 import { parseBlock } from "../blocks";
 import { t, tx } from "../lib/i18n";
@@ -255,7 +255,7 @@ export const CONFIDENCE = [
   { value: 95, label: t("Tenho certeza") },
 ];
 
-function UserMessage(props: { body: UserBody; id?: string; enter?: boolean }) {
+function UserMessage(props: { body: UserBody; id?: string; enter?: boolean; goal?: string }) {
   const [showThinking, setShowThinking] = createSignal(false);
   const [zoom, setZoom] = createSignal(false);
   const b = () => props.body;
@@ -287,7 +287,7 @@ function UserMessage(props: { body: UserBody; id?: string; enter?: boolean }) {
         )}
       </Show>
       <Show when={b().text.trim()}>
-        <div class="user-text">{b().text}</div>
+        <div class="user-text">{props.goal ? openingText(b().text, props.goal) : b().text}</div>
       </Show>
       <Show when={b().photos?.length}>
         <PhotoStrip photos={b().photos!} class="sent" />
@@ -321,6 +321,8 @@ export function MessageView(props: {
   next?: Message;
   pending?: boolean;
   number?: number;
+  /** On the session's first message: its goal. */
+  goal?: string;
   selected?: number | null;
   onSelect?: (i: number) => void;
   /** Just arrived in this visit: it plays its entrance. */
@@ -329,7 +331,7 @@ export function MessageView(props: {
   onAttach?: () => void;
 }) {
   return (
-    <Show when={props.m.role === "assistant"} fallback={<UserMessage body={props.m.body as UserBody} id={props.m.id} enter={props.enter} />}>
+    <Show when={props.m.role === "assistant"} fallback={<UserMessage body={props.m.body as UserBody} id={props.m.id} enter={props.enter} goal={props.goal} />}>
       <AssistantMessage
         enter={props.enter}
         onSure={props.onSure}

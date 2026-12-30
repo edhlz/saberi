@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildHistory, graphContext, outlineContext, keepSegments, parseSegments, shuffled, slug, sourceContext, turnContext } from "../src/lib/tutor/protocol";
+import { buildHistory, graphContext, outlineContext, keepSegments, openingText, parseSegments, shuffled, slug, sourceContext, turnContext } from "../src/lib/tutor/protocol";
 import type { Doc, Session } from "../src/lib/ipc";
 import { idea, learner, tutor } from "./helpers";
 
@@ -131,5 +131,18 @@ describe("keepSegments", () => {
     const b = keepSegments(a, parseSegments('Outro\n```kx-chess\n{"moves":["d4"]}\n```', true));
     expect(b[0]).not.toBe(a[0]);
     expect(b[1].type).toBe("block");
+  });
+});
+
+describe("openingText", () => {
+  test("drops the opening older versions wrote around the goal, in any language", () => {
+    expect(openingText('Quero praticar: integrais\n(material: "Lista 1")', "integrais")).toBe("integrais");
+    expect(openingText("I want to understand: limits: an intro", "limits: an intro")).toBe("limits: an intro");
+  });
+
+  test("leaves what the learner wrote as it is", () => {
+    expect(openingText("integrais", "integrais")).toBe("integrais");
+    expect(openingText("Outra coisa: nada a ver", "integrais")).toBe("Outra coisa: nada a ver");
+    expect(openingText("oi", "")).toBe("oi");
   });
 });

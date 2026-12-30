@@ -620,6 +620,7 @@ export function SessionView(props: { id: string; focus?: string }) {
                     next={visible()[i() + 1]}
                     pending={m === last() && !busy()}
                     number={qNumbers().get(m.id)}
+                    goal={i() === 0 ? session()?.goal : undefined}
                     selected={choice()}
                     onSelect={pick}
                     onSure={sure}

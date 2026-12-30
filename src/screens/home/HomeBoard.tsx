@@ -1,5 +1,6 @@
-// Under the home screen's prompt, across the width: what to continue on the
-// left, and today on the right (the streak, the weeks behind it, what's due).
+// Under the home screen's prompt, side by side so it fits without scrolling: what to
+// continue, today (the streak, the weeks behind it, what's due), and what to look after
+// (the notebook of mistakes, confidence against right answers), when there is any.
 import { For, Show, createMemo, onMount } from "solid-js";
 import { ENOUGH, calibration, loadCalibration, type Level } from "../../lib/tutor/calibration";
 import type { Session } from "../../lib/ipc";
@@ -11,7 +12,8 @@ import { phaseOf, phaseText } from "../../components/SessionsDrawer";
 import { locale, t } from "../../lib/i18n";
 import { daysUntil, examDate, examIn, upcomingExams } from "../../lib/study/deadline";
 
-const SHOWN = 6;
+/** As many as fit beside today's column. */
+const SHOWN = 5;
 
 /** Steps done out of the plan's steps, leaving out what the learner already knew. */
 function progress(s: Session) {
@@ -204,11 +206,18 @@ export function TodayPanel() {
           <Icon name="arrowRight" size={13} class="go" />
         </button>
       </Show>
+    </section>
+  );
+}
 
-      {/* Feature blocks' home panels (blocks/, `panel`): the notebook of mistakes, and any added. */}
+/** Feature blocks' home panels (blocks/, `panel`): the notebook of mistakes, and any added; then
+ * the calibration. Each shows itself only when it has something, and with none the column goes. */
+export function SidePanels() {
+  return (
+    <div class="board-side">
       <For each={blocks().filter((b) => b.panel)}>{(b) => b.panel!()}</For>
       <Calibration />
-    </section>
+    </div>
   );
 }
 

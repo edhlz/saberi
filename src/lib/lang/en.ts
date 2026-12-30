@@ -41,8 +41,6 @@ export const en: Record<string, string> = {
   "Revisar agora": "Review now",
   "Ver a explicação": "See the explanation",
   "Aprendida em": "Learned in",
-  "Quero praticar": "I want to practice",
-  "Quero entender": "I want to understand",
   "Início": "Home",
   "Começo": "Start",
   "Aprender": "Learn",

@@ -27,7 +27,7 @@ export interface Block<T = unknown> {
   apply?(data: T, turn: TurnInfo): Promise<void>;
   /** A section of the tutor's [app context], every turn, with its own heading; "" for none. */
   context?(turn: TurnInfo): Promise<string>;
-  /** A panel on the home screen, under today's study and review. */
+  /** A panel on the home screen, beside today's study and review. */
   panel?(): JSX.Element;
   /** How the block reads in the Markdown export; left out when absent. */
   exportMd?(data: T): string;

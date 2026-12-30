@@ -28,7 +28,7 @@ import { createPopover } from "../../components/Popover";
 import { Mascot, type Mood } from "../../components/Mascot";
 import { Mic } from "../../components/Mic";
 import { TopBar } from "../../components/TopBar";
-import { ContinueColumn, TodayPanel } from "./HomeBoard";
+import { ContinueColumn, SidePanels, TodayPanel } from "./HomeBoard";
 import { Welcome } from "./Welcome";
 import { Connect } from "./Connect";
 import { PhotoStrip } from "../../components/PhotoStrip";
@@ -73,9 +73,9 @@ export function Home() {
       const raw = goal().trim() ? g : attached.length ? attached.map((d) => d.title).join(" + ") : t("Material das fotos");
       const title = raw.length > 64 ? raw.slice(0, 61) + "…" : raw;
       const s = await api.sessionCreate(title, g, mode(), attached.map((d) => d.id));
-      const verb = mode() === "practice" ? t("Quero praticar") : t("Quero entender");
       await api.messageAdd(s.id, "user", {
-        text: attached.length ? `${verb}: ${g}\n(material: ${names})` : `${verb}: ${g}`,
+        // Only what they wrote: the mode and the documents reach the tutor with the session.
+        text: g,
         ...(photos.length ? { photos } : {}),
       });
       setGoal("");
@@ -279,15 +279,18 @@ export function Home() {
         </div>
 
         <Show when={!welcome() && !connect()}>
-          <div class="board">
-            <ContinueColumn
-              starters={starters()}
-              onStarter={(t) => {
-                setGoal(t);
-                input?.focus();
-              }}
-            />
-            <TodayPanel />
+          <div class="board-wrap">
+            <div class="board">
+              <ContinueColumn
+                starters={starters()}
+                onStarter={(t) => {
+                  setGoal(t);
+                  input?.focus();
+                }}
+              />
+              <TodayPanel />
+              <SidePanels />
+            </div>
           </div>
         </Show>
       </div>

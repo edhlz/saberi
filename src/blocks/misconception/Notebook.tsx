@@ -24,7 +24,7 @@ export function Notebook() {
     try {
       const goal = t("Corrigir meus erros: {list}", { list: picked.map((m) => m.label).join("; ") });
       const s = await api.sessionCreate(t("Caderno de erros"), goal, "practice", []);
-      await api.messageAdd(s.id, "user", { text: `${t("Quero praticar")}: ${goal}` });
+      await api.messageAdd(s.id, "user", { text: goal });
       refreshLibrary();
       navigate({ name: "session", id: s.id });
     } finally {

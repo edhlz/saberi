@@ -4,7 +4,7 @@
   position: relative;
   max-width: 780px;
   margin: 0 auto;
-  padding: 4vh 24px 36px;
+  padding: 4vh 24px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -130,8 +130,9 @@
   }
 }
 .lede {
-  max-width: 480px;
+  max-width: 720px;
   margin: 12px 0 0;
+  text-wrap: balance;
   text-align: center;
   font-size: var(--fs-md);
   color: var(--muted);
@@ -449,15 +450,92 @@
   }
 }
 
+/* The board lays itself out by the room it has (the sessions drawer takes some). */
+.board-wrap {
+  container-type: inline-size;
+}
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  grid-template-areas: "continue today";
   gap: 16px;
   /* Each column as tall as what it holds: no empty card beside a long one. */
   align-items: start;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0 32px 56px;
+  padding: 0 32px 24px;
+}
+.board > .continue {
+  grid-area: continue;
+}
+.board > .today {
+  grid-area: today;
+}
+.board-side {
+  grid-area: side;
+  display: grid;
+  gap: 16px;
+}
+.board-side:not(:has(> *)) {
+  display: none;
+}
+.board:has(.board-side > *) {
+  grid-template-areas: "continue today" "side today";
+  grid-template-rows: auto 1fr;
+}
+/* With room, what to look after gets its own column, so nothing falls below the screen. */
+@container (min-width: 930px) {
+  .board:has(.board-side > *) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr) minmax(250px, 1fr);
+    grid-template-areas: "continue today side";
+    grid-template-rows: auto;
+    max-width: 1320px;
+  }
+}
+/* In narrow columns the title needs the room; the steps are in words under it. */
+@container (min-width: 930px) and (max-width: 1100px) {
+  .board:has(.board-side > *) .cont-bar {
+    display: none;
+  }
+}
+@container (max-width: 820px) {
+  .board,
+  .board:has(.board-side > *) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "continue" "today" "side";
+    grid-template-rows: auto;
+    padding-inline: 16px;
+  }
+}
+/* On a shorter window the welcome gives way, so the board still fits under it. */
+@media (min-width: 761px) and (max-height: 960px) {
+  .hero {
+    padding-block: 4px 22px;
+  }
+  .hero-mascot {
+    margin-bottom: 10px;
+  }
+  .hero-mascot .mascot {
+    width: 88px !important;
+    height: 88px !important;
+  }
+  .hero .prompt {
+    margin-top: 20px;
+  }
+  .home-screen > .home-beam {
+    height: 270px;
+  }
+}
+@media (min-width: 761px) and (max-height: 850px) {
+  .hero .greet,
+  .hero .greet ~ .lede {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .hero-mascot:has(~ .greet) {
+    display: none;
+  }
 }
 .board-col {
   border-radius: var(--r-xl);
@@ -679,11 +757,12 @@
   transition: border-color 0.12s;
 }
 /* The notebook of mistakes: open misconceptions, each closable, and a way to practise them. */
-.mistakes {
-  margin: 12px 10px 0;
-  padding: 12px 12px 10px;
-  border-radius: var(--r-lg);
+.mistakes,
+.calib {
+  padding: 14px 16px;
+  border-radius: var(--r-xl);
   border: 1px solid var(--line);
+  background: var(--surface);
 }
 .mistakes h3 {
   display: flex;
@@ -691,8 +770,8 @@
   justify-content: space-between;
   margin: 0 0 8px;
   font-size: var(--fs-sm);
-  font-weight: 650;
-  color: var(--fg-2);
+  font-weight: 700;
+  color: var(--fg);
 }
 .mistakes-fixed {
   font-size: var(--fs-xs);
@@ -741,17 +820,11 @@
 }
 
 /* Confidence against right answers: one bar per level, the share it got right. */
-.calib {
-  margin: 12px 10px 0;
-  padding: 12px 12px 10px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-}
 .calib h3 {
   margin-bottom: 8px;
   font-size: var(--fs-sm);
-  font-weight: 650;
-  color: var(--fg-2);
+  font-weight: 700;
+  color: var(--fg);
 }
 .calib-row {
   display: grid;
@@ -823,13 +896,6 @@
   background: var(--fg);
   box-shadow: inset 0 -2px 0 #b7b5ad;
 }
-@media (max-width: 900px) {
-  .board {
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 16px;
-  }
-}
-
 @media (max-width: 760px) {
   /* The goal box: the model is picked in Settings, and Enter needs no hint on a phone keyboard. */
   .prompt-bar > .chip-btn:first-child,

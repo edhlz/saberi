@@ -192,6 +192,13 @@ export function lastQuestion(text: string): Question | null {
 /** Characters of "about you" sent to the tutor. */
 export const ABOUT_MAX = 600;
 
+/** A session's first message as the learner wrote it. Up to 0.1.8 the app saved it as
+ * "I want to practice: <goal>", in the app's language, with a "(material: …)" line. */
+export function openingText(text: string, goal: string): string {
+  const said = text.replace(/\n\(material: [^\n]*\)$/, "");
+  return goal && /^[^:\n]{1,24}: $/.test(said.slice(0, -goal.length)) && said.endsWith(goal) ? goal : text;
+}
+
 /** Tokens for a cheap relevance score between the goal and graph nodes. */
 export function tokens(s: string): Set<string> {
   return new Set(s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter((t) => t.length > 2));
