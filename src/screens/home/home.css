@@ -474,6 +474,7 @@
 .board-side {
   grid-area: side;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .board-side:not(:has(> *)) {
@@ -510,10 +511,10 @@
 /* On a shorter window the welcome gives way, so the board still fits under it. */
 @media (min-width: 761px) and (max-height: 960px) {
   .hero {
-    padding-block: 4px 22px;
+    padding-block: 4px 16px;
   }
   .hero-mascot {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
   .hero-mascot .mascot {
     width: 88px !important;
@@ -522,13 +523,17 @@
   .hero .prompt {
     margin-top: 20px;
   }
+  .board-side {
+    gap: 12px;
+  }
   .home-screen > .home-beam {
     height: 270px;
   }
 }
 @media (min-width: 761px) and (max-height: 850px) {
   .hero .greet,
-  .hero .greet ~ .lede {
+  .hero .greet ~ .lede,
+  .board-side .calib p {
     display: none;
   }
 }
@@ -759,7 +764,7 @@
 /* The notebook of mistakes: open misconceptions, each closable, and a way to practise them. */
 .mistakes,
 .calib {
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-radius: var(--r-xl);
   border: 1px solid var(--line);
   background: var(--surface);
@@ -800,6 +805,9 @@
   border-left: 2px solid var(--peach);
 }
 .mistake-row b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--fg);
@@ -814,6 +822,11 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
+}
+.mistakes-actions .link {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  white-space: nowrap;
 }
 .mistakes-actions .btn {
   margin-left: auto;
@@ -852,15 +865,9 @@
   background: var(--fg-2);
 }
 .calib p {
-  margin-top: 8px;
+  margin: 8px 0 0;
   font-size: var(--fs-xs);
   color: var(--fg-2);
-}
-.calib small {
-  display: block;
-  margin-top: 6px;
-  font-size: var(--fs-2xs);
-  color: var(--faint);
 }
 .today-review:hover {
   border-color: var(--line-2);

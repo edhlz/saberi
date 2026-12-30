@@ -7,7 +7,7 @@ import { Icon } from "../../components/Icon";
 import { t } from "../../lib/i18n";
 
 /** Open misconceptions shown; the rest wait behind "see all". */
-const SHOWN = 3;
+const SHOWN = 2;
 
 export function Notebook() {
   const [list, setList] = createSignal<Mistake[]>([]);
@@ -55,7 +55,7 @@ export function Notebook() {
         <Show when={open().length} fallback={<p class="mistakes-empty">{t("Nenhum erro em aberto. Os que o tutor notar aparecem aqui.")}</p>}>
           <For each={all() ? open() : open().slice(0, SHOWN)}>
             {(m) => (
-              <div class="mistake-row" title={m.detail}>
+              <div class="mistake-row" title={m.detail ? `${m.label}\n${m.detail}` : m.label}>
                 <span>
                   <b>{m.label}</b>
                   <small>

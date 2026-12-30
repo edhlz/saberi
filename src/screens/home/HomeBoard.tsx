@@ -241,7 +241,7 @@ function Calibration() {
     <Show when={enough() && levels()}>
       {(ls) => (
         <div class="calib">
-          <h3>{t("Sua confiança e seus acertos")}</h3>
+          <h3 title={t("Das questões de múltipla escolha das suas sessões.")}>{t("Sua confiança e seus acertos")}</h3>
           <For each={ls().filter((l) => l.answers > 0)}>
             {(l) => (
               <div class="calib-row" title={t("{right} de {answers} certas", { right: l.right, answers: l.answers })}>
@@ -254,7 +254,6 @@ function Calibration() {
             )}
           </For>
           <Show when={reading(ls())}>{(r) => <p>{r()}</p>}</Show>
-          <small>{t("Das questões de múltipla escolha das suas sessões.")}</small>
         </div>
       )}
     </Show>
