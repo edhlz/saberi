@@ -329,7 +329,7 @@
   line-height: 1.45;
 }
 .pv-ask textarea:focus {
-  border-color: var(--focus);
+  border-color: var(--line-4);
   outline: none;
 }
 @media (max-width: 760px) {

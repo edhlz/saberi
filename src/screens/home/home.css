@@ -153,7 +153,8 @@
   border-color: #f3dc5580;
 }
 
-/* Prompt boxes: a quiet grey edge, a shade off the canvas. */
+/* Prompt boxes: a quiet grey edge, a shade off the canvas. While typing the edge only comes
+   up a step: the caret already says where the text goes. */
 .prompt,
 .composer .row {
   border-radius: var(--r-xl);
@@ -163,7 +164,7 @@
 }
 .prompt:focus-within,
 .composer .row:focus-within {
-  border-color: var(--focus);
+  border-color: var(--line-4);
 }
 .prompt {
   width: 100%;

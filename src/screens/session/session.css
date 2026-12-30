@@ -10,12 +10,25 @@
   position: relative;
 }
 
-.side-map {
+/* The margins are set off from the page by one rule each that fades out at both ends, as a
+   crease in the paper. A background, so it stays put while the panel scrolls. */
+.side-map,
+.side-notes {
+  --crease: linear-gradient(transparent, var(--line) 22%, var(--line) 60%, transparent);
   width: 290px;
   flex: none;
   overflow: auto;
   padding: 18px;
-  border-right: 1px solid var(--line);
+  background: var(--crease) right / 1px 100% no-repeat;
+}
+/* The scrollbar shows only under the pointer: at rest it read as one more rule. */
+.side-map::-webkit-scrollbar-thumb,
+.side-notes::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+.side-map:hover::-webkit-scrollbar-thumb,
+.side-notes:hover::-webkit-scrollbar-thumb {
+  background-color: var(--line-2);
 }
 .side-map h4,
 .side-notes h4 {
@@ -27,11 +40,6 @@
 
 /* The right margin: what the session has made so far (SessionNotes). */
 .side-notes {
-  width: 290px;
-  flex: none;
-  overflow: auto;
-  padding: 18px;
-  border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -81,10 +89,10 @@
   left: 8px;
   top: 12px;
   bottom: 12px;
-  width: 3px;
+  width: 2px;
   border-radius: 2px;
   background: var(--mint);
-  opacity: 0.75;
+  opacity: 0.4;
 }
 .notes-learned button:hover {
   background: var(--surface-2);

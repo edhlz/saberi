@@ -84,7 +84,7 @@
   line-height: 1.55;
 }
 .review-answer textarea:focus {
-  border-color: var(--focus);
+  border-color: var(--line-4);
   outline: none;
 }
 .review-actions {
