@@ -39,12 +39,22 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2
 [profile.dev.package."*"]
 opt-level = 2
 
+# Small code everywhere, except where speed shows (below).
 [profile.release]
-opt-level = 3
+opt-level = "s"
 lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+# Dictation, the database and its search, and checksums and compression for downloads and backups.
+[profile.release.package]
+whisper-rs-sys = { opt-level = 3 }
+whisper-rs = { opt-level = 3 }
+libsqlite3-sys = { opt-level = 3 }
+rusqlite = { opt-level = 3 }
+sha2 = { opt-level = 3 }
+zlib-rs = { opt-level = 3 }
 
 # Dictation on the GPU, on the CPU without one: through Metal on Intel Macs, and through
 # Vulkan elsewhere (NVIDIA, AMD, Intel). Building with Vulkan needs its headers and

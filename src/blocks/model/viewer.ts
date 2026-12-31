@@ -366,6 +366,8 @@ export function mount(host: HTMLElement, built: Built, word: (text: string) => s
       (cap.material as THREE.Material).dispose();
       capTexture.dispose();
       renderer.dispose();
+      // The browser keeps a removed canvas's GPU memory until it collects it: given back now.
+      renderer.forceContextLoss();
       renderer.domElement.remove();
       overlay.remove();
     },

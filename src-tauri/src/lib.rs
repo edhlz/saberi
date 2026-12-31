@@ -8,6 +8,8 @@ mod plano;
 mod update;
 use update::*;
 
+pub use dictation::{GPU_PROBE, gpu_probe};
+
 use llm::{ChatRequest, LlmEvent, Provider};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};

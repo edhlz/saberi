@@ -37,20 +37,41 @@ function closePdf(pdf: PDFDocumentProxy) {
   tasks.get(pdf)?.destroy().catch(() => {});
 }
 
-/** Open documents for the viewer, by id. */
-const cache = new Map<string, Promise<PDFDocumentProxy>>();
+/** Open documents, by id, with how many are using each. An open one holds the whole file, its
+ * parsed pages and a worker, so it closes once nobody has used it for a while. */
+interface Open {
+  pdf: Promise<PDFDocumentProxy>;
+  users: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+const cache = new Map<string, Open>();
+/** Long enough to close a page and open the next citation without reading the file again. */
+const KEEP_OPEN = 60_000;
+
+/** Opens a document, or joins the one already open. Each call is paired with a releaseDoc. */
 export function loadDoc(id: string): Promise<PDFDocumentProxy> {
-  let p = cache.get(id);
-  if (!p) {
-    p = api.docFile(id).then((buf) => openPdf(new Uint8Array(buf)));
-    p.catch(() => cache.delete(id));
-    cache.set(id, p);
+  let o = cache.get(id);
+  if (!o) {
+    const fresh: Open = { pdf: api.docFile(id).then((buf) => openPdf(new Uint8Array(buf))), users: 0 };
+    fresh.pdf.catch(() => cache.get(id) === fresh && cache.delete(id));
+    cache.set(id, (o = fresh));
   }
-  return p;
+  clearTimeout(o.timer);
+  o.users++;
+  return o.pdf;
+}
+export function releaseDoc(id: string) {
+  const o = cache.get(id);
+  if (!o || --o.users > 0) return;
+  clearTimeout(o.timer);
+  o.timer = setTimeout(() => cache.get(id) === o && forgetDoc(id), KEEP_OPEN);
 }
 export function forgetDoc(id: string) {
-  cache.get(id)?.then(closePdf).catch(() => {});
+  const o = cache.get(id);
+  if (!o) return;
+  clearTimeout(o.timer);
   cache.delete(id);
+  o.pdf.then(closePdf).catch(() => {});
 }
 
 /** A document's first page as a small picture, for its cover in the library. Made once per run,
@@ -154,9 +175,10 @@ export const looksScanned = (d: Doc) => d.pages > 0 && d.chars / d.pages < 40;
 
 /** Reads, extracts and stores a PDF. Reports progress per page. */
 export async function importPdf(file: File, onProgress: (p: ImportProgress) => void): Promise<Doc> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  // pdf.js takes ownership of the buffer it is given; keep ours for storage.
-  const pdf = await openPdf(bytes.slice());
+  // pdf.js takes ownership of the buffer it is given. The file is read again to store it, once
+  // the document is closed, rather than keeping a second copy all along.
+  const pdf = await openPdf(new Uint8Array(await file.arrayBuffer()));
+  let read: Parameters<typeof api.docCreate>[0];
   try {
     const n = pdf.numPages;
     const pages: string[] = [];
@@ -169,18 +191,19 @@ export async function importPdf(file: File, onProgress: (p: ImportProgress) => v
     const fileTitle = file.name.replace(/\.pdf$/i, "").replace(/[_]+/g, " ").trim();
     // Many PDFs carry junk titles like "Microsoft Word - doc1.docx".
     const title = metaTitle.length > 3 && !/\.(docx?|tex|indd|pdf)$|^untitled|^microsoft/i.test(metaTitle) ? metaTitle : fileTitle;
-    const doc = await api.docCreate({ title, file_name: file.name, pages, outline: await outline(pdf) });
-    // Without its file the document can't be opened: it goes, rather than stay half there.
-    try {
-      await api.docFilePut(doc.id, bytes);
-    } catch (e) {
-      await api.docDelete(doc.id).catch((e) => console.warn("removing a half-imported document", e));
-      throw e;
-    }
-    return doc;
+    read = { title, file_name: file.name, pages, outline: await outline(pdf) };
   } finally {
     closePdf(pdf);
   }
+  const doc = await api.docCreate(read);
+  // Without its file the document can't be opened: it goes, rather than stay half there.
+  try {
+    await api.docFilePut(doc.id, new Uint8Array(await file.arrayBuffer()));
+  } catch (e) {
+    await api.docDelete(doc.id).catch((e) => console.warn("removing a half-imported document", e));
+    throw e;
+  }
+  return doc;
 }
 
 // ---------- reading scanned pages (OCR) ----------
@@ -212,8 +235,8 @@ export async function readScanned(d: Doc): Promise<void> {
   const stored = await api.docPages(d.id, 1, d.pages);
   const todo = stored.filter((p) => p.text.trim().length < SCANNED_PAGE).map((p) => p.page_start);
   setOcr({ doc: d.id, done: 0, of: todo.length });
-  const pdf = await loadDoc(d.id);
   try {
+    const pdf = await loadDoc(d.id);
     for (const [i, n] of todo.entries()) {
       if (ocrStop) break;
       const page = await pdf.getPage(n);
@@ -234,5 +257,7 @@ export async function readScanned(d: Doc): Promise<void> {
     // What was read is kept and searchable; the rest waits for another go.
     await api.docReindex(d.id).catch((e) => console.warn("reindexing a document", e));
     setOcr({ ...ocr()!, error: e instanceof Error ? e.message : String(e) });
+  } finally {
+    releaseDoc(d.id);
   }
 }

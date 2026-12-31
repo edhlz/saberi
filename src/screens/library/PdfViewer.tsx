@@ -3,7 +3,7 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Portal } from "solid-js/web";
 import type { Doc } from "../../lib/ipc";
-import { loadDoc } from "../../lib/pdf";
+import { loadDoc, releaseDoc } from "../../lib/pdf";
 import { Icon } from "../../components/Icon";
 import { Mic } from "../../components/Mic";
 import { t } from "../../lib/i18n";
@@ -34,7 +34,9 @@ export function PdfViewer(props: {
   const go = (n: number) => setPage(Math.min(total(), Math.max(1, n)));
 
   onMount(() => {
-    loadDoc(props.doc.id)
+    const id = props.doc.id;
+    onCleanup(() => releaseDoc(id));
+    loadDoc(id)
       .then(setPdf)
       .catch((e) => setError(String(e?.message ?? e)));
     const key = (e: KeyboardEvent) => {

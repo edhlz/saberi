@@ -38,6 +38,7 @@ pub struct ModelInfo {
 const REVISION: &str = "5359861c739e955e79d9a303bcbc70fb988958b1";
 
 /// Quantized ggml models from the whisper.cpp project, smallest first.
+/// The build carries GPU shaders only for these formats, q5_0 and q5_1 (whisper-shaders.cmake).
 pub const MODELS: [ModelInfo; 3] = [
     ModelInfo { id: "base", file: "ggml-base-q5_1.bin", bytes: 59_707_625, sha256: "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898" },
     ModelInfo { id: "small", file: "ggml-small-q5_1.bin", bytes: 190_085_487, sha256: "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb" },
@@ -467,8 +468,40 @@ pub fn has_speech(audio: &[f32]) -> bool {
     loud > 0.001 && loud > floor * 2.5
 }
 
+/// The argument that makes the app print its GPU and leave, instead of opening.
+pub const GPU_PROBE: &str = "--gpu-probe";
+
+/// Prints what `find_gpu` finds, marked so nothing a driver prints is taken for it.
+pub fn gpu_probe() {
+    println!("{GPU_PROBE}={}", find_gpu().unwrap_or_default());
+}
+
 /// The GPU dictation runs on, by name; None on the CPU (or a build without GPU support).
+///
+/// Asked at every start, and looking loads each GPU's driver, about 100 MB that stay until the
+/// app closes: a short-lived copy of the app looks instead, and dictating is what loads them here.
 pub fn gpu_name() -> Option<String> {
+    static NAME: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    NAME.get_or_init(|| probe_apart().unwrap_or_else(find_gpu)).clone()
+}
+
+/// The answer from a copy of the app; None when it couldn't give one.
+fn probe_apart() -> Option<Option<String>> {
+    let out = std::process::Command::new(std::env::current_exe().ok()?)
+        .arg(GPU_PROBE)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    read_probe(&String::from_utf8_lossy(&out.stdout))
+}
+
+fn read_probe(out: &str) -> Option<Option<String>> {
+    let name = out.lines().find_map(|l| l.strip_prefix(GPU_PROBE)?.strip_prefix('='))?.trim();
+    Some((!name.is_empty()).then(|| name.to_owned()))
+}
+
+fn find_gpu() -> Option<String> {
     use whisper_rs_sys as sys;
     // SAFETY: as in `gpu_device`; descriptions are static C strings.
     unsafe {
@@ -691,6 +724,13 @@ mod tests {
             }
             assert!(has_speech(&a), "speech at {amp}");
         }
+    }
+
+    #[test]
+    fn the_gpu_probe_is_read_among_a_drivers_own_lines() {
+        assert_eq!(read_probe("some driver: hello\n--gpu-probe=GeForce RTX 3060\r\n"), Some(Some("GeForce RTX 3060".into())));
+        assert_eq!(read_probe("--gpu-probe=\n"), Some(None), "looked, and there is none");
+        assert_eq!(read_probe("crashed"), None, "no answer: look here instead");
     }
 
     #[test]
