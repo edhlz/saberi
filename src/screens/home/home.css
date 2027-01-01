@@ -167,7 +167,7 @@
   transition: border-color 0.2s;
 }
 .composer .row:focus-within {
-  border-color: var(--focus);
+  border-color: var(--edge-on);
 }
 /* The home's: a line to write on, as the one after a question on paper. */
 .prompt {
@@ -350,7 +350,7 @@
   text-align: left;
 }
 .welcome-more:focus-within {
-  border-color: var(--focus);
+  border-color: var(--edge-on);
 }
 .welcome-more textarea {
   display: block;

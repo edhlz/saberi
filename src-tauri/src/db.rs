@@ -151,6 +151,13 @@ CREATE TABLE IF NOT EXISTS mistakes (
     last_seen  INTEGER NOT NULL,
     fixed_at   INTEGER
 );
+-- Every session a mistake showed up in. Like an idea, it lives while at least one of them does.
+CREATE TABLE IF NOT EXISTS mistake_sessions (
+    mistake_id TEXT NOT NULL REFERENCES mistakes(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    PRIMARY KEY (mistake_id, session_id)
+);
+CREATE INDEX IF NOT EXISTS mistake_sessions_by_session ON mistake_sessions(session_id);
 
 -- Timed mock exams (simulados): each answer kept, for the report and the progress screen.
 CREATE TABLE IF NOT EXISTS exams (
@@ -225,6 +232,16 @@ fn migrate(conn: &Connection) -> DbResult<()> {
         .map_err(err)?;
         prune_graph(conn)?;
         kv_set(conn, "migrated.node_sessions", "1")?;
+    }
+    // Mistakes knew only the last session they were seen in, and outlived it. The same as above.
+    if kv_get(conn, "migrated.mistake_sessions")?.is_none() {
+        conn.execute_batch(
+            "INSERT OR IGNORE INTO mistake_sessions(mistake_id, session_id)
+             SELECT id, session_id FROM mistakes WHERE session_id IN (SELECT id FROM sessions)",
+        )
+        .map_err(err)?;
+        prune_mistakes(conn)?;
+        kv_set(conn, "migrated.mistake_sessions", "1")?;
     }
     // Messages written before search existed.
     if kv_get(conn, "migrated.msg_fts")?.is_none() {
@@ -454,11 +471,12 @@ fn due_for_exam(conn: &Connection, node_id: &str, due: i64, now: i64) -> DbResul
     })
 }
 
-/// Deletes a session with its messages, and the graph nodes only it had taught.
+/// Deletes a session with its messages, and the graph nodes and mistakes only it had.
 pub fn session_delete(conn: &mut Connection, id: &str) -> DbResult<()> {
     let tx = conn.transaction().map_err(err)?;
     tx.execute("DELETE FROM sessions WHERE id = ?1", [id]).map_err(err)?;
     prune_graph(&tx)?;
+    prune_mistakes(&tx)?;
     tx.execute("DELETE FROM msg_fts WHERE msg_id NOT IN (SELECT id FROM messages)", []).map_err(err)?;
     tx.commit().map_err(err)
 }
@@ -477,6 +495,7 @@ pub fn sessions_purge(conn: &mut Connection) -> DbResult<()> {
     let tx = conn.transaction().map_err(err)?;
     if tx.execute("DELETE FROM sessions WHERE deleted_at IS NOT NULL", []).map_err(err)? > 0 {
         prune_graph(&tx)?;
+        prune_mistakes(&tx)?;
         tx.execute("DELETE FROM msg_fts WHERE msg_id NOT IN (SELECT id FROM messages)", []).map_err(err)?;
     }
     tx.commit().map_err(err)
@@ -493,6 +512,13 @@ fn prune_graph(conn: &Connection) -> DbResult<()> {
          DELETE FROM gone;",
     )
     .map_err(err)
+}
+
+/// Removes the mistakes no remaining session showed.
+fn prune_mistakes(conn: &Connection) -> DbResult<()> {
+    conn.execute("DELETE FROM mistakes WHERE id NOT IN (SELECT mistake_id FROM mistake_sessions)", [])
+        .map(|_| ())
+        .map_err(err)
 }
 
 pub fn messages_for(conn: &Connection, session_id: &str) -> DbResult<Vec<Message>> {
@@ -772,11 +798,15 @@ pub struct MistakeInput {
     pub fixed: bool,
 }
 
-/// The open ones first, the most recently seen first; a ceiling far past a year of study.
+/// The open ones first, the most recently seen first; a ceiling far past a year of study. Those
+/// seen only in sessions in the trash are left out, and come back if the delete is undone.
 pub fn mistakes_list(conn: &Connection) -> DbResult<Vec<Mistake>> {
     let mut stmt = conn
         .prepare_cached(
-            "SELECT id, label, detail, node_id, session_id, seen, created_at, last_seen, fixed_at FROM mistakes
+            "SELECT id, label, detail, node_id, session_id, seen, created_at, last_seen, fixed_at FROM mistakes m
+             WHERE NOT EXISTS (SELECT 1 FROM mistake_sessions WHERE mistake_id = m.id)
+                OR EXISTS (SELECT 1 FROM mistake_sessions ms JOIN sessions s ON s.id = ms.session_id
+                           WHERE ms.mistake_id = m.id AND s.deleted_at IS NULL)
              ORDER BY fixed_at IS NOT NULL, last_seen DESC LIMIT 500",
         )
         .map_err(err)?;
@@ -811,6 +841,9 @@ pub fn mistakes_upsert(conn: &mut Connection, session_id: Option<&str>, items: &
                    seen = seen + 1, last_seen = excluded.last_seen, fixed_at = NULL",
             )
             .map_err(err)?;
+        let mut link = tx
+            .prepare_cached("INSERT OR IGNORE INTO mistake_sessions(mistake_id, session_id) SELECT ?1, id FROM sessions WHERE id = ?2")
+            .map_err(err)?;
         let mut fixed = tx.prepare_cached("UPDATE mistakes SET fixed_at = ?2 WHERE id = ?1 AND fixed_at IS NULL").map_err(err)?;
         for m in items.iter().filter(|m| !m.id.is_empty() && m.id.len() <= 200).take(50) {
             if m.fixed {
@@ -819,6 +852,7 @@ pub fn mistakes_upsert(conn: &mut Connection, session_id: Option<&str>, items: &
                 let label: String = m.label.chars().take(200).collect();
                 let detail: String = m.detail.chars().take(2000).collect();
                 seen.execute(params![m.id, label, detail, m.node_id, session_id, now]).map_err(err)?;
+                link.execute(params![m.id, session_id]).map_err(err)?;
             }
         }
     }
@@ -1713,6 +1747,44 @@ mod tests {
         // Seen again: open once more.
         mistakes_upsert(&mut conn, None, &[seen("div-antes")]).unwrap();
         assert_eq!(mistakes_list(&conn).unwrap()[0].fixed_at, None);
+    }
+
+    #[test]
+    fn a_mistake_goes_with_the_last_session_it_was_seen_in() {
+        let mut conn = open(Path::new(":memory:")).unwrap();
+        let a = session_create(&conn, "A", "g", "teach", vec![]).unwrap();
+        let b = session_create(&conn, "B", "g", "teach", vec![]).unwrap();
+        let seen = |id: &str| MistakeInput { id: id.into(), label: id.into(), detail: String::new(), node_id: None, fixed: false };
+        mistakes_upsert(&mut conn, Some(&a.id), &[seen("nos-dois"), seen("so-em-a")]).unwrap();
+        mistakes_upsert(&mut conn, Some(&b.id), &[seen("nos-dois")]).unwrap();
+        let ids = |conn: &Connection| mistakes_list(conn).unwrap().into_iter().map(|m| m.id).collect::<Vec<_>>();
+        // In the trash it's out of sight, and undoing brings it back.
+        session_trash(&conn, &a.id).unwrap();
+        assert_eq!(ids(&conn), ["nos-dois"]);
+        session_restore(&conn, &a.id).unwrap();
+        assert_eq!(ids(&conn).len(), 2);
+        session_delete(&mut conn, &a.id).unwrap();
+        assert_eq!(ids(&conn), ["nos-dois"]);
+        session_trash(&conn, &b.id).unwrap();
+        sessions_purge(&mut conn).unwrap();
+        let left: i64 = conn.query_row("SELECT COUNT(*) FROM mistakes", [], |r| r.get(0)).unwrap();
+        assert_eq!(left, 0);
+    }
+
+    #[test]
+    fn mistakes_left_by_deleted_sessions_go_when_the_app_updates() {
+        let conn = open(Path::new(":memory:")).unwrap();
+        let s = session_create(&conn, "A", "g", "teach", vec![]).unwrap();
+        conn.execute_batch(&format!(
+            "INSERT INTO mistakes(id, label, detail, session_id, created_at, last_seen)
+               VALUES ('fica', 'l', 'd', '{}', 0, 0), ('sobra', 'l', 'd', 'apagada', 0, 0);
+             DELETE FROM kv WHERE key = 'migrated.mistake_sessions';",
+            s.id
+        ))
+        .unwrap();
+        migrate(&conn).unwrap();
+        let all = mistakes_list(&conn).unwrap();
+        assert_eq!(all.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["fica"]);
     }
 
     #[test]

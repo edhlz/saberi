@@ -45,10 +45,11 @@ export function Home() {
    * mend. */
   const resume = () => sessions().find((s) => s.phase !== "done");
   const [mistakes] = createResource(
-    () => libraryLoaded() && !resume(),
+    // Asked again with the list of sessions: a mistake goes with the last session it was seen in.
+    () => libraryLoaded() && !resume() && sessions(),
     () => api.mistakesList().catch(() => []),
   );
-  const mistake = () => (resume() ? undefined : mistakes()?.find((m) => !m.fixed_at));
+  const mistake = () => (resume() ? undefined : mistakes.latest?.find((m) => !m.fixed_at));
 
   const needsSetup = () => {
     const s = settings();

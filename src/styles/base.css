@@ -95,7 +95,10 @@
   --ctl-lg: 40px;
 
   /* Graphite steps beyond --line-2, and the ink on a light button. */
-  --edge: #67676d; /* a field at rest: over 3:1 on every surface, so it's seen where to type */
+  /* A field's outline: the graphite of its own fill, some steps up. At rest it's quiet, and the fill
+     helps to tell it; while typing it comes up past 3:1. */
+  --edge: #3d3d46;
+  --edge-on: #6c6c7a;
   --line-3: #3b3b40;
   --line-4: #47474d;
   --line-strong: #75757b;
@@ -232,7 +235,7 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--focus);
+  border-color: var(--edge-on);
 }
 
 textarea {

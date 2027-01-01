@@ -3,7 +3,7 @@
 // and every exam is kept for the progress screen.
 import { api, llmComplete, tutorPrefs, type Card, type ExamItem, type GraphNode } from "../ipc";
 import { agreed, parseCheck, parseExam } from "./examSheet";
-import { reviewModel } from "./review";
+import { reviewModel, writtenIn } from "./review";
 import { graph, note, sessions, settings } from "../store";
 import { t } from "../i18n";
 
@@ -48,7 +48,6 @@ const STYLE: Partial<Record<string, string>> = {
 };
 
 const LANG: Record<string, string> = {
-  auto: "the language of the propositions",
   "pt-BR": "Brazilian Portuguese",
   "pt-PT": "European Portuguese",
   en: "English",
@@ -66,7 +65,7 @@ function system(): string {
 - Exactly one option is correct. Every wrong option is a mistake a learner would really make (a misconception, a sign slip, a step skipped). Options alike in length and wording; no "all of the above"; never refer to positions.
 - Solve each question yourself before writing ANSWER. Math in $...$.
 - WHY: one or two sentences on why the right option is right and the tempting wrong one isn't, addressed to the learner.
-- Write in ${LANG[prefs.language]}.
+- Write in ${LANG[writtenIn()]}, whatever language the propositions are in.
 Output exactly this for each question, separated by a line with ---, nothing before or after:
 ID: <the proposition's id>
 QUESTION: <the stem>

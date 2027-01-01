@@ -16,7 +16,7 @@
   color: var(--faint);
 }
 .qs-field:focus-within {
-  border-color: var(--focus);
+  border-color: var(--edge-on);
 }
 .qs-field input {
   flex: 1;
@@ -193,7 +193,7 @@
     z-index: 2;
     width: auto;
     height: 36px;
-    border-color: var(--focus);
+    border-color: var(--edge-on);
     padding: 0 12px;
     justify-content: flex-start;
   }

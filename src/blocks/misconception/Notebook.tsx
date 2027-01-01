@@ -1,8 +1,8 @@
 // The notebook of mistakes on the home screen: the misconceptions the tutor named, open until a
 // check on them goes right. Practising them starts a practice session aimed at them.
-import { For, Show, createSignal, onMount } from "solid-js";
+import { For, Show, createEffect, createSignal, on } from "solid-js";
 import { api, type Mistake } from "../../lib/ipc";
-import { ago, navigate, refreshLibrary, report } from "../../lib/store";
+import { ago, navigate, refreshLibrary, report, sessions } from "../../lib/store";
 import { Icon } from "../../components/Icon";
 import { PenMark } from "../../components/PenMark";
 import { t } from "../../lib/i18n";
@@ -23,7 +23,12 @@ export function Notebook() {
   const [list, setList] = createSignal<Mistake[]>([]);
   const [all, setAll] = createSignal(false);
   const [starting, setStarting] = createSignal(false);
-  onMount(() => api.mistakesList().then(setList).catch(report(t("Não consegui abrir o caderno de erros."))));
+  // With the sessions: a mistake goes with the last one it was seen in, and comes back with it.
+  createEffect(
+    on(sessions, () => {
+      api.mistakesList().then(setList).catch(report(t("Não consegui abrir o caderno de erros.")));
+    }),
+  );
   const open = () => list().filter((m) => !m.fixed_at);
   const fixed = () => list().length - open().length;
 

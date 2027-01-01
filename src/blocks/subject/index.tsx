@@ -12,7 +12,7 @@ import { lang, t } from "../../lib/i18n";
 export const subject = defineBlock({
   tag: "kx-subject",
 
-  parse: (json) => subjectName((json as { name?: unknown } | null)?.name, subjects()),
+  parse: (json) => subjectName((json as { name?: unknown } | null)?.name, subjects(), lang),
 
   render: (name) => (
     <div class="chip">
@@ -28,7 +28,7 @@ export const subject = defineBlock({
 
   async context({ session }) {
     if (!fileable(session)) return "";
-    return `SUBJECT\nThis session isn't filed under a subject yet: send kx-subject. Subjects in use: ${subjects().slice(0, 30).join(", ") || "none"}. Name a new one in ${UI_LANG_NAME[lang]}.`;
+    return `SUBJECT\nThis session isn't filed under a subject yet: send kx-subject. Subjects in use: ${subjects().slice(0, 30).join(", ") || "none"}. Name a new one in ${UI_LANG_NAME[lang]}, the language of the app, even when the lesson is in another.`;
   },
 
   prompt: `\`\`\`kx-subject

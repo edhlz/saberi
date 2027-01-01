@@ -1,10 +1,10 @@
 // Spaced review: the tutor turns a due proposition into one retrieval question,
 // then grades the answer into an FSRS rating the learner can accept or change.
-import { api, llmComplete, tutorPrefs, type Card, type Part } from "../ipc";
+import { api, llmComplete, tutorPrefs, type Card, type Part, type TutorLang } from "../ipc";
 import { shuffled, type Question } from "../tutor/protocol";
 import { buildPrompt, type PromptSpec } from "../tutor/prompts";
 import { note, settings } from "../store";
-import { t } from "../i18n";
+import { lang, t } from "../i18n";
 
 export type Rating = 1 | 2 | 3 | 4;
 
@@ -39,7 +39,12 @@ function saveQuestion(nodeId: string, q: string) {
   } catch {}
 }
 
-const lang = () => tutorPrefs(settings()).language;
+/** The language reviews and mock exams are written in: the one chosen for the tutor, or the app's.
+ * Never the saved idea's: learned before the app changed language, it would be asked in the old one. */
+export function writtenIn(): Exclude<TutorLang, "auto"> {
+  const chosen = tutorPrefs(settings()).language;
+  return chosen !== "auto" ? chosen : lang === "pt" ? "pt-BR" : lang;
+}
 
 /** `maxTokens` leaves room for models that reason before answering: that counts too. */
 async function complete(spec: PromptSpec, user: string, maxTokens: number, image?: string) {
@@ -100,7 +105,7 @@ function givesAway(question: string, statement: string): boolean {
 // Plain text, not JSON: LaTeX backslashes break JSON strings.
 export async function askQuestion(card: Card): Promise<ReviewQuestion> {
   const ask = async (user: string) =>
-    parseReviewQuestion((await complete({ id: "review-ask", language: lang() }, user, 2000)).trim().replace(/^["“]|["”]$/g, ""));
+    parseReviewQuestion((await complete({ id: "review-ask", language: writtenIn() }, user, 2000)).trim().replace(/^["“]|["”]$/g, ""));
   let q = await ask(describe(card));
   // Asked once more when the question gives the answer away; the second one stands. (A choice
   // carries the idea among its options by design: only its question counts.)
@@ -120,7 +125,7 @@ export function gradeChoice(q: ReviewQuestion, picked: number): { rating: Rating
 
 export async function gradeAnswer(card: Card, question: string, answer: string, ink?: string): Promise<{ rating: Rating; feedback: string }> {
   const said = ink ? `${answer ? `${answer}\n` : ""}[handwritten work attached as an image]` : answer || "(blank)";
-  const text = await complete({ id: "review-grade", language: lang() }, `${describe(card)}\n\nQuestion: ${question}\n\nLearner's answer: ${said}`, 3000, ink);
+  const text = await complete({ id: "review-grade", language: writtenIn() }, `${describe(card)}\n\nQuestion: ${question}\n\nLearner's answer: ${said}`, 3000, ink);
   const m = /RATING:\s*([1-4])/i.exec(text);
   if (!m) throw new Error(t("A correção do tutor veio em um formato inesperado."));
   return { rating: +m[1] as Rating, feedback: text.slice(m.index + m[0].length).trim() };

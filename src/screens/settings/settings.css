@@ -690,7 +690,7 @@
   color: var(--faint);
 }
 .key-input:focus-within {
-  border-color: var(--focus);
+  border-color: var(--edge-on);
 }
 .key-input input {
   flex: 1;
@@ -807,7 +807,7 @@
   font: var(--fs-sm) var(--mono);
 }
 .money:focus-within {
-  border-color: var(--focus);
+  border-color: var(--edge-on);
 }
 .money input {
   flex: 1;
@@ -918,7 +918,7 @@
   line-height: 1.55;
 }
 .about-field textarea:focus {
-  border-color: var(--focus);
+  border-color: var(--edge-on);
   outline: none;
 }
 .about-count {

@@ -34,8 +34,8 @@ export type PromptSpec =
   | { id: "page" }
   /** Spaced review: the question for a proposition (open, multiple choice or on the pen
    * canvas), and the grade of an answer. */
-  | { id: "review-ask"; language: TutorLang }
-  | { id: "review-grade"; language: TutorLang };
+  | { id: "review-ask"; language: Exclude<TutorLang, "auto"> }
+  | { id: "review-grade"; language: Exclude<TutorLang, "auto"> };
 
 /** The preferences the tutor's prompt uses, from the app's settings. */
 export function tutorSpec(t: AppTutorPrefs): TutorPrefs {
@@ -263,7 +263,6 @@ const PAGE_OCR =
 // ---------- spaced review ----------
 
 const REVIEW_LANG: Record<string, string> = {
-  auto: "the language of the proposition",
   "pt-BR": "Brazilian Portuguese",
   "pt-PT": "European Portuguese",
   en: "English",
@@ -282,7 +281,7 @@ const ASK = `You write one retrieval question for spaced review. The learner was
   Bad: "Why is the dot product of two perpendicular vectors zero?" (states the result it asks for)
   Bad: "Why is u·v = |u||v|cos θ zero at 90°?" (gives the answer away)
   Bad: "What is u·v for perpendicular vectors, and how does this relate to the angle?" (two questions)
-- Reply in {lang}.
+- Write in {lang}, whatever language the proposition is in.
 Choose the form that best brings this idea back:
 - INK: whenever answering means working something out: a derivative, an integral, an equation to solve, a calculation, a proof step, a sketch or diagram. They answer by hand on a pen canvas, so ask them to do it (e.g. "Differentiate…", "Solve…"), not to describe how.
 - CHOICE: when the idea is best checked by telling it apart from mistakes learners really make, such as what a line of code outputs or which of several similar claims holds. Three or four short options (a value, an expression or a few words), exactly one correct, every wrong one a real misconception, all alike in length and wording. Solve it yourself before sending.
@@ -301,7 +300,7 @@ Rating:
 2 = partly right, or right but with a significant gap or confusion
 3 = right
 4 = right and clearly confident and precise
-Feedback: one to three sentences in {lang}, addressed to the learner. Say what was right; if something was wrong or missing, state the correct idea plainly. Math in $...$.
+Feedback: one to three sentences in {lang}, whatever language the proposition is in, addressed to the learner. Say what was right; if something was wrong or missing, state the correct idea plainly. Math in $...$.
 Output exactly this, nothing before it:
 RATING: <1-4>
 <feedback>`;

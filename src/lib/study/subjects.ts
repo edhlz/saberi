@@ -29,7 +29,7 @@ export const fileable = (s: Session) => !s.subject && !keptOut().includes(s.id);
 
 const SORT = `You file a student's study sessions under school or university subjects, to group them for mock exams.
 For each session, name the subject a timetable would show: broad and short (Chemistry, Calculus I, History), never the topic of one lesson. Use a subject already in use whenever it fits, spelled the same way. Sessions of the same field share one subject.
-Write new subjects in {lang}. Reply with one line per session and nothing else: "N: Subject". Write "N: ?" when what is given doesn't tell.`;
+Write new subjects in {lang}, even for sessions in another language. Reply with one line per session and nothing else: "N: Subject". Write "N: ?" when what is given doesn't tell.`;
 
 /** Files every session still without a subject, in one call. Returns how many it filed. */
 export async function sortSessions(): Promise<number> {
@@ -52,7 +52,7 @@ export async function sortSessions(): Promise<number> {
     max_tokens: 30 * loose.length + 2000,
   });
   api.usageAdd(null, m.model, r.usage).catch(note("usage"));
-  const sorted = parseSorted(r.text, loose.length, known);
+  const sorted = parseSorted(r.text, loose.length, known, lang);
   for (const [n, subject] of sorted) await api.sessionSetSubject(loose[n - 1].id, subject);
   if (sorted.size) await refreshLibrary({ ideas: false });
   return sorted.size;
