@@ -85,7 +85,7 @@ export const es: Copy = {
       {
         id: "universidad",
         word: "Universidad",
-        color: "mint",
+        color: "green",
         lead: "Cálculo, física, química, estadística, programación: la materia que se reprueba, desde el prerrequisito que quedó atrás.",
         mock: {
           kind: "pdf",

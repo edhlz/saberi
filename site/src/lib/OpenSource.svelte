@@ -66,7 +66,7 @@
   }
   .card {
     padding: 26px;
-    border-radius: 20px;
+    border-radius: 8px;
     border: 1px solid var(--line-2);
     background: linear-gradient(180deg, #ffffff0a, transparent 50%), var(--surface);
   }
@@ -75,7 +75,7 @@
     place-items: center;
     width: 38px;
     height: 38px;
-    border-radius: 11px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     color: var(--fg);
   }

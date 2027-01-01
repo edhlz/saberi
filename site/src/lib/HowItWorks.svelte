@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
+  import Pen from "./Pen.svelte";
   import { useI18n } from "./i18n";
 
   const { t } = useI18n();
@@ -35,10 +36,10 @@
           <ul class="diag">
             {#each t.how.diag.rows as r, i}
               <li>
-                <span class="mark" class:right={r.right}><Icon name={r.right ? "check" : "x"} size={12} /></span>
+                <span class="mark"><Pen kind={r.right ? "right" : "wrong"} /></span>
                 <span class="topic">{r.topic}</span>
                 <span class="level">{t.how.confidence}: {t.how.levels[r.level]}</span>
-                <em class={(["mint", "sun", "rose"] as const)[i]}>{r.verdict}</em>
+                <em class={(["green", "sun", "red"] as const)[i]}>{r.verdict}</em>
               </li>
             {/each}
           </ul>
@@ -62,7 +63,7 @@
             {#each PLAN as n, i}
               <li class="stop {n.status}" class:lead={(n.status === "known" || n.status === "done") && i < PLAN.length - 1}>
                 <span class="dot">
-                  {#if n.status === "known" || n.status === "done"}<Icon name="check" size={11} />{/if}
+                  {#if n.status === "known"}<Icon name="check" size={11} />{:else if n.status === "done"}<Pen kind="done" />{/if}
                 </span>
                 <span class="label">{n.label}</span>
                 <span class="tag">{t.how.legend[n.status]}</span>
@@ -95,7 +96,7 @@
               <path d="M232 34c2-4 10-4 10 1 0 5-10 10-11 14h13M252 34l10 16M262 34l-10 16" />
             </svg>
           </div>
-          <p class="verdict"><Icon name="check" size={14} /><span>{@html t.how.verdict}</span></p>
+          <p class="verdict"><Pen kind="right" /><span>{@html t.how.verdict}</span></p>
         </div>
       </li>
     </ol>
@@ -147,7 +148,7 @@
     place-items: center;
     width: 30px;
     height: 30px;
-    border-radius: 9px;
+    border-radius: 5px;
     font: 650 13px var(--mono);
     color: #111;
     background: var(--fg);
@@ -168,10 +169,9 @@
   /* Pieces of the app. */
   .mock {
     padding: 20px;
-    border-radius: 16px;
-    border: 1px solid var(--line-2);
+    border-radius: 8px;
     background: var(--surface);
-    box-shadow: 0 24px 60px #00000080;
+    box-shadow: var(--slip);
     font-size: 14px;
   }
   .mock i {
@@ -182,9 +182,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font: 650 11px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 13px;
     color: var(--muted);
   }
   /* Each quick question: right or wrong, how sure, and what the tutor makes of the two. */
@@ -193,31 +191,29 @@
     margin: 14px 0 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: 0;
   }
   .diag li {
     display: grid;
-    grid-template-columns: 22px 1fr auto;
+    grid-template-columns: 40px 1fr auto;
     grid-template-areas: "mark topic verdict" ". level verdict";
     align-items: center;
     column-gap: 12px;
-    padding: 11px 12px;
-    border-radius: 11px;
-    border: 1px solid var(--line);
-    background: var(--bg);
+    padding: 12px 0;
+  }
+  .diag li + li {
+    border-top: 1px solid var(--line);
   }
   .diag .mark {
     grid-area: mark;
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    color: var(--on-hl);
-    background: var(--rose);
   }
-  .diag .mark.right {
-    background: var(--mint);
+  .mark :global(.pen.right) {
+    width: 40px;
+  }
+  .mark :global(.pen.wrong) {
+    width: 20px;
   }
   .topic {
     grid-area: topic;
@@ -232,23 +228,23 @@
   }
   .diag em {
     grid-area: verdict;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font: 600 10px var(--mono);
+    font-size: 13px;
+    font-weight: 650;
     font-style: normal;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     white-space: nowrap;
-    color: var(--on-hl);
   }
-  .diag em.mint {
-    background: var(--mint);
+  .diag em::first-letter,
+  .tag::first-letter {
+    text-transform: uppercase;
+  }
+  .diag em.green {
+    color: var(--green);
   }
   .diag em.sun {
-    background: var(--sun);
+    color: var(--sun);
   }
-  .diag em.rose {
-    background: var(--rose);
+  .diag em.red {
+    color: var(--red);
   }
 
   .map-head {
@@ -260,10 +256,10 @@
     color: var(--fg-2);
   }
   .map-head .track i {
-    background: var(--good);
+    background: var(--fg);
   }
-  /* The rail, as in the app: struck through when already known, a solid check when learned,
-     an amber halo on the idea now, hollow for what's ahead. */
+  /* The rail, as in the app: a check when already known, the pen's visto when learned,
+     a white ring on the idea now, hollow for what's ahead. */
   .rail {
     margin: 16px 0 0;
     padding: 0;
@@ -308,49 +304,35 @@
   }
   .tag {
     flex: none;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font: 600 10.5px var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: #ffffff08;
+    font-size: 12.5px;
+    color: var(--faint);
   }
   .stop.known .dot {
     border-color: var(--good);
     color: var(--good);
   }
-  .stop.known .label {
-    text-decoration: line-through;
-    text-decoration-color: var(--muted);
+  .stop.known .dot {
+    background: #aad1681a;
   }
-  .stop.known .tag {
-    color: var(--good);
-    background: #8fe0bd14;
-  }
-  .stop.done .dot {
-    border-color: var(--good);
-    background: var(--good);
+  /* The visto runs past the ring, as it does when it's made by hand. */
+  .dot :global(.pen) {
+    width: 26px;
+    margin: -7px -9px 0 0;
+    justify-self: start;
   }
   .stop.done .label {
     color: var(--fg-2);
   }
-  .stop.done .tag {
-    color: var(--good);
-    background: #8fe0bd14;
-  }
   .stop.current .dot {
-    border-color: var(--now);
-    background: var(--now);
-    box-shadow: 0 0 0 5px #f3dc5526;
+    border: 6px solid var(--fg);
+    box-shadow: 0 0 0 4px #ffffff14;
   }
   .stop.current .label {
     color: var(--fg);
     font-weight: 650;
   }
   .stop.current .tag {
-    color: var(--now);
-    background: #f3dc551c;
+    color: var(--fg);
   }
 
   .tutor {
@@ -362,7 +344,7 @@
     margin: 16px 0 0 auto;
     width: min(100%, 380px);
     padding: 12px 14px 8px;
-    border-radius: 14px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     background:
       radial-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 14px 14px,
@@ -373,9 +355,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font: 600 10.5px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12.5px;
     color: var(--faint);
   }
   .ink svg {
@@ -391,8 +371,8 @@
     font-size: 14px;
     color: var(--fg-2);
   }
-  .verdict :global(svg) {
-    color: var(--good);
+  .verdict :global(.pen) {
+    width: 44px;
   }
 
   @media (max-width: 860px) {

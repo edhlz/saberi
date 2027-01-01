@@ -128,7 +128,7 @@
     gap: 24px;
     min-height: 260px;
     padding: 26px;
-    border-radius: 20px;
+    border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--surface);
     overflow: hidden;
@@ -155,7 +155,7 @@
     display: grid;
     gap: 12px;
     padding: 16px 18px;
-    border-radius: 14px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     background: var(--bg);
   }
@@ -191,14 +191,13 @@
     height: 26px;
     border-radius: 50%;
     border: 1px solid var(--line-2);
-    font: 600 11px var(--mono);
-    font-style: normal;
+    font: normal 600 12px var(--font);
     color: var(--muted);
   }
 
   .pdf {
     padding: 16px 18px;
-    border-radius: 14px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     background: var(--bg);
     font-size: 13.5px;
@@ -222,7 +221,7 @@
   }
   .cite {
     padding: 1px 7px;
-    border-radius: 6px;
+    border-radius: 4px;
     font: 600 11.5px var(--mono);
     color: var(--fg);
     border: 1px solid var(--line-2);
@@ -232,7 +231,7 @@
 
   .today {
     padding: 16px 18px;
-    border-radius: 14px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     background: var(--bg);
   }
@@ -247,7 +246,7 @@
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: 5px;
     color: #111;
     background: var(--fg);
   }
@@ -288,7 +287,7 @@
     stroke-width: 1.2;
   }
   .graph circle.firm {
-    fill: #e9e8e4;
+    fill: var(--good);
   }
   .graph circle.fading {
     fill: var(--now);

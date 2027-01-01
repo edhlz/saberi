@@ -8,6 +8,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Icon from "./Icon.svelte";
+  import Pen from "./Pen.svelte";
   import Mascot, { type Mood } from "./Mascot.svelte";
   import { useI18n } from "./i18n";
   import { REPO } from "./site";
@@ -16,16 +17,16 @@
   const h = t.hero;
   const GOALS = h.goals;
 
-  type Tone = "mint" | "rose" | "sun";
+  type Tone = "green" | "red" | "sun";
   /** Right, nearly, and not yet: the colour the bubble fills with and the face the tutor makes. */
   const ANSWERS = h.ask.answers.map((a, i) => ({ ...a, key: "ABC"[i], ...([
-    { tone: "mint", mood: "happy" },
-    { tone: "rose", mood: "worried" },
+    { tone: "green", mood: "happy" },
+    { tone: "red", mood: "worried" },
     { tone: "sun", mood: "love" },
   ] as { tone: Tone; mood: Mood }[])[i] }));
   type Answer = (typeof ANSWERS)[number];
-  /** Held, held, being learned now, and asking for review: the app's recall colours. */
-  const MAP = h.map.rows.map(([name, state], i) => ({ name, state, tone: (["mint", "mint", "sun", "rose"] as Tone[])[i] }));
+  /** Held, held, being learned now (white, as on the app's map), and asking for review. */
+  const MAP = h.map.rows.map(([name, state], i) => ({ name, state, tone: (["green", "green", "now", "red"] as const)[i] }));
 
   let look = $state<[number, number]>([0, 0]);
   let mood = $state<Mood>("idle");
@@ -195,6 +196,7 @@
               >
                 <span class="dot">{a.key}</span>
                 <span>{@html a.text}</span>
+                {#if picked === a && a.tone !== "sun"}<Pen kind={a.tone === "green" ? "right" : "wrong"} />{/if}
               </button>
             {/each}
           </div>
@@ -297,8 +299,8 @@
     display: block;
     width: min(520px, 100%);
     margin-top: 34px;
-    border-radius: 16px;
-    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    border: 1px solid var(--edge);
     background: var(--surface);
     box-shadow: 0 24px 60px #0000008a;
     transition:
@@ -306,10 +308,10 @@
       box-shadow 0.2s;
   }
   .prompt:hover {
-    border-color: #3b3b40;
+    border-color: #4a4a55;
   }
   .prompt.focused {
-    border-color: #525258;
+    border-color: var(--edge-on);
     box-shadow:
       0 24px 60px #0000008a,
       0 0 0 4px #ffffff0a;
@@ -373,7 +375,7 @@
     gap: 6px;
     height: 28px;
     padding: 0 10px;
-    border-radius: 8px;
+    border-radius: 5px;
     font-size: 12.5px;
     color: var(--muted);
     border: 1px solid var(--line-2);
@@ -386,7 +388,7 @@
     place-items: center;
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: 6px;
     color: var(--on-hl);
     background: var(--fg);
     transition: transform 0.15s;
@@ -410,7 +412,7 @@
   .key {
     height: 50px;
     padding: 0 22px;
-    border-radius: 13px;
+    border-radius: 6px;
     font-size: 15px;
     font-weight: 700;
     box-shadow:
@@ -443,7 +445,7 @@
   .ghost-btn {
     height: 50px;
     padding: 0 20px;
-    border-radius: 13px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     color: var(--fg-2);
   }
@@ -500,10 +502,9 @@
     margin-top: 4px;
   }
   .card {
-    border-radius: 16px;
-    border: 1px solid var(--line-2);
+    border-radius: 8px;
     background: var(--surface);
-    box-shadow: 0 22px 50px #00000080;
+    box-shadow: var(--slip);
   }
   .card :global(i) {
     font-family: "Times New Roman", serif;
@@ -513,9 +514,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font: 600 10.5px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12.5px;
     color: var(--faint);
   }
   .board,
@@ -568,28 +567,29 @@
   }
   .map em {
     margin-left: auto;
-    font: 600 9.5px var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 12px;
     font-style: normal;
   }
-  .pip.mint {
-    background: var(--mint);
+  .map em::first-letter {
+    text-transform: uppercase;
   }
-  .pip.sun {
-    background: var(--sun);
+  .pip.green {
+    background: var(--green);
   }
-  .pip.rose {
-    background: var(--rose);
+  .pip.now {
+    background: var(--fg);
   }
-  .map em.mint {
-    color: var(--mint);
+  .pip.red {
+    background: var(--red);
   }
-  .map em.sun {
-    color: var(--sun);
+  .map em.green {
+    color: var(--green);
   }
-  .map em.rose {
-    color: var(--rose);
+  .map em.now {
+    color: var(--fg);
+  }
+  .map em.red {
+    color: var(--red);
   }
 
   .ask {
@@ -597,8 +597,7 @@
     z-index: 2;
     margin-top: 78px;
     padding: 16px 16px 14px;
-    background: var(--surface-2);
-    box-shadow: 0 30px 70px #000000a0;
+    box-shadow: var(--slip), 0 30px 70px #000000a0;
   }
   .q {
     margin: 8px 0 12px;
@@ -607,30 +606,45 @@
   }
   .opts {
     display: grid;
-    gap: 7px;
+    gap: 9px;
   }
-  /* Answers as a cartão-resposta: the bubble fills in the colour of what it means. */
+  /* Answers as the app's: keys with a cartão-resposta bubble, which fills in the colour of what it
+     means, and the teacher's pen beside the one picked. */
   .opt {
     display: flex;
     align-items: center;
     gap: 12px;
     height: 44px;
     padding: 0 12px 0 8px;
-    border-radius: 11px;
+    border-radius: 6px;
     font-size: 14.5px;
     font-weight: 600;
     text-align: left;
     color: var(--fg-2);
-    background: var(--surface);
-    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    box-shadow: var(--key);
     transition:
       color 0.15s,
-      border-color 0.15s,
+      background 0.15s,
       opacity 0.2s;
   }
   .opt:hover {
     color: var(--fg);
-    border-color: #525258;
+    background: var(--surface-3);
+  }
+  .opt:active,
+  .opt.on {
+    box-shadow: var(--key-down);
+  }
+  .opt :global(.pen) {
+    margin-left: auto;
+  }
+  .opt :global(.pen.right) {
+    width: 56px;
+  }
+  .opt :global(.pen.wrong) {
+    width: 26px;
+    margin-right: 12px;
   }
   .dot {
     display: grid;
@@ -639,7 +653,7 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    font: 700 11.5px var(--mono);
+    font: 700 13px var(--font);
     color: var(--muted);
     border: 1.5px solid #5a5a60;
     transition:
@@ -654,11 +668,11 @@
     color: var(--on-hl);
     border-color: transparent;
   }
-  .opt.on.mint .dot {
-    background: var(--mint);
+  .opt.on.green .dot {
+    background: var(--green);
   }
-  .opt.on.rose .dot {
-    background: var(--rose);
+  .opt.on.red .dot {
+    background: var(--red);
   }
   .opt.on.sun .dot {
     background: var(--sun);

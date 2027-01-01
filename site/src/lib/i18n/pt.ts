@@ -88,7 +88,7 @@ export const pt = {
       {
         id: "faculdade",
         word: "Faculdade",
-        color: "mint",
+        color: "green",
         lead: "Cálculo, física, química, estatística, programação: a matéria que reprova, desde o pré-requisito que ficou para trás.",
         mock: {
           kind: "pdf",

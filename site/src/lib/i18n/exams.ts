@@ -1,7 +1,7 @@
 // The "who it's for" exams: each language names its own (ENEM in Portuguese, the SAT in English,
 // la PAU in Spanish), with its highlighter colour, one sentence, and the scene from the app shown
 // beside it. Markup in the strings is shown with {@html}.
-export type ExamColor = "sky" | "lilac" | "mint" | "peach";
+export type ExamColor = "sky" | "lilac" | "green" | "peach";
 
 /** The scene beside an exam's sentence: one of the app's four places, in that exam's words. */
 export type ExamMock =

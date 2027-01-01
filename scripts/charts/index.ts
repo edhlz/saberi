@@ -31,9 +31,9 @@ const INSTALLERS: [string, string, number, string][] = [
   ["Windows x64", ".exe", 13289865, C.sky],
   ["macOS Apple Silicon", ".dmg", 9995110, C.ink],
   ["macOS Intel", ".dmg", 10700532, C.ink],
-  ["Linux x64", ".deb", 22358820, C.mint],
-  ["Linux x64", ".rpm", 22361931, C.mint],
-  ["Linux x64", ".AppImage", 97171960, C.mintDim],
+  ["Linux x64", ".deb", 22358820, C.green],
+  ["Linux x64", ".rpm", 22361931, C.green],
+  ["Linux x64", ".AppImage", 97171960, C.greenDim],
   ["Linux ARM64", ".deb", 10786170, C.lilac],
   ["Linux ARM64", ".rpm", 10796449, C.lilac],
   ["Linux ARM64", ".AppImage", 86927880, C.lilacDim],
@@ -102,7 +102,7 @@ function draw(dir: string, w: Words) {
         },
         {
           series: [
-            { label: w.memory.withSaberi, color: C.mint, points: saberi, marker: "dot" },
+            { label: w.memory.withSaberi, color: C.green, points: saberi, marker: "dot" },
             { label: w.memory.without, color: C.grey, dashed: true, points: alone, marker: "triangle" },
           ],
           x: [0, DAYS],
@@ -135,7 +135,7 @@ function draw(dir: string, w: Words) {
         },
         {
           series: [
-            { label: w.intervals.good, color: C.mint, points: pts(good, false), marker: "dot" },
+            { label: w.intervals.good, color: C.green, points: pts(good, false), marker: "dot" },
             { label: w.intervals.hard, color: C.sun, points: pts(hard, true), marker: "square", dashed: true },
           ],
           x: [0.6, N + 0.4],
@@ -167,13 +167,13 @@ function draw(dir: string, w: Words) {
             label: d.model,
             detail: d.best ? `${d.size} · ${w.dictation.best}` : d.size,
             bars: [
-              { value: d.gpu, color: C.mint, label: secs(d.gpu) },
+              { value: d.gpu, color: C.green, label: secs(d.gpu) },
               { value: d.cpu, color: C.grey, label: secs(d.cpu) },
             ],
           })),
           max: 36,
           legend: [
-            { label: "GPU (Vulkan)", color: C.mint, marker: "bar" },
+            { label: "GPU (Vulkan)", color: C.green, marker: "bar" },
             { label: w.dictation.cpu, color: C.grey, marker: "bar" },
           ],
           ticks: [0, 5, 10, 15, 20, 25, 30, 35].map((at) => ({ at, label: `${at} s` })),
@@ -209,7 +209,7 @@ function draw(dir: string, w: Words) {
           legend: [
             { label: "Windows", color: C.sky, marker: "bar" },
             { label: "macOS", color: C.ink, marker: "bar" },
-            { label: "Linux x64", color: C.mint, marker: "bar" },
+            { label: "Linux x64", color: C.green, marker: "bar" },
             { label: "Linux ARM64", color: C.lilac, marker: "bar" },
           ],
           ticks: [0, 20, 40, 60, 80, 100].map((at) => ({ at, label: `${at}` })),

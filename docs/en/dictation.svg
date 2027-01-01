@@ -4,7 +4,7 @@
 <rect width="1600" height="960" rx="28" fill="url(#light)"/>
 <text x="72" y="104" font-size="60" font-weight="800" fill="#e6e5e1" text-anchor="start" letter-spacing="-1">Dictation in under 1 second</text>
 <text x="72" y="158" font-size="27" font-weight="400" fill="#c0bfba" text-anchor="start">Seconds to transcribe 33 s of speech · lower is better · the audio never leaves the computer</text>
-<rect x="72" y="209" width="34" height="16" rx="3" fill="#8fe0bd"/><text x="118" y="222" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">GPU (Vulkan)</text>
+<rect x="72" y="209" width="34" height="16" rx="3" fill="#aad168"/><text x="118" y="222" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">GPU (Vulkan)</text>
 <rect x="323.2" y="209" width="34" height="16" rx="3" fill="#8a8a90"/><text x="369.2" y="222" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">CPU only</text>
 <line x1="360" x2="360" y1="274" y2="700" stroke="#26262a" stroke-width="1"/>
 <text x="360" y="734" font-size="21" font-weight="400" fill="#c0bfba" text-anchor="middle">0 s</text>
@@ -25,25 +25,25 @@
 <text x="800" y="774" font-size="23" font-weight="400" fill="#c0bfba" text-anchor="middle">Transcription time</text>
 <text x="338" y="348" font-size="25" font-weight="700" fill="#e6e5e1" text-anchor="end">Base</text>
 <text x="338" y="376" font-size="20" font-weight="400" fill="#96969b" text-anchor="end">60 MB</text>
-<rect x="360" y="317" width="28.4" height="30" rx="4" fill="#8fe0bd"/>
-<text x="400.4" y="340" font-size="22" font-weight="700" fill="#8fe0bd" text-anchor="start">1.2 s</text>
+<rect x="360" y="317" width="28.4" height="30" rx="4" fill="#aad168"/>
+<text x="400.4" y="340" font-size="22" font-weight="700" fill="#aad168" text-anchor="start">1.2 s</text>
 <rect x="360" y="353" width="46.9" height="30" rx="4" fill="#8a8a90"/>
 <text x="418.9" y="376" font-size="22" font-weight="700" fill="#8a8a90" text-anchor="start">1.9 s</text>
-<text x="1528" y="358" font-size="22" font-weight="700" fill="#8fe0bd" text-anchor="end">1.7× faster</text>
+<text x="1528" y="358" font-size="22" font-weight="700" fill="#aad168" text-anchor="end">1.7× faster</text>
 <text x="338" y="488" font-size="25" font-weight="700" fill="#e6e5e1" text-anchor="end">Small</text>
 <text x="338" y="516" font-size="20" font-weight="400" fill="#96969b" text-anchor="end">190 MB</text>
-<rect x="360" y="457" width="10.9" height="30" rx="4" fill="#8fe0bd"/>
-<text x="382.9" y="480" font-size="22" font-weight="700" fill="#8fe0bd" text-anchor="start">0.44 s</text>
+<rect x="360" y="457" width="10.9" height="30" rx="4" fill="#aad168"/>
+<text x="382.9" y="480" font-size="22" font-weight="700" fill="#aad168" text-anchor="start">0.44 s</text>
 <rect x="360" y="493" width="167.9" height="30" rx="4" fill="#8a8a90"/>
 <text x="539.9" y="516" font-size="22" font-weight="700" fill="#8a8a90" text-anchor="start">6.9 s</text>
-<text x="1528" y="498" font-size="22" font-weight="700" fill="#8fe0bd" text-anchor="end">15× faster</text>
+<text x="1528" y="498" font-size="22" font-weight="700" fill="#aad168" text-anchor="end">15× faster</text>
 <text x="338" y="628" font-size="25" font-weight="700" fill="#e6e5e1" text-anchor="end">Turbo</text>
 <text x="338" y="656" font-size="20" font-weight="400" fill="#96969b" text-anchor="end">574 MB · most accurate</text>
-<rect x="360" y="597" width="18.4" height="30" rx="4" fill="#8fe0bd"/>
-<text x="390.4" y="620" font-size="22" font-weight="700" fill="#8fe0bd" text-anchor="start">0.75 s</text>
+<rect x="360" y="597" width="18.4" height="30" rx="4" fill="#aad168"/>
+<text x="390.4" y="620" font-size="22" font-weight="700" fill="#aad168" text-anchor="start">0.75 s</text>
 <rect x="360" y="633" width="793.7" height="30" rx="4" fill="#8a8a90"/>
 <text x="1165.7" y="656" font-size="22" font-weight="700" fill="#8a8a90" text-anchor="start">32.5 s</text>
-<text x="1528" y="638" font-size="22" font-weight="700" fill="#8fe0bd" text-anchor="end">43× faster</text>
+<text x="1528" y="638" font-size="22" font-weight="700" fill="#aad168" text-anchor="end">43× faster</text>
 <text x="72" y="848" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">On Base, the GPU loses part of its lead: the small model repeats phrases and writes more text.</text>
 <line x1="72" x2="1528" y1="872" y2="872" stroke="#3b3b40" stroke-width="1"/>
 <text x="72" y="906" font-size="20" font-weight="400" fill="#96969b" text-anchor="start">Measured: RTX 3060 Laptop (Vulkan) and Ryzen 7 5800H; median of 3 runs with the model loaded; the app's transcribes_a_wav test.</text>

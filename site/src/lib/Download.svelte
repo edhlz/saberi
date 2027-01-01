@@ -73,7 +73,7 @@
     align-items: flex-start;
     gap: 4px;
     padding: 18px 20px;
-    border-radius: 16px;
+    border-radius: 8px;
     border: 1px solid var(--line-2);
     background: var(--surface);
     color: var(--fg);

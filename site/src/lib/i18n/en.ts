@@ -85,7 +85,7 @@ export const en: Copy = {
       {
         id: "college",
         word: "College",
-        color: "mint",
+        color: "green",
         lead: "Calculus, physics, chemistry, statistics, programming: the class people fail, starting from the prerequisite that got left behind.",
         mock: {
           kind: "pdf",

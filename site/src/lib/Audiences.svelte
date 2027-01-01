@@ -9,6 +9,7 @@
   import { animate, stagger } from "motion";
   import { tick } from "svelte";
   import Icon from "./Icon.svelte";
+  import Pen from "./Pen.svelte";
   import { useI18n } from "./i18n";
   import { EASE, reveal, still } from "./motion";
 
@@ -91,7 +92,7 @@
             {#each mock.steps as s}
               <li class={s.state}>
                 <span>{@html s.html}</span>
-                {#if s.state !== "dim"}<Icon name={s.state === "ok" ? "check" : "x"} size={13} />{/if}
+                {#if s.state !== "dim"}<Pen kind={s.state === "ok" ? "right" : "wrong"} />{/if}
               </li>
             {/each}
           </ol>
@@ -155,9 +156,9 @@
   .tabs .lilac {
     --c: var(--lilac);
   }
-  .word.mint,
-  .tabs .mint {
-    --c: var(--mint);
+  .word.green,
+  .tabs .green {
+    --c: var(--green);
   }
   .word.peach,
   .tabs .peach {
@@ -179,21 +180,22 @@
     gap: 10px;
     height: 42px;
     padding: 0 16px 0 7px;
-    border-radius: 999px;
-    border: 1px solid var(--line-2);
-    background: var(--surface);
+    border-radius: 6px;
+    background: var(--surface-2);
+    box-shadow: var(--key);
     color: var(--muted);
     font-size: 14px;
     font-weight: 650;
-    transition: color 0.15s, border-color 0.15s;
+    transition: color 0.15s, background 0.15s;
   }
   .tabs button:hover {
     color: var(--fg-2);
-    border-color: #47474d;
+    background: var(--surface-3);
   }
   .tabs button.on {
     color: var(--fg);
-    border-color: #55555b;
+    background: var(--surface-3);
+    box-shadow: inset 0 0 0 1.5px var(--fg-2), var(--key-down);
   }
   /* The cartão-resposta bubble: empty until picked, then filled in the exam's colour. */
   .bub {
@@ -202,7 +204,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    font: normal 700 11.5px var(--mono);
+    font: normal 700 13px var(--font);
     color: var(--muted);
     border: 1.5px solid #5a5a60;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
@@ -235,10 +237,9 @@
 
   .mock {
     padding: 20px;
-    border-radius: 16px;
-    border: 1px solid var(--line-2);
-    background: var(--surface-2);
-    box-shadow: 0 24px 60px #00000080;
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--slip);
     font-size: 14px;
   }
   .mock :global(i) {
@@ -249,24 +250,21 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font: 650 11px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 13px;
     color: var(--muted);
   }
   .reply {
     margin-top: 14px;
     padding: 12px 14px;
-    border-radius: 12px;
+    border-radius: 6px;
     background: var(--surface-3);
   }
   .by {
     display: flex;
     align-items: center;
     gap: 8px;
-    font: 650 11px var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 12.5px;
+    font-weight: 650;
     color: var(--faint);
   }
   .reply p {
@@ -278,10 +276,9 @@
   }
   .cite {
     padding: 1px 6px;
-    border-radius: 5px;
+    border-radius: 4px;
     border: 1px solid var(--line-2);
     color: var(--muted);
-    letter-spacing: 0;
   }
 
   .essay {
@@ -293,7 +290,7 @@
   .essay :global(mark) {
     color: var(--fg);
     background: none;
-    text-decoration: underline wavy var(--now);
+    text-decoration: underline wavy var(--bad);
     text-underline-offset: 4px;
   }
 
@@ -302,26 +299,26 @@
     margin: 12px 0 0;
     padding: 0;
     display: grid;
-    gap: 6px;
+    gap: 0;
   }
   .work li {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
+    min-height: 42px;
     font-size: 16px;
     color: var(--fg);
   }
-  .work .ok :global(svg) {
-    color: var(--good);
+  /* Ruled, as a notebook's lines. */
+  .work li + li {
+    border-top: 1px solid var(--line);
   }
-  .work .bad {
-    border-color: #f59ac055;
+  .work :global(.pen.right) {
+    width: 48px;
   }
-  .work .bad :global(svg) {
-    color: var(--bad);
+  .work :global(.pen.wrong) {
+    width: 24px;
+    margin-right: 12px;
   }
   .work .dim {
     color: var(--faint);
@@ -332,7 +329,7 @@
     gap: 8px;
     margin-top: 12px;
     padding: 14px;
-    border-radius: 10px;
+    border-radius: 6px;
     background: #e9e7e1;
     color: #2a2a2e;
   }
@@ -355,7 +352,7 @@
   .answer {
     margin-top: 10px;
     padding: 9px 12px;
-    border-radius: 10px;
+    border-radius: 6px;
     border: 1px solid var(--line-2);
     color: var(--fg-2);
   }
@@ -371,10 +368,10 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    padding: 8px 4px 7px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    padding: 11px 4px 9px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    box-shadow: var(--key);
   }
   .rate b {
     font-size: 12.5px;
@@ -382,24 +379,22 @@
     color: var(--fg-2);
   }
   .rate small {
-    font: 500 10px var(--mono);
+    font-size: 11.5px;
     white-space: nowrap;
     color: var(--muted);
   }
   .rate span.on {
-    border-color: #75757b;
-    background: var(--surface-2);
+    background: color-mix(in srgb, var(--green) 7%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 70%, transparent), var(--key);
   }
   .rate em {
     position: absolute;
     top: -8px;
     padding: 1px 6px;
-    border-radius: 999px;
-    background: var(--fg);
-    color: #111;
-    font: normal 700 9px var(--font);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    border-radius: 3px;
+    background: var(--green);
+    color: var(--on-hl);
+    font: normal 700 11px var(--font);
   }
 
   @media (max-width: 860px) {

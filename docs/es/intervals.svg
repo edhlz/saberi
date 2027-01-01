@@ -4,7 +4,7 @@
 <rect width="1600" height="960" rx="28" fill="url(#light)"/>
 <text x="72" y="104" font-size="60" font-weight="800" fill="#e6e5e1" text-anchor="start" letter-spacing="-1">Cuándo vuelve cada idea</text>
 <text x="72" y="158" font-size="27" font-weight="400" fill="#c0bfba" text-anchor="start">Días hasta el próximo repaso, cada vez que respondes · cada acierto aleja el siguiente</text>
-<line x1="72" x2="130" y1="216" y2="216" stroke="#8fe0bd" stroke-width="4"/><circle cx="101" cy="216" r="6.5" fill="#8fe0bd" stroke="#8fe0bd" stroke-width="2.5"/><text x="144" y="222" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">Recordé · nota 3</text>
+<line x1="72" x2="130" y1="216" y2="216" stroke="#aad168" stroke-width="4"/><circle cx="101" cy="216" r="6.5" fill="#aad168" stroke="#aad168" stroke-width="2.5"/><text x="144" y="222" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">Recordé · nota 3</text>
 <line x1="399.6" x2="457.6" y1="216" y2="216" stroke="#f3dc55" stroke-width="4" stroke-dasharray="7 6"/><rect x="422.6" y="210" width="12" height="12" fill="#0e0e10" stroke="#f3dc55" stroke-width="2.5"/><text x="471.6" y="222" font-size="23" font-weight="400" fill="#e6e5e1" text-anchor="start">Con esfuerzo · nota 2</text>
 <line x1="170" x2="1510" y1="657.9" y2="657.9" stroke="#26262a" stroke-width="1"/>
 <text x="152" y="665.9" font-size="22" font-weight="400" fill="#c0bfba" text-anchor="end">1</text>
@@ -31,17 +31,17 @@
 <line x1="170" x2="1510" y1="700" y2="700" stroke="#3b3b40" stroke-width="1.5"/>
 <text x="840" y="778" font-size="23" font-weight="400" fill="#c0bfba" text-anchor="middle">Repaso</text>
 <text transform="translate(78 490) rotate(-90)" font-size="23" fill="#c0bfba" text-anchor="middle">Días hasta el próximo (escala log)</text>
-<path d="M281.7,591.1 L560.8,512.1 L840,441.7 L1119.2,377.3 L1398.3,317.7" fill="none" stroke="#8fe0bd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="281.7" cy="591.1" r="6.5" fill="#8fe0bd" stroke="#8fe0bd" stroke-width="2.5"/>
-<text x="281.7" y="573.1" font-size="24" font-weight="700" fill="#8fe0bd" text-anchor="middle">3 d</text>
-<circle cx="560.8" cy="512.1" r="6.5" fill="#8fe0bd" stroke="#8fe0bd" stroke-width="2.5"/>
-<text x="560.8" y="494.1" font-size="24" font-weight="700" fill="#8fe0bd" text-anchor="middle">11 d</text>
-<circle cx="840" cy="441.7" r="6.5" fill="#8fe0bd" stroke="#8fe0bd" stroke-width="2.5"/>
-<text x="840" y="423.7" font-size="24" font-weight="700" fill="#8fe0bd" text-anchor="middle">35 d</text>
-<circle cx="1119.2" cy="377.3" r="6.5" fill="#8fe0bd" stroke="#8fe0bd" stroke-width="2.5"/>
-<text x="1119.2" y="359.3" font-size="24" font-weight="700" fill="#8fe0bd" text-anchor="middle">101 d</text>
-<circle cx="1398.3" cy="317.7" r="6.5" fill="#8fe0bd" stroke="#8fe0bd" stroke-width="2.5"/>
-<text x="1398.3" y="299.7" font-size="24" font-weight="700" fill="#8fe0bd" text-anchor="middle">269 d</text>
+<path d="M281.7,591.1 L560.8,512.1 L840,441.7 L1119.2,377.3 L1398.3,317.7" fill="none" stroke="#aad168" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="281.7" cy="591.1" r="6.5" fill="#aad168" stroke="#aad168" stroke-width="2.5"/>
+<text x="281.7" y="573.1" font-size="24" font-weight="700" fill="#aad168" text-anchor="middle">3 d</text>
+<circle cx="560.8" cy="512.1" r="6.5" fill="#aad168" stroke="#aad168" stroke-width="2.5"/>
+<text x="560.8" y="494.1" font-size="24" font-weight="700" fill="#aad168" text-anchor="middle">11 d</text>
+<circle cx="840" cy="441.7" r="6.5" fill="#aad168" stroke="#aad168" stroke-width="2.5"/>
+<text x="840" y="423.7" font-size="24" font-weight="700" fill="#aad168" text-anchor="middle">35 d</text>
+<circle cx="1119.2" cy="377.3" r="6.5" fill="#aad168" stroke="#aad168" stroke-width="2.5"/>
+<text x="1119.2" y="359.3" font-size="24" font-weight="700" fill="#aad168" text-anchor="middle">101 d</text>
+<circle cx="1398.3" cy="317.7" r="6.5" fill="#aad168" stroke="#aad168" stroke-width="2.5"/>
+<text x="1398.3" y="299.7" font-size="24" font-weight="700" fill="#aad168" text-anchor="middle">269 d</text>
 <path d="M281.7,657.9 L560.8,615.7 L840,591.1 L1119.2,573.6 L1398.3,560" fill="none" stroke="#f3dc55" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 7"/>
 <rect x="275.7" y="651.9" width="12" height="12" fill="#0e0e10" stroke="#f3dc55" stroke-width="2.5"/>
 <text x="281.7" y="695.9" font-size="24" font-weight="700" fill="#f3dc55" text-anchor="middle">1 d</text>

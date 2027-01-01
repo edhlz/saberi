@@ -27,7 +27,7 @@
   a {
     display: block;
     padding: 8px 7px;
-    border-radius: 7px;
+    border-radius: 5px;
     font: 600 12px var(--mono);
     color: var(--faint);
     text-decoration: none;

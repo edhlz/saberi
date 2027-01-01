@@ -126,7 +126,7 @@
   .frame {
     max-width: 900px;
     margin-top: 44px;
-    border-radius: 20px;
+    border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--surface);
     overflow: hidden;
@@ -148,9 +148,7 @@
     border-top: 0;
     padding-top: 20px;
     padding-bottom: 16px;
-    font: 650 11.5px/1.3 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 650 14px/1.3 var(--font);
     color: var(--muted);
     vertical-align: bottom;
   }
@@ -178,10 +176,9 @@
     gap: 8px;
     font: 750 15px var(--font);
     letter-spacing: -0.01em;
-    text-transform: none;
   }
   .brand img {
-    border-radius: 5px;
+    border-radius: 4px;
   }
 
   .mark {
@@ -201,8 +198,8 @@
     color: var(--fg);
   }
   .mark.yes .bub {
-    border-color: var(--mint);
-    background: var(--mint);
+    border-color: var(--green);
+    background: var(--green);
   }
   .mark.part {
     color: var(--fg-2);

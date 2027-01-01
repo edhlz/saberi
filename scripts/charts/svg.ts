@@ -10,13 +10,13 @@ export const C = {
   faint: "#96969b",
   grid: "#26262a",
   axis: "#3b3b40",
-  /** The marca-texto: mint is what holds (with Saberi, right), sun what takes effort. */
-  mint: "#8fe0bd",
-  mintDim: "#5b8e78",
+  /** The app's palette: green is what holds (with Saberi, right), sun what takes effort. */
+  green: "#aad168",
+  greenDim: "#6f8a43",
   sun: "#f3dc55",
-  sky: "#9cc2ff",
-  lilac: "#c4adff",
-  lilacDim: "#7c6fa0",
+  sky: "#6ebdf3",
+  lilac: "#ab82d8",
+  lilacDim: "#8a6ab2",
   grey: "#8a8a90",
 };
 
@@ -148,8 +148,8 @@ export function lineChart(
   const parts: string[] = [];
   if (o.band) {
     const [a, b, label] = o.band;
-    parts.push(`<rect x="${L}" y="${n2(sy(b))}" width="${R - L}" height="${n2(sy(a) - sy(b))}" fill="${C.mint}" opacity="0.10"/>`);
-    parts.push(text({ x: R - 10, y: sy(a) + 28, text: label, size: 21, color: C.mint, anchor: "end", weight: 600 }));
+    parts.push(`<rect x="${L}" y="${n2(sy(b))}" width="${R - L}" height="${n2(sy(a) - sy(b))}" fill="${C.green}" opacity="0.10"/>`);
+    parts.push(text({ x: R - 10, y: sy(a) + 28, text: label, size: 21, color: C.green, anchor: "end", weight: 600 }));
   }
   for (const t of o.yTicks) {
     parts.push(`<line x1="${L}" x2="${R}" y1="${n2(sy(t.at))}" y2="${n2(sy(t.at))}" stroke="${C.grid}" stroke-width="1"/>`);
@@ -224,14 +224,14 @@ export function barChart(
       parts.push(`<rect x="${L}" y="${n2(y)}" width="${n2(w)}" height="${n2(bh)}" rx="4" fill="${b.color}"/>`);
       parts.push(text({ x: L + w + 12, y: y + bh / 2 + 8, text: b.label, size: 22, weight: 700, color: b.color }));
     });
-    if (o.side) parts.push(text({ x: W - 72, y: mid + 8, text: o.side(g), size: 22, weight: 700, color: C.mint, anchor: "end" }));
+    if (o.side) parts.push(text({ x: W - 72, y: mid + 8, text: o.side(g), size: 22, weight: 700, color: C.green, anchor: "end" }));
   });
   return page(f, legend(o.legend), parts.join("\n"));
 }
 
 /** The README's memory chart: no card, for GitHub's light and dark pages, and named at the lines' ends. */
 export function memoryStrip(theme: "light" | "dark", p: { saberi: Point[]; alone: Point[]; days: number; ticks: { at: number; label: string }[]; saberiEnd: string; saberiNote: string; aloneEnd: string }): string {
-  const c = theme === "dark" ? { ink: C.ink, sub: "#9a9aa0", grid: "#33333a", mint: C.mint } : { ink: "#1b1b1e", sub: "#62626a", grid: "#d9d9de", mint: "#14805a" };
+  const c = theme === "dark" ? { ink: C.ink, sub: "#9a9aa0", grid: "#33333a", green: C.green } : { ink: "#1b1b1e", sub: "#62626a", grid: "#d9d9de", green: "#55761a" };
   const x = (d: number) => 64 + (d / p.days) * 680;
   const y = (v: number) => 28 + (1 - v / 100) * 230;
   const path = (pts: Point[]) => pts.map((q, i) => `${i ? "L" : "M"}${n2(x(q.x))},${n2(y(q.y))}`).join("");
@@ -241,10 +241,10 @@ export function memoryStrip(theme: "light" | "dark", p: { saberi: Point[]; alone
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">`,
     ...[100, 50, 0].map((v) => `<path d="M64 ${y(v)}H744" stroke="${c.grid}"/>${label({ x: 54, y: y(v) + 5, text: `${v}%`, anchor: "end" })}`),
     `<path d="${path(p.alone)}" fill="none" stroke="${c.sub}" stroke-width="2.5" stroke-dasharray="6 6"/>`,
-    `<path d="${path(p.saberi)}" fill="none" stroke="${c.mint}" stroke-width="3" stroke-linejoin="round"/>`,
-    ...p.saberi.filter((q) => q.marked && q.y === 100).map((q) => `<circle cx="${n2(x(q.x))}" cy="${y(100)}" r="5" fill="${c.mint}"/>`),
+    `<path d="${path(p.saberi)}" fill="none" stroke="${c.green}" stroke-width="3" stroke-linejoin="round"/>`,
+    ...p.saberi.filter((q) => q.marked && q.y === 100).map((q) => `<circle cx="${n2(x(q.x))}" cy="${y(100)}" r="5" fill="${c.green}"/>`),
     ...p.ticks.map((t) => label({ x: x(t.at), y: 285, text: t.label, anchor: t.at ? "middle" : "start" })),
-    label({ x: 758, y: end(p.saberi) + 1, text: p.saberiEnd, color: c.mint, weight: 600 }),
+    label({ x: 758, y: end(p.saberi) + 1, text: p.saberiEnd, color: c.green, weight: 600 }),
     label({ x: 758, y: end(p.saberi) + 21, text: p.saberiNote }),
     label({ x: 758, y: end(p.alone) + 5, text: p.aloneEnd, color: c.ink, weight: 600 }),
     "</svg>",

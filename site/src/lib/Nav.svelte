@@ -44,7 +44,7 @@
     left: 10px;
     z-index: 100;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: 5px;
     background: var(--fg);
     color: var(--bg);
     font-weight: 650;
@@ -82,7 +82,7 @@
     text-decoration: none;
   }
   .brand img {
-    border-radius: 8px;
+    border-radius: 5px;
   }
   nav {
     display: flex;
@@ -91,7 +91,7 @@
   }
   nav a {
     padding: 6px 12px;
-    border-radius: 8px;
+    border-radius: 5px;
     font-size: 13.5px;
     color: var(--muted);
     text-decoration: none;
@@ -105,7 +105,7 @@
   .sign-in {
     margin-right: -16px;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 5px;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--fg-2);

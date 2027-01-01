@@ -41,7 +41,7 @@
     font-weight: 750;
   }
   .brand img {
-    border-radius: 6px;
+    border-radius: 4px;
   }
   nav {
     display: flex;
