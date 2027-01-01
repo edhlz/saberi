@@ -24,9 +24,7 @@
 }
 .set-nav-title {
   margin: 0 0 14px 10px;
-  font: 600 var(--fs-2xs) var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 var(--fs-xs) var(--font);
   color: var(--faint);
 }
 .set-nav button {
@@ -444,8 +442,6 @@
 .menu h6 {
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--faint);
 }
 .msel-provs h6 {
@@ -987,8 +983,6 @@
   top: 12px;
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--faint);
 }
 .read-preview .msg {

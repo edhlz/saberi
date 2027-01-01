@@ -38,7 +38,12 @@
     right: 0;
   }
   :root .cont-main {
+    min-height: 44px;
     padding-right: 52px;
+  }
+  :root .q-opt,
+  :root .prompt textarea {
+    min-height: 44px;
   }
   :root .drawer-item {
     padding-right: 52px;
@@ -148,8 +153,7 @@
    keyboard to promise shortcuts for. */
 @media (hover: none) and (pointer: coarse) {
   :root .rail-btn::after,
-  :root .qs-field kbd,
-  :root .prompt-bar .hint {
+  :root .qs-field kbd {
     display: none;
   }
 }

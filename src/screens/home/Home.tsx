@@ -246,8 +246,6 @@ export function Home() {
                     </div>
                   </Presence>
                 </div>
-                <span class="grow" />
-                <span class="hint">{t("Enter para começar")}</span>
                 <Mic target={() => input} size={16} />
                 <button class="send" disabled={(!goal().trim() && !goalDocs().length && !goalPhotos().length) || starting()} onClick={start} aria-label={t("Começar")}>
                   <Icon name="send" size={16} />
@@ -291,8 +289,8 @@ function HeroMascot(props: { busy: boolean; worried: boolean }) {
   const [look, setLook] = createSignal<[number, number]>([0, 0]);
   const [hover, setHover] = createSignal(false);
   const [poked, setPoked] = createSignal(false);
-  // A short window gets the smaller head, so the board under it fits (home.css, the same height).
-  const low = matchMedia("(min-width: 761px) and (max-height: 1040px)");
+  // Large beside the question; where it stands over it instead, smaller (home.css, the same width).
+  const low = matchMedia("(max-width: 1000px)");
   const [short, setShort] = createSignal(low.matches);
   const resize = () => setShort(low.matches);
   low.addEventListener("change", resize);
@@ -333,7 +331,7 @@ function HeroMascot(props: { busy: boolean; worried: boolean }) {
       }}
     >
       {/* Keyed: drawn anew for its size, so its pixels stay whole. */}
-      <Show when={short() ? 88 : 112} keyed>
+      <Show when={short() ? 72 : 160} keyed>
         {(size) => <Mascot size={size} mood={mood()} look={look()} />}
       </Show>
     </button>

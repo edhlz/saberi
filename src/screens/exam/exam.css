@@ -8,26 +8,16 @@
   flex-direction: column;
   gap: 16px;
 }
-.exam-head {
-  text-align: center;
-}
 .exam-score h1 {
   font: 700 var(--fs-3xl) / 1.1 var(--display);
   letter-spacing: -0.03em;
 }
-.exam-head .lede {
-  margin-inline: auto;
-}
 .exam-setup {
   display: grid;
-  gap: 14px;
+  gap: 20px;
   width: 100%;
   max-width: 480px;
-  margin: 8px auto 0;
-  padding: 18px;
-  border-radius: var(--r-xl);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  margin-top: 14px;
 }
 .exam-row {
   display: grid;
@@ -102,7 +92,7 @@
   color: var(--muted);
 }
 .exam-start {
-  justify-self: end;
+  justify-self: start;
 }
 .exam-writing {
   display: grid;
@@ -174,8 +164,7 @@
 .exam-q .question {
   display: flex;
   flex-direction: column;
-  padding: clamp(16px, 3.4cqh, 32px) clamp(18px, 3.2cqw, 40px);
-  box-shadow: none;
+  padding-top: clamp(4px, 1.6cqh, 16px);
 }
 .exam-q .q-kind {
   margin-bottom: clamp(8px, 1.8cqh, 16px);
@@ -190,14 +179,14 @@
 .exam-q .q-options {
   flex: 1;
   grid-auto-rows: minmax(min-content, 1fr);
-  gap: 10px;
-  max-height: calc(var(--n) * 142px);
+  gap: 12px;
+  max-height: calc(var(--n) * 84px);
   margin-top: clamp(14px, 3cqh, 28px);
 }
 .exam-q .q-opt {
   align-items: center;
   gap: 16px;
-  padding: 10px 18px;
+  padding: 10px 18px 12px 14px;
   font-size: calc(clamp(14px, 0.4cqw + 11px, 17px) * var(--read-scale, 1));
 }
 .exam-q .q-opt .letter {
@@ -555,6 +544,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding-left: var(--gut);
 }
 .exam-report-bar {
   display: flex;
@@ -565,8 +555,7 @@
 .exam-item {
   display: grid;
   gap: 10px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+  padding-block: 8px 20px;
 }
 .exam-blank {
   margin: 0;

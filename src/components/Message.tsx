@@ -93,11 +93,15 @@ export function QuestionCard(props: {
     })[props.q.kind];
   return (
     <div class="question" classList={{ pending: props.pending, [props.q.kind]: true }}>
-      <Show when={numbered() || kind()}>
+      {/* The number alone, out in the margin, as on a printed exam. */}
+      <Show when={numbered()}>
+        <b class="q-num">
+          <span class="sr-only">{t("Questão {n}", { n: props.number! })}</span>
+          <span aria-hidden="true">{props.number}</span>
+        </b>
+      </Show>
+      <Show when={kind()}>
         <div class="q-kind">
-          <Show when={numbered()}>
-            <b class="q-num">{t("Questão {n}", { n: props.number! })}</b>
-          </Show>
           <Show when={props.q.kind === "ink" || props.q.kind === "photo"}>
             <Icon name={props.q.kind === "ink" ? "pen" : "image"} size={14} />
           </Show>
@@ -138,7 +142,7 @@ export function QuestionCard(props: {
                   </button>
                   {/* The second half of the answer, where the eye already is: how sure, and that sends it. */}
                   <Show when={asking()}>
-                    <div class="q-sure" role="group" aria-label={t("Quão certo você está? Escolher envia a resposta.")}>
+                    <div class="q-sure" ref={(el) => requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }))} role="group" aria-label={t("Quão certo você está? Escolher envia a resposta.")}>
                       <span>{t("Quão certo?")}</span>
                       <For each={CONFIDENCE}>
                         {(c, k) => (
@@ -290,13 +294,14 @@ function UserMessage(props: { body: UserBody; id?: string; enter?: boolean; goal
   const [zoom, setZoom] = createSignal(false);
   const b = () => props.body;
   return (
-    <div class="msg user" classList={{ enter: !!props.enter }} data-msg={props.id}>
+    <div class="msg user" classList={{ enter: !!props.enter, picked: !!props.body.choice }} data-msg={props.id}>
       <Show when={props.mark != null}>
         <PenMark kind={props.mark ? "right" : "wrong"} label={props.mark ? t("Certa") : t("Errada")} seed={props.id} draw={props.enter} />
       </Show>
       <Show when={b().choice}>
         {(c) => (
-          <div class="answer-line">
+          // The option marked in the question says it already; here it's for who listens.
+          <div class="sr-only">
             {t("Opção {letter}", { letter: String.fromCharCode(65 + c().index) })}
           </div>
         )}

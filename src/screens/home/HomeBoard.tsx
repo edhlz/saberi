@@ -5,6 +5,7 @@ import { activity, ago, dateLong, deleteSession, graph, navigate, pickPdf, revie
 import { MIN_IDEAS } from "../../lib/study/exam";
 import { run } from "../../lib/study/examRun";
 import { Icon } from "../../components/Icon";
+import { PenMark } from "../../components/PenMark";
 import { blocks } from "../../blocks";
 import { phaseText } from "../../components/SessionsDrawer";
 import { t } from "../../lib/i18n";
@@ -31,8 +32,14 @@ export function SessionList(props: { except?: string; starters: string[]; onStar
         {(s) => (
           <div class="cont-row">
             <button class="cont-main" onClick={() => navigate({ name: "session", id: s.id })}>
-              <span class="cont-title">{s.title}</span>
-              <span class="cont-meta">{[s.subject, phaseText(s), ago(s.updated_at)].filter(Boolean).join(" · ")}</span>
+              <span class="cont-title">
+                {s.title}
+                <Show when={s.phase === "done"}>
+                  <PenMark kind="done" label={phaseText(s)} seed={s.id} />
+                </Show>
+              </span>
+              <span class="cont-meta">{s.subject}</span>
+              <span class="cont-meta cont-when">{ago(s.updated_at)}</span>
             </button>
             <button class="cont-del icon-btn" title={t("Apagar sessão")} aria-label={t("Apagar {title}", { title: s.title })} onClick={() => deleteSession(s)}>
               <Icon name="trash" size={13} />

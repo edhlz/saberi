@@ -42,8 +42,6 @@
   color: var(--fg-2);
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 .inkpad-handle span {
   writing-mode: vertical-rl;
@@ -237,8 +235,6 @@
   margin: 2px 4px 8px;
   font-size: var(--fs-2xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--faint);
 }
 .ink-help-row {

@@ -39,8 +39,9 @@ function PickUp(props: { kicker: string; title: string; where?: string; action: 
     <section class="pickup">
       {props.mark}
       <div class="pickup-text">
-        <p>{props.kicker}</p>
-        <h2>{props.title}</h2>
+        <h2>
+          <small>{props.kicker}</small> {props.title}
+        </h2>
         <Show when={props.where}>
           <p>{props.where}</p>
         </Show>

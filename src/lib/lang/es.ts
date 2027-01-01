@@ -84,7 +84,6 @@ export const es: Record<string, string> = {
   "ou solte na janela": "o suéltalo en la ventana",
   "Da biblioteca": "De la biblioteca",
   "{pages} p.": "{pages} p.",
-  "Enter para começar": "Enter para empezar",
   "Começar": "Empezar",
   "Continuar": "Continuar",
   "Ideias para começar": "Ideas para empezar",

@@ -81,13 +81,15 @@
   --fs-3xl: 28px;
   --fs-4xl: 34px;
 
-  /* Corners: chips and tags, buttons, fields, cards, panels. Bars keep half their height; pills 999px. */
-  --r-xs: 6px;
-  --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 12px;
-  --r-xl: 14px;
-  --r-2xl: 18px;
+  /* Corners, close to square, as paper: chips and tags, buttons, fields, cards, panels. Bars keep half their height; pills 999px. */
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r-md: 5px;
+  --r-lg: 6px;
+  --r-xl: 6px;
+  --r-2xl: 8px;
+  /* The margin of the sheet, left of the text, where the numbers and the pen go. None on a phone. */
+  --gut: 48px;
   /* Two control heights: compact, in bars and beside fields; main, for the action of a page. */
   --ctl: 32px;
   --ctl-lg: 40px;
@@ -106,6 +108,11 @@
 
   /* Height over the page: a hint or a small bar, a menu or a card, a dialog. */
   --shadow-low: 0 10px 28px #00000080;
+  /* Relief. What can be pressed is a key: light along the top, a lip it sinks into, a shadow under
+     it. A slip is a piece of paper lying on the desk: the light and the shadow, no lip. */
+  --key: inset 0 1px 0 #ffffff12, inset 0 -3px 0 #0000004d, 0 1px 2px #00000080, 0 8px 18px #00000066;
+  --key-down: inset 0 1px 0 #ffffff0a, inset 0 -1px 0 #0000004d, 0 1px 2px #00000080;
+  --slip: inset 0 1px 0 #ffffff0f, 0 1px 2px #00000080, 0 16px 36px #00000073;
   --shadow-pop: 0 18px 44px #000000a8;
   --shadow-high: 0 28px 80px #000000b8;
 
@@ -509,8 +516,8 @@ button.status-pill:active,
 /* A section's title, in the display face as the page's. */
 .section-title {
   margin: 0;
-  font: 700 var(--fs-xl) / 1.2 var(--display);
-  letter-spacing: -0.01em;
+  font: 700 22px / 1.2 var(--display);
+  letter-spacing: -0.02em;
 }
 
 /* A dropdown menu, under its button (or over it, .up). Every screen's menus are this one; a
@@ -686,5 +693,11 @@ span.status-pill {
 @keyframes pulse {
   50% {
     box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gut: 0px;
   }
 }

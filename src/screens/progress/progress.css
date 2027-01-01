@@ -4,33 +4,38 @@
   margin-bottom: 4px;
 }
 .progress-inner {
-  max-width: 860px;
+  max-width: 980px;
   margin: 0 auto;
   padding: 28px 24px 64px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 44px;
 }
-/* The month in a sentence, at the size of an answer; the counts under it, in one line. */
+/* The month in a sentence is the page's headline; the counts under it, in one line. */
+.page-head:has(.progress-say) .page-title {
+  font-size: var(--fs-lg);
+  letter-spacing: 0;
+  color: var(--muted);
+}
 .page-head .progress-say {
-  max-width: 24em;
-  margin-top: 14px;
-  font: 500 var(--fs-2xl) / 1.3 var(--display);
-  letter-spacing: -0.015em;
+  max-width: 17em;
+  margin-top: 8px;
+  font: 700 clamp(28px, 3.4vw, 44px) / 1.08 var(--display);
+  letter-spacing: -0.035em;
   color: var(--fg);
   text-wrap: pretty;
 }
 .progress-facts {
-  margin: -6px 0 10px;
+  margin: -28px 0 0;
   font-size: var(--fs-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.panel + .panel {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
 .panel {
-  padding: 16px 18px;
-  border-radius: var(--r-xl);
-  border: 1px solid var(--line);
-  background: var(--surface);
   animation: msg-in var(--dur-slow) var(--ease-out);
 }
 .panel-lede {
@@ -83,7 +88,8 @@
   stroke-width: 1;
 }
 .chart-plot .tick {
-  font: 10px var(--mono);
+  font: 10px var(--font);
+  font-variant-numeric: tabular-nums;
   fill: var(--faint);
 }
 .chart-plot .series {
@@ -96,7 +102,7 @@
   stroke-dasharray: 5 4;
 }
 .chart-plot .dot {
-  stroke: var(--surface);
+  stroke: var(--bg);
   stroke-width: 2;
 }
 .chart-plot .hit {
@@ -263,10 +269,6 @@
   .subject-list li {
     grid-template-columns: minmax(80px, 120px) 1fr 40px;
   }
-}
-
-.prompt > .photo-strip {
-  margin: 12px 12px 0;
 }
 
 @media (max-width: 760px) {

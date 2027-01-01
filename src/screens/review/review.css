@@ -1,12 +1,12 @@
 /* Review and what memory has kept (Review, ReviewMemory). */
 
 .review-inner {
-  max-width: 640px;
+  max-width: calc(640px + var(--gut));
   margin: 0 auto;
-  padding: 24px 24px 64px;
+  padding: 24px 24px 64px calc(24px + var(--gut));
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
 }
 .review-progress {
   display: flex;
@@ -14,7 +14,8 @@
   gap: 12px;
   width: 100%;
   margin-bottom: 18px;
-  font: var(--fs-xs) var(--mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--faint);
 }
 .review-progress .bar {
@@ -36,7 +37,6 @@
 .review-note {
   font-size: var(--fs-sm);
   color: var(--muted);
-  text-align: center;
 }
 .review-card {
   width: 100%;
@@ -53,21 +53,18 @@
   }
 }
 .review-topic {
-  align-self: center;
-  padding: 3px 10px;
-  border-radius: var(--r-xs);
-  border: 1px solid var(--line);
-  font-size: var(--fs-xs);
-  font-weight: 650;
+  margin-bottom: -8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
   color: var(--muted);
 }
 .review-q {
   margin: 0;
   font-family: var(--read-font, var(--font));
-  font-size: calc(19px * var(--read-scale, 1));
-  font-weight: 600;
-  line-height: 1.45;
-  text-align: center;
+  font-size: calc(24px * var(--read-scale, 1));
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   color: var(--fg);
 }
 .review-answer textarea {
@@ -147,11 +144,9 @@
 /* The handwritten work, as sent: dark ink on white, like the board's export. */
 .review-sent {
   position: relative;
-  align-self: flex-end;
-  max-width: 85%;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 10px;
 }
 .review-ink {
@@ -162,13 +157,13 @@
   background: var(--paper);
 }
 .review-mine {
+  align-self: stretch;
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 14px 14px 4px 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
+  font-size: calc(16px * var(--read-scale, 1));
+  font-weight: 600;
+  line-height: 1.9;
   white-space: pre-wrap;
-  font-size: var(--fs-md);
+  background: repeating-linear-gradient(transparent 0 calc(1lh - 1px), var(--line-3) calc(1lh - 1px) 1lh);
 }
 .review-feedback {
   font-size: calc(14.5px * var(--read-scale, 1));
@@ -176,19 +171,13 @@
   font-family: var(--read-font, var(--font));
 }
 .review-idea {
-  padding: 12px 16px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: var(--surface);
   font-family: var(--read-font, var(--font));
 }
 .review-idea > span {
   display: block;
-  margin-bottom: 4px;
-  font: 700 var(--fs-2xs) var(--font);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--faint);
+  margin-bottom: 2px;
+  font: 600 var(--fs-sm) var(--font);
+  color: var(--muted);
 }
 .rate-ask {
   margin: 6px 0 0;
@@ -223,11 +212,15 @@
   gap: 4px;
   padding: 14px 6px 12px;
   border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  box-shadow: var(--key);
   transition:
     border-color 0.15s,
     background 0.15s;
+}
+.rate button:active {
+  box-shadow: var(--key-down);
 }
 .rate button:hover {
   border-color: color-mix(in srgb, var(--c) 45%, transparent);
@@ -259,7 +252,7 @@
   margin-bottom: 4px;
   border-radius: 50%;
   border: 1.5px solid var(--c);
-  font: normal 700 var(--fs-xs) var(--mono);
+  font: normal 700 var(--fs-xs) var(--font);
   color: var(--c);
   transition:
     background 0.15s,
@@ -275,7 +268,7 @@
   font-weight: 650;
 }
 .rate span {
-  font: var(--fs-xs) var(--mono);
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .rate em {
@@ -286,8 +279,6 @@
   background: var(--c);
   color: var(--on-hl);
   font: normal 700 var(--fs-2xs) / 1.4 var(--font);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .rate button:focus-visible {
   outline: 2px solid var(--fg-2);
@@ -297,20 +288,17 @@
   margin: 0;
   font-size: var(--fs-xs);
   color: var(--faint);
-  text-align: center;
 }
 .review-error {
   margin: 0;
   font-size: var(--fs-sm);
   color: var(--now);
-  text-align: center;
 }
 .review-end {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  text-align: center;
 }
 .review-end p {
   max-width: 420px;
@@ -320,13 +308,8 @@
 }
 /* With nothing due: what comes back in the next two weeks (ReviewMemory). */
 .memory {
-  width: min(560px, 100%);
-  margin-top: 36px;
-  padding: 20px 22px 18px;
-  border-radius: var(--r-xl);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  text-align: left;
+  width: 100%;
+  margin-top: 44px;
   animation: msg-in var(--dur-slow) var(--ease-out) 120ms both;
 }
 .memory header {
@@ -341,10 +324,9 @@
 }
 .memory header .mono,
 .memory h3 {
-  font: 600 var(--fs-2xs) var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
 }
 .memory-days {
   display: grid;
@@ -392,7 +374,6 @@
   margin-top: 4px;
   font-size: var(--fs-2xs);
   color: var(--faint);
-  text-transform: uppercase;
 }
 .memory h3 {
   margin: 22px 0 6px;

@@ -2,12 +2,12 @@
 
 .hero {
   position: relative;
-  max-width: 968px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 5vh 24px 32px;
+  padding: 5vh 24px 22px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
 }
 .home-screen {
   position: relative;
@@ -22,36 +22,37 @@
   z-index: 2;
 }
 .hero-mascot {
-  position: relative;
-  margin-bottom: 18px;
+  position: absolute;
+  top: 5vh;
+  right: 24px;
   border-radius: 50%;
   cursor: default;
 }
 .hero h1 {
   margin-top: 6px;
-  font: 700 40px/1.05 var(--display);
+  font: 700 clamp(32px, 4.4vw, 56px)/1.05 var(--display);
   letter-spacing: -0.03em;
-  text-transform: uppercase;
-  text-align: center;
 }
 /* The question, as large as the line allows. */
 .hero h1.ask {
   margin-top: 0;
-  font-size: clamp(34px, 6vw, 68px);
+  max-width: 8.2em;
+  text-wrap: wrap;
+  font-size: clamp(38px, 6vw, 84px);
   line-height: 1;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
+  letter-spacing: -0.045em;
 }
-/* What to pick up again, under the prompt. */
+/* What to pick up again, under the prompt: a slip of its own, apart from the question. */
 .pickup {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   width: 100%;
-  margin-top: 12px;
-  padding: 14px 16px 14px 18px;
+  margin-top: 40px;
+  padding: 18px 20px 18px 22px;
   border-radius: var(--r-xl);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--slip);
 }
 .pickup > .pen {
   flex: none;
@@ -66,9 +67,15 @@
   min-width: 0;
 }
 .pickup h2 {
-  margin: 1px 0 3px;
-  font: 700 var(--fs-xl)/1.25 var(--display);
-  letter-spacing: -0.015em;
+  margin: 0 0 2px;
+  font: 700 var(--fs-2xl)/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.pickup h2 small {
+  margin-right: 4px;
+  font: 500 var(--fs-md)/1 var(--font);
+  letter-spacing: 0;
+  color: var(--muted);
 }
 .pickup p {
   margin: 0;
@@ -128,11 +135,10 @@
   }
 }
 .lede {
-  max-width: 720px;
-  margin: 12px 0 0;
-  text-wrap: balance;
-  text-align: center;
-  font-size: var(--fs-md);
+  max-width: 46ch;
+  margin: 14px 0 0;
+  text-wrap: pretty;
+  font-size: 15px;
   color: var(--muted);
 }
 .setup {
@@ -152,40 +158,50 @@
   border-color: var(--now-edge);
 }
 
-/* Prompt boxes: a quiet grey edge, a shade off the canvas. While typing the edge only comes
-   up a step: the caret already says where the text goes. */
-.prompt,
+/* The lesson's answer box: a quiet grey edge, a shade off the canvas. While typing the edge only
+   comes up a step: the caret already says where the text goes. */
 .composer .row {
   border-radius: var(--r-xl);
   border: 1px solid var(--edge);
   background: var(--surface);
   transition: border-color 0.2s;
 }
-.prompt:focus-within,
 .composer .row:focus-within {
   border-color: var(--focus);
 }
+/* The home's: a line to write on, as the one after a question on paper. */
 .prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
   width: 100%;
-  margin-top: 30px;
-  box-shadow: 0 20px 60px var(--shade);
+  margin-top: 26px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--fg-2);
+  transition: border-color 0.2s;
+}
+.prompt:focus-within {
+  border-color: var(--hi);
+}
+.prompt > :not(textarea, .prompt-bar) {
+  flex: 1 0 100%;
 }
 .prompt textarea {
-  display: block;
-  width: 100%;
-  min-height: 56px;
+  flex: 1 1 320px;
+  min-height: 40px;
   max-height: 220px;
   field-sizing: content;
-  padding: 16px 18px 6px;
+  padding: 2px 0;
   border: 0;
   background: none;
-  font-size: var(--fs-lg);
+  font-size: var(--fs-2xl);
+  line-height: 1.5;
 }
 .prompt-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px 10px 12px;
+  gap: 8px;
 }
 .chip-btn {
   display: inline-flex;
@@ -207,11 +223,6 @@
 .chip-btn:hover {
   color: var(--fg);
   border-color: var(--line-2);
-}
-.hint {
-  font-size: var(--fs-xs);
-  color: var(--faint);
-  margin-right: 6px;
 }
 .send,
 .btn.send {
@@ -261,12 +272,12 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
   animation: welcome-in 0.25s ease;
 }
 .welcome h1 {
-  margin-top: 18px;
+  max-width: 12em;
+  margin-top: 0;
 }
 .welcome .lede {
   max-width: 460px;
@@ -276,7 +287,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  margin-top: 26px;
+  /* Under the mascot, which stands beside the title. */
+  margin-top: 44px;
   text-align: left;
 }
 .welcome-area {
@@ -286,17 +298,21 @@
   gap: 12px;
   padding: 14px;
   border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  transition: border-color 0.15s, transform 0.15s;
+  background: var(--surface-2);
+  box-shadow: var(--key);
+  transition: background 0.15s, transform 0.15s;
 }
 .welcome-area:last-child {
   grid-column: 1 / -1;
 }
 .welcome-area:hover,
 .welcome-area:focus-visible {
-  border-color: var(--line-2);
+  background: var(--surface-3);
   transform: translateY(-1px);
+}
+.welcome-area:active {
+  transform: translateY(1px);
+  box-shadow: var(--key-down);
 }
 .welcome-area .tile {
   flex: none;
@@ -378,7 +394,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 8px 8px 0;
   padding: 8px 6px 8px 8px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
@@ -415,11 +430,8 @@
   font-size: var(--fs-xs);
   color: var(--muted);
 }
-.goal-doc + .goal-doc {
-  margin-top: 6px;
-}
 .goal-docs-note {
-  margin: 6px 10px 0;
+  margin: 0;
   font-size: var(--fs-xs);
   color: var(--muted);
 }
@@ -438,19 +450,29 @@
   }
 }
 
-/* Under the prompt: the other lessons and today, as two lists on the page, with no boxes. */
+/* Under the prompt: the other lessons, as an index, and today beside them. */
 .board {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr);
-  gap: 32px 56px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 40px 48px;
   align-items: start;
-  max-width: 968px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 12px 24px 40px;
+  padding: 26px 24px 64px;
 }
 .board-side {
   display: grid;
-  gap: 32px;
+  gap: 20px;
+}
+/* Today and the notebook of mistakes are slips beside the index, which stays open on the page. */
+.board-side .board-col {
+  padding: 18px 20px;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--slip);
+}
+.board > .board-col:first-child {
+  padding-top: 18px;
 }
 .board-col {
   display: flex;
@@ -462,12 +484,10 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 6px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  font-weight: 650;
-  color: var(--muted);
+  margin: 0 0 10px;
+  font: 700 18px/1.3 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--fg);
 }
 .board-col h2 .link {
   font-size: var(--fs-xs);
@@ -491,13 +511,22 @@
 .cont-row:hover {
   background: var(--surface);
 }
+/* A rule between one line of the index and the next, as on ruled paper. */
+.cont-row + .cont-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 10px auto;
+  height: 1px;
+  background: var(--line);
+}
 .cont-main {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 9px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 130px) 92px;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 13px 10px;
   text-align: left;
 }
 .cont-title,
@@ -507,13 +536,21 @@
   white-space: nowrap;
 }
 .cont-title {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--fg);
 }
+.cont-title .pen {
+  display: inline-block;
+  height: 14px;
+  margin-left: 8px;
+}
 .cont-meta {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--muted);
+}
+.cont-when {
+  text-align: right;
 }
 .cont-del {
   position: absolute;
@@ -527,7 +564,7 @@
 }
 .starter-row {
   gap: 12px;
-  padding: 10px;
+  padding: 13px 10px;
   color: var(--muted);
   text-align: left;
 }
@@ -548,7 +585,9 @@
   color: var(--fg);
 }
 .today-streak {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
   font-size: var(--fs-sm);
   color: var(--muted);
 }
@@ -658,6 +697,10 @@
   font-weight: 600;
   color: var(--fg);
   background: var(--surface-3);
+  box-shadow: var(--key);
+}
+.today-review:active .today-go {
+  box-shadow: var(--key-down);
 }
 @media (max-width: 760px) {
   .board {
@@ -665,7 +708,13 @@
     padding-inline: 16px;
   }
   .hero h1.ask {
-    font-size: clamp(34px, 10.5vw, 56px);
+    font-size: clamp(34px, 11.5vw, 64px);
+  }
+  .cont-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cont-title {
+    grid-column: 1 / -1;
   }
   .pickup {
     flex-wrap: wrap;
@@ -673,10 +722,6 @@
   .pickup > .btn {
     flex: 1 0 100%;
     justify-content: center;
-  }
-  /* Enter needs no hint on a phone keyboard. */
-  .prompt-bar .hint {
-    display: none;
   }
   /* The tools scroll sideways; the fading edge says there is more. A gradient over the edge, not
      a mask: a mask would clip the menus too, which open from here as sheets. */
@@ -780,7 +825,7 @@
 /* Connecting the tutor (Connect.tsx): the welcome's frame, two steps in a box, the other ways under it. */
 .connect-box {
   width: 100%;
-  margin-top: 24px;
+  margin-top: 44px;
   display: grid;
   gap: 14px;
   padding: 16px 18px;
@@ -910,21 +955,44 @@
 /* On a shorter window everything closes up a little, so the lists still fit under the question. */
 @media (min-width: 761px) and (max-height: 1040px) {
   .hero {
-    padding-block: 8px 12px;
+    padding-block: 26px 16px;
   }
   .hero-mascot {
-    margin-bottom: 8px;
-  }
-  .hero .lede {
-    margin-top: 8px;
+    top: 26px;
   }
   .hero .prompt {
     margin-top: 20px;
   }
-  .board {
-    padding-bottom: 16px;
+  .pickup {
+    margin-top: 32px;
   }
-  .board-side {
-    gap: 20px;
+}
+
+/* No room beside the question: the mascot stands over it. */
+@media (max-width: 1000px) {
+  .hero-mascot {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-bottom: 14px;
+  }
+  /* The tools go under the line, not between it and the words. */
+  .prompt {
+    padding: 0;
+    border: 0;
+  }
+  .prompt textarea {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--fg-2);
+    border-radius: 0;
+  }
+  .prompt textarea:focus {
+    border-color: var(--hi);
+  }
+  .prompt-bar {
+    flex: 1 0 100%;
+  }
+  .prompt-bar > .mic {
+    margin-left: auto;
   }
 }

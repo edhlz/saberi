@@ -39,26 +39,16 @@
     stroke-dashoffset: 0;
   }
 }
-/* Over the option's end and a little past the card, where a hand would leave it. */
-.q-options.penned .q-opt {
-  position: relative;
-}
+/* Right after the option's words, where a hand would leave it. */
 .q-options.penned .q-opt > .md {
-  flex: 1;
   min-width: 0;
 }
 .q-options.penned .q-opt > .pen {
-  width: 74px;
-  margin: -6px -30px -10px 0;
-  align-self: center;
+  width: 62px;
+  margin: -6px 0 -10px 4px;
 }
 .q-options.penned .q-opt > .pen.wrong {
-  width: 34px;
-  margin-right: -22px;
-}
-.q-options.penned .q-opt.right,
-.q-options.penned .q-opt.wrong {
-  border-color: var(--line);
+  width: 28px;
 }
 /* The pen is the moment here: no swipe and no shake beside it. */
 .q-options.live.penned .q-opt.right::before {
@@ -68,26 +58,32 @@
 .q-options.live.penned .q-opt.right .letter {
   animation: none;
 }
-/* On an answer worked out, beside its bubble. */
+/* On an answer worked out: in the margin, beside it. */
 .msg.user {
   position: relative;
 }
 :is(.msg.user, .review-sent) > .pen {
   position: absolute;
   top: 50%;
-  right: calc(100% + 12px);
-  width: 74px;
+  right: calc(100% + 8px);
+  width: 58px;
   translate: 0 -50%;
 }
 :is(.msg.user, .review-sent) > .pen.wrong {
-  width: 34px;
+  width: 28px;
+  right: calc(100% + 14px);
 }
 @media (max-width: 760px) {
+  /* No margin: at the line's end. */
+  :is(.msg.user, .review-sent):has(> .pen) {
+    padding-right: 54px;
+  }
   :is(.msg.user, .review-sent) > .pen {
-    right: calc(100% + 6px);
+    right: 0;
     width: 44px;
   }
   :is(.msg.user, .review-sent) > .pen.wrong {
+    right: 8px;
     width: 24px;
   }
 }

@@ -84,7 +84,6 @@ export const en: Record<string, string> = {
   "ou solte na janela": "or drop it on the window",
   "Da biblioteca": "From the library",
   "{pages} p.": "{pages} p.",
-  "Enter para começar": "Enter to start",
   "Começar": "Start",
   "Continuar": "Continue",
   "Ideias para começar": "Ideas to start with",

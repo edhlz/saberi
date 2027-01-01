@@ -86,7 +86,7 @@ export function LessonMap(props: { plan: Plan | null; /** What goes under a step
                     <span>{n.label}</span>
                     {props.note?.(n.id)}
                   </span>
-                  <span class={n.status === "current" ? "lm-tag" : "sr-only"}>{STATUS_LABEL[n.status] ?? n.status}</span>
+                  <span class="sr-only">{STATUS_LABEL[n.status] ?? n.status}</span>
                 </li>
               );
             }}
