@@ -67,7 +67,7 @@ const inlineMath: TokenizerAndRendererExtension = {
 
 const md = new Marked({ gfm: true, breaks: true, extensions: [blockMath, inlineMath] } as any);
 
-// Code the tutor shows, in the palette's colours: strings mint, numbers sky, keywords lilac,
+// Code the tutor shows, in the palette's colours: strings green, numbers sky, keywords lilac,
 // true/false/None peach, calls sun, comments faint. Words only, no parser: enough to read a
 // snippet by, and nothing for the app to carry.
 const words = (s: string) => new Set(s.split(" "));

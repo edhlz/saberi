@@ -164,7 +164,7 @@ button.crumb:hover {
   color: var(--faint);
 }
 
-/* The same on Windows and Linux, as symbols: close is the last, and says so in rose. */
+/* The same on Windows and Linux, as symbols: close is the last, and says so in red. */
 .win-btns {
   flex: none;
   display: flex;

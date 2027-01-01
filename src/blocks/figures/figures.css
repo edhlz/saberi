@@ -73,14 +73,14 @@
 }
 .pl-fn.pl-c0 { stroke: var(--sky); }
 .pl-fn.pl-c1 { stroke: var(--peach); }
-.pl-fn.pl-c2 { stroke: var(--mint); }
+.pl-fn.pl-c2 { stroke: var(--green); }
 .pl-fn.pl-c3 { stroke: var(--lilac); }
-.pl-fn.pl-c4 { stroke: var(--rose); }
+.pl-fn.pl-c4 { stroke: var(--red); }
 .pl-fill.pl-c0, .pl-dot.pl-c0 { fill: var(--sky); }
 .pl-fill.pl-c1, .pl-dot.pl-c1 { fill: var(--peach); }
-.pl-fill.pl-c2, .pl-dot.pl-c2 { fill: var(--mint); }
+.pl-fill.pl-c2, .pl-dot.pl-c2 { fill: var(--green); }
 .pl-fill.pl-c3, .pl-dot.pl-c3 { fill: var(--lilac); }
-.pl-fill.pl-c4, .pl-dot.pl-c4 { fill: var(--rose); }
+.pl-fill.pl-c4, .pl-dot.pl-c4 { fill: var(--red); }
 .pl-under {
   display: flex;
   flex-wrap: wrap;
@@ -114,9 +114,9 @@
 }
 .pl-key.pl-c0 i { color: var(--sky); }
 .pl-key.pl-c1 i { color: var(--peach); }
-.pl-key.pl-c2 i { color: var(--mint); }
+.pl-key.pl-c2 i { color: var(--green); }
 .pl-key.pl-c3 i { color: var(--lilac); }
-.pl-key.pl-c4 i { color: var(--rose); }
+.pl-key.pl-c4 i { color: var(--red); }
 .pl-readout {
   margin-left: auto;
   font-size: var(--fs-xs);
@@ -167,9 +167,9 @@
 }
 .pl-table th.pl-c0 { color: var(--sky); }
 .pl-table th.pl-c1 { color: var(--peach); }
-.pl-table th.pl-c2 { color: var(--mint); }
+.pl-table th.pl-c2 { color: var(--green); }
 .pl-table th.pl-c3 { color: var(--lilac); }
-.pl-table th.pl-c4 { color: var(--rose); }
+.pl-table th.pl-c4 { color: var(--red); }
 /* Number lines (kx-numberline). */
 .nl-head {
   fill: var(--line-strong);
@@ -180,9 +180,9 @@
 }
 .nl-tip.pl-c0 { fill: var(--sky); }
 .nl-tip.pl-c1 { fill: var(--peach); }
-.nl-tip.pl-c2 { fill: var(--mint); }
+.nl-tip.pl-c2 { fill: var(--green); }
 .nl-tip.pl-c3 { fill: var(--lilac); }
-.nl-tip.pl-c4 { fill: var(--rose); }
+.nl-tip.pl-c4 { fill: var(--red); }
 .nl-drop {
   stroke: var(--line-3);
   stroke-dasharray: 2 4;
@@ -195,9 +195,9 @@
 }
 .nl-int.pl-c0 .nl-bar, .nl-int.pl-c0 .nl-end { stroke: var(--sky); fill: var(--sky); }
 .nl-int.pl-c1 .nl-bar, .nl-int.pl-c1 .nl-end { stroke: var(--peach); fill: var(--peach); }
-.nl-int.pl-c2 .nl-bar, .nl-int.pl-c2 .nl-end { stroke: var(--mint); fill: var(--mint); }
+.nl-int.pl-c2 .nl-bar, .nl-int.pl-c2 .nl-end { stroke: var(--green); fill: var(--green); }
 .nl-int.pl-c3 .nl-bar, .nl-int.pl-c3 .nl-end { stroke: var(--lilac); fill: var(--lilac); }
-.nl-int.pl-c4 .nl-bar, .nl-int.pl-c4 .nl-end { stroke: var(--rose); fill: var(--rose); }
+.nl-int.pl-c4 .nl-bar, .nl-int.pl-c4 .nl-end { stroke: var(--red); fill: var(--red); }
 .nl-int .nl-end.open {
   fill: var(--surface);
 }
@@ -252,9 +252,9 @@
 }
 .dg-node.pl-c0 .dg-box { fill: var(--sky); stroke: var(--sky); }
 .dg-node.pl-c1 .dg-box { fill: var(--peach); stroke: var(--peach); }
-.dg-node.pl-c2 .dg-box { fill: var(--mint); stroke: var(--mint); }
+.dg-node.pl-c2 .dg-box { fill: var(--green); stroke: var(--green); }
 .dg-node.pl-c3 .dg-box { fill: var(--lilac); stroke: var(--lilac); }
-.dg-node.pl-c4 .dg-box { fill: var(--rose); stroke: var(--rose); }
+.dg-node.pl-c4 .dg-box { fill: var(--red); stroke: var(--red); }
 .dg-label {
   fill: var(--fg);
   font: 600 13px var(--font);
@@ -296,9 +296,9 @@
 }
 .dg-tick.pl-c0 { fill: var(--sky); }
 .dg-tick.pl-c1 { fill: var(--peach); }
-.dg-tick.pl-c2 { fill: var(--mint); }
+.dg-tick.pl-c2 { fill: var(--green); }
 .dg-tick.pl-c3 { fill: var(--lilac); }
-.dg-tick.pl-c4 { fill: var(--rose); }
+.dg-tick.pl-c4 { fill: var(--red); }
 /* Structural formulas (kx-molecule). */
 .molecule .plot-body svg {
   margin: 0 auto;
@@ -324,9 +324,9 @@
 }
 .mol-atom.pl-c0 .mol-label, .mol-atom.pl-c0 .mol-dot { fill: var(--sky); }
 .mol-atom.pl-c1 .mol-label, .mol-atom.pl-c1 .mol-dot { fill: var(--peach); }
-.mol-atom.pl-c2 .mol-label, .mol-atom.pl-c2 .mol-dot { fill: var(--mint); }
+.mol-atom.pl-c2 .mol-label, .mol-atom.pl-c2 .mol-dot { fill: var(--green); }
 .mol-atom.pl-c3 .mol-label, .mol-atom.pl-c3 .mol-dot { fill: var(--lilac); }
-.mol-atom.pl-c4 .mol-label, .mol-atom.pl-c4 .mol-dot { fill: var(--rose); }
+.mol-atom.pl-c4 .mol-label, .mol-atom.pl-c4 .mol-dot { fill: var(--red); }
 .mol-glow {
   fill: var(--lilac);
   fill-opacity: 0.22;

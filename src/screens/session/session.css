@@ -68,7 +68,7 @@
   text-align: left;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
-/* A mint tick in the margin, as a pen would leave beside a line worth keeping. */
+/* A green tick in the margin, as a pen would leave beside a line worth keeping. */
 .notes-learned button::before {
   content: "";
   position: absolute;
@@ -77,7 +77,7 @@
   bottom: 12px;
   width: 2px;
   border-radius: 2px;
-  background: var(--mint);
+  background: var(--green);
   opacity: 0.4;
 }
 .notes-learned button:hover {
@@ -101,11 +101,11 @@
 .notes-learned li.fresh {
   animation: msg-in var(--dur-slow) var(--ease-out);
 }
-.hl-mint {
+.hl-green {
   position: relative;
   isolation: isolate;
 }
-.notes-learned li.fresh .hl-mint::before {
+.notes-learned li.fresh .hl-green::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -288,7 +288,7 @@
 }
 /* Code in the palette's colours (see paint() in lib/markdown.ts). */
 .md .tk-s {
-  color: var(--mint);
+  color: var(--green);
 }
 .md .tk-n {
   color: var(--sky);
@@ -462,7 +462,7 @@
   border-color: var(--line-2);
 }
 /* Each option's letter in a cartão-resposta bubble: an empty ring until it's marked, then
-   filled: white while picked, mint once it's right, rose when it's wrong. */
+   filled: white while picked, green once it's right, red when it's wrong. */
 .q-opt .letter {
   flex: none;
   display: grid;
@@ -1252,7 +1252,7 @@ kbd {
   margin-left: 8px;
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--mint);
+  color: var(--green);
 }
 .menu.add-menu .muted {
   grid-column: 2;
@@ -1616,7 +1616,7 @@ kbd {
   }
 }
 
-/* Right, picked here: a mint marker swipes across the option, as the home's question is
+/* Right, picked here: a green marker swipes across the option, as the home's question is
    marked, and fades to the option's resting tint; its letter gives a small nod. */
 .q-options.live .q-opt.right {
   position: relative;

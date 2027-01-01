@@ -61,7 +61,7 @@ function palette(el: HTMLElement) {
     part: new THREE.Color(get("--model-part", "#b9b9c0")),
     now: new THREE.Color(get("--sun", "#f3dc55")),
     edge: new THREE.Color(get("--model-edge", "#232327")),
-    plane: new THREE.Color(get("--lilac", "#c4adff")),
+    plane: new THREE.Color(get("--lilac", "#ab82d8")),
     dim: new THREE.Color(get("--muted", "#96969b")),
   };
 }

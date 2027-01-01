@@ -564,7 +564,7 @@
 .mistakes-fixed {
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--mint);
+  color: var(--green);
 }
 .mistakes-empty {
   margin: 0;

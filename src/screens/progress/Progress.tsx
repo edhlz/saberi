@@ -20,7 +20,7 @@ const MONTHS = 6;
 const FEW = 3;
 /** The two series: what held, in the colour of what's firm, against what was expected, in plain
  * grey and dashed, so they're told apart without colour. */
-const KEPT = "var(--mint)";
+const KEPT = "var(--green)";
 const PREDICTED = "var(--fg-2)";
 
 /** On a phone the chart shrinks to fit: fewer dates, in larger type (progress.css). */

@@ -30,7 +30,7 @@
 }
 .model-saved {
   font-size: var(--fs-xs);
-  color: var(--mint);
+  color: var(--green);
 }
 .model-body {
   display: flex;

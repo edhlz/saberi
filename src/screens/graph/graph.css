@@ -319,7 +319,7 @@
 .idea-side span {
   font-size: var(--fs-2xs);
   font-weight: 650;
-  color: var(--mint);
+  color: var(--green);
 }
 .idea-side.gone {
   border-style: dashed;

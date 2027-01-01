@@ -86,7 +86,7 @@ export function SessionNotes(props: { plan: Plan | null; messages: Message[]; ma
                 <li classList={{ fresh: e.fresh }}>
                   <button onClick={() => props.onJump(e.msg)} title={t("Ver onde foi")}>
                     <b>
-                      <span class="hl-mint" data-word={e.node.label}>
+                      <span class="hl-green" data-word={e.node.label}>
                         {e.node.label}
                       </span>
                     </b>

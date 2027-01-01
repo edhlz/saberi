@@ -38,11 +38,11 @@
 }
 .sq-mark {
   fill: none;
-  stroke: var(--mint);
+  stroke: var(--green);
   stroke-width: 6;
 }
 .sq-check {
-  fill: var(--rose);
+  fill: var(--red);
   opacity: 0.7;
 }
 .chess-coord {
@@ -81,12 +81,12 @@
   fill: var(--sun);
 }
 /* What the arrow means (kx-chess "arrows": [from, to, kind]). */
-.chess-arrow.threat { stroke: var(--rose); }
-.chess-arrow-head.threat { fill: var(--rose); }
+.chess-arrow.threat { stroke: var(--red); }
+.chess-arrow-head.threat { fill: var(--red); }
 .chess-arrow.plan { stroke: var(--sky); }
 .chess-arrow-head.plan { fill: var(--sky); }
-.chess-arrow.defense { stroke: var(--mint); }
-.chess-arrow-head.defense { fill: var(--mint); }
+.chess-arrow.defense { stroke: var(--green); }
+.chess-arrow-head.defense { fill: var(--green); }
 /* A piece goes from its square to the next as the learner steps through; a taken one fades. */
 .chess-piece-at {
   transition:
@@ -159,7 +159,7 @@
 .chess-state {
   margin: 0;
   font-weight: 650;
-  color: var(--rose);
+  color: var(--red);
 }
 .chess-illegal {
   margin: 0;

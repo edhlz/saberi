@@ -1,9 +1,9 @@
 /* Saberi — one dark canvas, a thin rail, and the tutor at the centre: a round
    robot head shaded with black dithered pixels. The app is monochrome; colour
-   appears only on semantic states, in the same
-   marca-texto tones as the site, as fills with dark ink. Every border is graphite.
-   Each colour says one thing on every screen: mint, it's firm or right; yellow, it's fading or
-   needs care; rose, it was missed or is to review; lilac, practice. What you're on now is white.
+   appears only on semantic states, in the
+   tones of a corrected notebook (the yellow marker, a red pen, an olive green), as fills with dark ink. Every border is graphite.
+   Each colour says one thing on every screen: green, it's firm or right; yellow, it's fading or
+   needs care; red, it was missed or is to review; lilac, practice. What you're on now is white.
    The highlighter (.hl) is the one other yellow, and it only goes over what's being studied. */
 
 :root {
@@ -22,30 +22,32 @@
   --hi-dim: #e9e8e4;
   --hi: #ffffff;
 
-  /* Marca-texto, as on the site: as the note above reads them. Dark ink (--on-hl) on them when they're a fill. */
-  --mint: #8fe0bd;
+  /* One family, built around the yellow: about as strong as it, and the green and the red lean
+     towards it. Kept apart in lightness too, for who doesn't tell red from green. What each
+     says is in the note above. Dark ink (--on-hl) on them when they're a fill. */
+  --green: #aad168;
   --sun: #f3dc55;
-  --rose: #f59ac0;
-  --lilac: #c4adff;
-  --sky: #9cc2ff;
-  --peach: #ffb38a;
+  --red: #f0584b;
+  --lilac: #ab82d8;
+  --sky: #6ebdf3;
+  --peach: #e8902c;
   --on-hl: #0e0e10;
   --violet: var(--lilac);
 
-  --good: var(--mint);
-  --good-soft: #8fe0bd1a;
-  --bad: var(--rose);
-  --bad-soft: #f59ac01a;
+  --good: var(--green);
+  --good-soft: #aad1681a;
+  --bad: var(--red);
+  --bad-soft: #f0584b1a;
   --now: var(--sun);
   --now-soft: #f3dc551a;
   /* The edge of a box in one of the soft tones. */
-  --good-line: #8fe0bd47;
-  --bad-line: #f59ac047;
+  --good-line: #aad16847;
+  --bad-line: #f0584b47;
   --now-line: #f3dc5547;
 
   /* An edge drawn on purpose: the answer marked right or wrong, a box under the pointer. */
-  --good-edge: #8fe0bd80;
-  --bad-edge: #f59ac080;
+  --good-edge: #aad16880;
+  --bad-edge: #f0584b80;
   --now-edge: #f3dc5580;
 
   /* Light and dark laid over whatever is there: a film on a row, the dark of a shadow or behind

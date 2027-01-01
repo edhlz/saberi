@@ -8,11 +8,11 @@ import { t } from "../i18n";
 
 export type Rating = 1 | 2 | 3 | 4;
 
-/** How remembering went, in the learner's words, each in its highlighter colour (rose to sky). */
+/** How remembering went, in the learner's words, each in its highlighter colour (red to green). */
 export const RATINGS: { r: Rating; label: string; hint: string; tone: string }[] = [
-  { r: 1, label: t("Não lembrei"), hint: t("Não lembrei ou errei"), tone: "rose" },
+  { r: 1, label: t("Não lembrei"), hint: t("Não lembrei ou errei"), tone: "red" },
   { r: 2, label: t("Com esforço"), hint: t("Lembrei com esforço ou pela metade"), tone: "peach" },
-  { r: 3, label: t("Lembrei"), hint: t("Lembrei certo"), tone: "mint" },
+  { r: 3, label: t("Lembrei"), hint: t("Lembrei certo"), tone: "green" },
   { r: 4, label: t("Na hora"), hint: t("Lembrei na hora, sem dúvida"), tone: "sky" },
 ];
 

@@ -196,24 +196,24 @@
   color: var(--fg);
 }
 /* How remembering went, as answer-sheet bubbles numbered 1 to 4 (the keys), each in its
-   colour: rose for not at all through sky for at once. The tutor's suggestion comes filled. */
+   colour: red for not at all through green for at once. The tutor's suggestion comes filled. */
 .rate {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-top: 2px;
 }
-.rate .tone-rose {
-  --c: var(--rose);
+.rate .tone-red {
+  --c: var(--red);
 }
 .rate .tone-peach {
   --c: var(--sun);
 }
-.rate .tone-mint {
-  --c: var(--mint);
+.rate .tone-green {
+  --c: var(--green);
 }
 .rate .tone-sky {
-  --c: var(--mint);
+  --c: var(--green);
 }
 .rate button {
   position: relative;
