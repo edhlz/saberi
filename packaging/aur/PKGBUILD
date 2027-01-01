@@ -2,7 +2,7 @@
 #   makepkg -si
 # For a new version: set pkgver, then `updpkgsums` (pacman-contrib) to fill in the checksums.
 pkgname=saberi-bin
-pkgver=0.1.6
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="A tutor that teaches from what you already understand, on your own computer"
 arch=('x86_64' 'aarch64')
@@ -14,8 +14,8 @@ provides=('saberi')
 conflicts=('saberi')
 source_x86_64=("https://github.com/edhlz/saberi/releases/download/v${pkgver}/Saberi_${pkgver}_amd64.deb")
 source_aarch64=("https://github.com/edhlz/saberi/releases/download/v${pkgver}/Saberi_${pkgver}_arm64.deb")
-sha256sums_x86_64=('2898f34bfd3036adeb3731959b2df80862a76983a79a134ae2abb11e1b9d39d3')
-sha256sums_aarch64=('64c5399f09ff2e51483a82bd8019787ca9da8602fbcc193836c8a7e41681e3ec')
+sha256sums_x86_64=('bf93cda22aa77867e2332d51b0701be42c45032802959984496abe42845fcd66')
+sha256sums_aarch64=('30d6bbcc1e35f6d6f2761e3db13b26a40e40b6d30a2b7516b898f7d5d4f86434')
 
 package() {
   bsdtar -xf data.tar.gz -C "$pkgdir"
