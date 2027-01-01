@@ -69,6 +69,11 @@ export function attempts(messages: Message[], reply?: string): Attempt[] {
   return out;
 }
 
+/** Whether each answer was right, by the id of the learner's message; only those marked. */
+export function marksOf(messages: Message[]): Map<string, boolean> {
+  return new Map(attempts(messages).flatMap((a) => (a.correct === null ? [] : [[messages[a.at].id, a.correct] as [string, boolean]])));
+}
+
 /** Index of the latest tutor message that recorded ideas, or -1. */
 function lastRecord(messages: Message[]): number {
   for (let i = messages.length - 1; i >= 0; i--) {

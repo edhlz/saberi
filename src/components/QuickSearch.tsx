@@ -170,7 +170,7 @@ export function QuickSearch() {
           view: () => (
             <>
               <span class="qs-icon">
-                <Icon name={m.role === "user" ? "pen" : "sparkle"} size={14} />
+                <Icon name={m.role === "user" ? "pen" : "thought"} size={14} />
               </span>
               <span class="qs-main">
                 <span class="qs-snip">
@@ -286,6 +286,12 @@ export function QuickSearch() {
         <input
           ref={input}
           placeholder={t("Buscar ou fazer algo")}
+          aria-label={t("Buscar ou fazer algo")}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open()}
+          aria-controls="qs-list"
+          aria-activedescendant={open() && items().length ? `qs-${sel()}` : undefined}
           value={q()}
           onInput={(e) => {
             setQ(e.currentTarget.value);
@@ -304,10 +310,10 @@ export function QuickSearch() {
             else if (e.key === "Escape") e.currentTarget.blur();
           }}
         />
-        <kbd>{t("Ctrl K")}</kbd>
+        <kbd aria-hidden="true">{t("Ctrl K")}</kbd>
       </label>
       <Presence when={open()}>
-        <div class="qs-menu" ref={list} role="listbox">
+        <div class="qs-menu" ref={list} id="qs-list" role="listbox" tabindex="-1" aria-label={t("Buscar ou fazer algo")}>
           <For each={items()}>
             {(item, i) => (
               <>
@@ -321,10 +327,13 @@ export function QuickSearch() {
                   </Show>
                 </Show>
                 <Show when={i() === 0 || items()[i() - 1].group !== item.group}>
-                  <div class="qs-head">{item.group}</div>
+                  <div class="qs-head" role="presentation">{item.group}</div>
                 </Show>
                 <button
                   role="option"
+                  id={`qs-${i()}`}
+                  // The arrows choose, from the field: Tab goes on to the screen.
+                  tabindex="-1"
                   data-i={i()}
                   aria-selected={i() === sel()}
                   classList={{ on: i() === sel() }}
@@ -333,13 +342,15 @@ export function QuickSearch() {
                     e.preventDefault();
                     run(item);
                   }}
+                  // A click with no mouse behind it, from a screen reader.
+                  onClick={(e) => e.detail === 0 && run(item)}
                 >
                   {item.view()}
                 </button>
               </>
             )}
           </For>
-          <div class="qs-foot">
+          <div class="qs-foot" aria-hidden="true">
             <span>
               <kbd>↑</kbd>
               <kbd>↓</kbd>{" "}{t("navegar")}

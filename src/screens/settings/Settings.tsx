@@ -1,5 +1,6 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Presence, glide } from "../../lib/motion";
+import { reducedMotion } from "../../lib/prefs";
 import { createStore, produce, reconcile, unwrap } from "solid-js/store";
 import { api, tutorPrefs, TUTOR_DEFAULTS, type BackupManifest, type BackupSnapshot, type UsageStats, type ModelRef, type Provider, type ProviderKind, type Settings, type TutorPrefs } from "../../lib/ipc";
 import { dateLong, formatCost, formatSpent, note, reloadSettings, restorePrefs, setSettingsTab as setTab, settings, settingsTab as tab, type SettingsTab as Tab } from "../../lib/store";
@@ -424,7 +425,7 @@ function SpendCard(props: { stats: UsageStats; unpriced: boolean }) {
     <section class="card">
       <div class="card-head">
         <div>
-          <h3>{t("Gasto")}</h3>
+          <h2>{t("Gasto")}</h2>
           <p>{t("O cache guarda o começo da conversa na Anthropic. Reler o que já foi mandado custa um décimo do preço normal.")}</p>
         </div>
       </div>
@@ -531,7 +532,7 @@ function ClaudeModels(props: { value: ModelRef; flush: () => Promise<void>; onCh
     <section class="card">
       <div class="card-head">
         <div>
-          <h3>{t("Modelo do tutor")}</h3>
+          <h2>{t("Modelo do tutor")}</h2>
           <p>{t("Quem dá a aula, pelo Claude Code no seu plano. Dá para trocar quando quiser, até no meio de uma sessão.")}</p>
         </div>
         <button class="msel-refresh" title={t("Atualizar lista")} aria-label={t("Atualizar lista")} onClick={load}>
@@ -592,13 +593,15 @@ function UpdateRows() {
               : t("Estável: só as versões lançadas, testadas antes de sair.")}
           </p>
         </div>
-        <div class="seg" ref={glide}>
+        <div class="set-ctl">
+        <div class="seg full" ref={glide}>
           <button classList={{ on: updateChannel() === "stable" }} onClick={() => setUpdateChannel("stable")}>
             {t("Estável")}
           </button>
           <button classList={{ on: updateChannel() === "rolling" }} onClick={() => setUpdateChannel("rolling")}>
             {t("Rolling")}
           </button>
+        </div>
         </div>
       </div>
       <div class="set-row">
@@ -639,7 +642,7 @@ function AboutPane() {
     <section class="card">
       <div class="card-head">
         <div>
-          <h3>{t("Saberi")}</h3>
+          <h2>{t("Saberi")}</h2>
           <p>{t("Versão {x}", { x: version() ? `${version()}${versionLabel(version()) !== version() ? ` (${versionLabel(version())})` : ""}` : "…" })}</p>
         </div>
       </div>
@@ -738,7 +741,7 @@ function BackupPane() {
     <section class="card">
       <div class="card-head">
         <div>
-          <h3>{t("Cópias de segurança")}</h3>
+          <h2>{t("Cópias de segurança")}</h2>
           <p>{t("Tudo o que você estuda fica neste computador: sessões, ideias, revisões, erros e PDFs. Guarde uma cópia fora dele, num pendrive ou numa pasta do Drive.")}</p>
         </div>
       </div>
@@ -839,7 +842,7 @@ function BackupPane() {
 // ---------- screen ----------
 
 const TABS: { id: Tab; icon: IconName; label: string; blurb: string }[] = [
-  { id: "tutor", icon: "sparkle", label: t("Tutor"), blurb: t("Idioma, nível e jeito de ensinar do tutor.") },
+  { id: "tutor", icon: "user", label: t("Tutor"), blurb: t("Idioma, nível e jeito de ensinar do tutor.") },
   { id: "reading", icon: "book", label: t("Leitura"), blurb: t("Tamanho, fonte e espaçamento do texto das lições.") },
   { id: "pen", icon: "pen", label: t("Caneta"), blurb: t("Como o quadro e a caneta se comportam.") },
   { id: "voice", icon: "mic", label: t("Voz"), blurb: t("Ditado: fale e o texto aparece no campo. Tudo roda neste computador.") },
@@ -924,7 +927,7 @@ export function SettingsView() {
     setExpanded(new Set([...expanded(), id]));
     requestAnimationFrame(() => {
       const el = document.getElementById(`prov-${id}`);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
       el?.querySelector<HTMLInputElement>(".key-input input")?.focus({ preventScroll: true });
     });
   }
@@ -968,15 +971,12 @@ export function SettingsView() {
           </nav>
 
           <div class="set-main">
-          {/* Keyed, so the marca-texto passes again under each tab's name. */}
           <Show when={TABS.find((x) => x.id === tab())} keyed>
             {(cur) => (
               <header class="settings-head">
                 <div>
-                  <h1>
-                    <span class="hl" data-word={cur.label}>
-                      {cur.label}
-                    </span>
+                  <h1 class="page-title">
+                    {cur.label}
                   </h1>
                   <p>{cur.blurb}</p>
                 </div>
@@ -1019,7 +1019,7 @@ export function SettingsView() {
           <Show when={tab() === "models"}>
             <section class="card">
               <div class="card-head">
-                <h3>{t("Quem ensina")}</h3>
+                <h2>{t("Quem ensina")}</h2>
               </div>
               <div class="set-row">
                 <div class="set-text">
@@ -1062,7 +1062,7 @@ export function SettingsView() {
             <section class="card">
               <div class="card-head">
                 <div>
-                  <h3>{t("Provedores")}</h3>
+                  <h2>{t("Provedores")}</h2>
                   <p>{t("Onde os modelos rodam: na nuvem, com chave, ou no seu computador.")}</p>
                 </div>
                 <AddProvider onAdd={addProvider} />
@@ -1088,7 +1088,7 @@ export function SettingsView() {
             <section class="card">
               <div class="card-head">
                 <div>
-                  <h3>{t("Custos")}</h3>
+                  <h2>{t("Custos")}</h2>
                   <p>{t("Preço em dólares por milhão de tokens, usado para estimar o gasto de cada sessão. Modelos locais custam zero.")}</p>
                 </div>
               </div>

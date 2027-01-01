@@ -5,6 +5,7 @@ import { api, type Card } from "../../lib/ipc";
 import { RATINGS, askQuestion, gradeAnswer, gradeChoice, inDays, reviewModel, savedQuestion, type Rating, type ReviewQuestion } from "../../lib/study/review";
 import { dateLong, navigate, newGoal, refreshActivity, refreshReviews, note, reloadSettings, reviewStats, route, settings, today } from "../../lib/store";
 import { Icon } from "../../components/Icon";
+import { PenMark } from "../../components/PenMark";
 import { Mascot, type Mood } from "../../components/Mascot";
 import { Mic } from "../../components/Mic";
 import { Markdown, QuestionCard } from "../../components/Message";
@@ -22,6 +23,23 @@ type Step =
   | { kind: "answering"; question: ReviewQuestion | null }
   | { kind: "grading"; question: ReviewQuestion | null; answer: string; ink?: string }
   | { kind: "graded"; question: ReviewQuestion | null; answer: string; ink?: string; picked?: number; rating: Rating | null; feedback: string };
+
+/** What they wrote or drew, and the tutor's mark beside it once it's graded. */
+function Mine(props: { answer: string; ink?: string; rating?: Rating | null }) {
+  const mark = (): "right" | "half" | "wrong" | null => (props.rating ? (props.rating === 1 ? "wrong" : props.rating === 2 ? "half" : "right") : null);
+  const said = { wrong: t("Errada"), half: t("Meio certa"), right: t("Certa") };
+  return (
+    <Show when={props.answer || props.ink}>
+      <div class="review-sent">
+        <Show when={mark()}>{(m) => <PenMark kind={m()} label={said[m()]} seed={props.answer} draw />}</Show>
+        <Show when={props.answer}>
+          <p class="review-mine">{props.answer}</p>
+        </Show>
+        <Show when={props.ink}>{(src) => <img class="review-ink" src={src()} alt={t("Resolução à mão")} />}</Show>
+      </div>
+    </Show>
+  );
+}
 
 export function ReviewView() {
   const [cards, setCards] = createSignal<Card[] | null>(null);
@@ -191,6 +209,10 @@ export function ReviewView() {
       <div class="review-body">
       <div class="scroll">
         <div class="review-inner">
+          {/* At the end the screen has its own title. */}
+          <Show when={!finished()}>
+            <h1 class="sr-only">{t("Revisão")}</h1>
+          </Show>
           <Show when={cards() && total() && !finished()}>
             <div class="review-progress" aria-label={t("Cartão {x} de {total}", { x: index() + 1, total: total() })}>
               <div class="bar">
@@ -215,7 +237,7 @@ export function ReviewView() {
                   when={done()}
                   fallback={
                     <>
-                      <h1>{t("Nada para revisar agora")}</h1>
+                      <h1 class="page-title">{t("Nada para revisar agora")}</h1>
                       <p>
                         <Show
                           when={reviewStats()?.next_due}
@@ -228,7 +250,7 @@ export function ReviewView() {
                   }
                 >
                   {/* The day's reviews done: the rare moment, marked as the home's question is. */}
-                  <h1>
+                  <h1 class="page-title">
                     {((title) => (
                       <span class="hl" data-word={title}>
                         {title}
@@ -292,6 +314,7 @@ export function ReviewView() {
                                 <div class="review-choice">
                                   <QuestionCard
                                     q={cq()}
+                                    pen
                                     pending={s().kind === "answering"}
                                     onSelect={pick}
                                     // Once graded, the right option shows; after "Não lembro" too (no pick: index -1).
@@ -358,20 +381,14 @@ export function ReviewView() {
                             </Show>
 
                             <Show when={s().kind === "grading"}>
-                              <Show when={(s() as { answer: string }).answer}>
-                                <p class="review-mine">{(s() as { answer: string }).answer}</p>
-                              </Show>
-                              <Show when={(s() as { ink?: string }).ink}>{(src) => <img class="review-ink" src={src()} alt={t("Resolução à mão")} />}</Show>
+                              <Mine answer={(s() as { answer: string }).answer} ink={(s() as { ink?: string }).ink} />
                               <p class="review-note">{t("Corrigindo…")}</p>
                             </Show>
 
                             <Show when={s().kind === "graded" && (s() as Extract<Step, { kind: "graded" }>)}>
                               {(g) => (
                                 <>
-                                  <Show when={g().answer}>
-                                    <p class="review-mine">{g().answer}</p>
-                                  </Show>
-                                  <Show when={g().ink}>{(src) => <img class="review-ink" src={src()} alt={t("Resolução à mão")} />}</Show>
+                                  <Mine answer={g().answer} ink={g().ink} rating={g().rating} />
                                   <Show when={g().feedback}>
                                     <Markdown class="review-feedback" text={g().feedback} />
                                   </Show>

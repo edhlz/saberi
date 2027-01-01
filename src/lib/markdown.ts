@@ -3,6 +3,7 @@
 import DOMPurify from "dompurify";
 import { Marked, type TokenizerAndRendererExtension } from "marked";
 import { createSignal } from "solid-js";
+import { t } from "./i18n";
 import { mathTail, withTail } from "./mathTail";
 
 // KaTeX is most of the app's script: it loads after start-up, or at the first
@@ -67,29 +68,61 @@ const inlineMath: TokenizerAndRendererExtension = {
 const md = new Marked({ gfm: true, breaks: true, extensions: [blockMath, inlineMath] } as any);
 
 // Code the tutor shows, in the palette's colours: strings mint, numbers sky, keywords lilac,
-// true/false/None peach, comments faint. Words only, no parser: enough to read a snippet by.
-const KEYWORDS = new Set(
-  "if else elif for while do return def function fn class import from export as in is not and or let const var new try except catch finally raise throw with yield await async lambda match case break continue pass switch default struct enum impl pub use mod type interface extends public private static void".split(" "),
+// true/false/None peach, calls sun, comments faint. Words only, no parser: enough to read a
+// snippet by, and nothing for the app to carry.
+const words = (s: string) => new Set(s.split(" "));
+const KEYWORDS = words(
+  "if else elif for while do return def function fn func class import from export as in is not and or let const var val new del try except catch finally raise throw throws with yield await async lambda match when case break continue pass switch default struct enum impl trait pub use mod mut ref type interface extends implements package namespace using template typename public private protected static final abstract override void int float double char bool boolean long short unsigned signed string global nonlocal assert goto sizeof typeof instanceof defer go chan range select then fi done esac echo local unless until foreach",
 );
-const LITERALS = new Set("True False None null true false undefined nil".split(" "));
-const PLAIN = /^(text|txt|plain|output|console)$/i;
+const SQL = words(
+  "select from where and or not in is as join left right inner outer full cross on group by order having limit offset insert into values update set delete create alter drop table view index primary foreign key references unique default check constraint distinct union all case when then else end exists between like asc desc with int integer varchar text date boolean decimal",
+);
+const LITERALS = words("True False None null NULL true false undefined nil nullptr NaN self this");
+const PLAIN = /^(text|txt|plain|plaintext|output|console)$/i;
+/** How a language is written over its block, when its fence's tag isn't its name. */
+const NAMES: Record<string, string> = {
+  py: "Python", python: "Python", js: "JavaScript", javascript: "JavaScript", jsx: "JSX", ts: "TypeScript", typescript: "TypeScript", tsx: "TSX",
+  c: "C", cpp: "C++", "c++": "C++", cs: "C#", csharp: "C#", java: "Java", kt: "Kotlin", kotlin: "Kotlin", swift: "Swift", go: "Go", rs: "Rust", rust: "Rust",
+  rb: "Ruby", ruby: "Ruby", php: "PHP", r: "R", lua: "Lua", hs: "Haskell", haskell: "Haskell", sql: "SQL", html: "HTML", xml: "XML", css: "CSS", json: "JSON",
+  yaml: "YAML", yml: "YAML", toml: "TOML", sh: "Shell", bash: "Bash", shell: "Shell", zsh: "Shell", md: "Markdown", markdown: "Markdown",
+};
 
 function paint(code: string, lang: string) {
   if (PLAIN.test(lang)) return escape(code);
   // A comment is # in Python and the shells (where // divides), // and /* */ elsewhere.
   const hash = !lang || /^(py|python|sh|bash|shell|zsh|r|rb|ruby|ya?ml|toml|ini)$/i.test(lang);
   const dash = /^(sql|lua|hs|haskell)$/i.test(lang);
-  const comment = hash ? String.raw`#[^\n]*` : dash ? String.raw`--[^\n]*` : String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`;
-  const re = new RegExp(
-    String.raw`(${comment})|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|` + "`(?:\\\\.|[^`\\\\])*`" + String.raw`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)`,
-    "g",
-  );
+  const markup = /^(html|xml|svg)$/i.test(lang);
+  const sql = /^sql$/i.test(lang);
+  const rust = /^(rs|rust)$/i.test(lang);
+  const comment = markup ? String.raw`<!--[\s\S]*?-->` : hash ? String.raw`#[^\n]*` : dash ? String.raw`--[^\n]*` : String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`;
+  // In markup, a quote in the text is only a quote; an attribute's follows an equals sign.
+  const string = markup
+    ? String.raw`(?<==)"[^"]*"|(?<==)'[^']*'`
+    : String.raw`"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|` + "`(?:\\\\.|[^`\\\\])*`";
+  // Rust: a quote is one character ('a'), or a lifetime (&'a str) that never closes.
+  const quoted = rust ? String.raw`"(?:\\[\s\S]|[^"\\])*"|'(?:\\[^'\n]+|\\'|[^'\\\n])'` : string;
+  // And a macro's call carries its mark: println!(…), vec![…].
+  const macro = rust ? String.raw`(?:!(?=\s?[(\[{]))?` : "";
+  const re = new RegExp(String.raw`(${comment})|(${quoted})|(\b\d[\d_]*(?:\.\d+)?\b)|([\p{L}_][\p{L}\p{N}_]*${macro})`, "gu");
+  const kind = (word: string, from: number, to: number) => {
+    // In markup only the tags' names, not every word of the text.
+    if (markup) return /<\/?$/.test(code.slice(Math.max(0, from - 2), from)) ? "tk-k" : "";
+    if (word.endsWith("!")) return "tk-f";
+    if (LITERALS.has(word)) return "tk-l";
+    // After a dot or :: it's a member's name (String::from, map.delete), but .await and .class.
+    const member = (sql ? /(?<!\.)\.$/ : /(?:(?<!\.)\.|::)$/).test(code.slice(Math.max(0, from - 2), from));
+    if (member && word !== "await" && word !== "class") return code[to] === "(" ? "tk-f" : "";
+    if (sql ? SQL.has(word.toLowerCase()) : KEYWORDS.has(word)) return "tk-k";
+    return code[to] === "(" ? "tk-f" : "";
+  };
   let out = "";
   let at = 0;
   for (const m of code.matchAll(re)) {
-    const cls = m[1] ? "tk-c" : m[2] ? "tk-s" : m[3] ? "tk-n" : KEYWORDS.has(m[4]) ? "tk-k" : LITERALS.has(m[4]) ? "tk-l" : "";
+    const end = m.index + m[0].length;
+    const cls = m[1] ? "tk-c" : m[2] ? "tk-s" : m[3] ? "tk-n" : kind(m[4], m.index, end);
     out += escape(code.slice(at, m.index)) + (cls ? `<span class="${cls}">${escape(m[0])}</span>` : escape(m[0]));
-    at = m.index! + m[0].length;
+    at = end;
   }
   return out + escape(code.slice(at));
 }
@@ -98,7 +131,9 @@ md.use({
   renderer: {
     code({ text, lang }: { text: string; lang?: string }) {
       const l = (lang ?? "").trim().split(/\s/)[0];
-      return `<pre><code${l ? ` class="language-${escape(l)}"` : ""}>${paint(text, l)}</code></pre>\n`;
+      const name = PLAIN.test(l) ? t("texto") : l ? (NAMES[l.toLowerCase()] ?? l) : t("código");
+      // The button works from Markdown (components/Message.tsx).
+      return `<div class="code-box"><div class="code-head"><span>${escape(name)}</span><button type="button" class="code-copy">${escape(t("Copiar"))}</button></div><pre><code>${paint(text, l)}</code></pre></div>\n`;
     },
   },
 } as any);

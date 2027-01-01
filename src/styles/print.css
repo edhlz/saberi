@@ -1,9 +1,6 @@
 /* Printing a session: only the conversation goes on paper. */
 
 @media print {
-  .side-notes {
-    display: none !important;
-  }
   :root {
     --bg: #fff;
     --surface: #fff;

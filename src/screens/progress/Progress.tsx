@@ -4,22 +4,27 @@
 import { For, Show, createMemo, createResource, createSignal, type JSX } from "solid-js";
 import { api, type Exam, type Progress } from "../../lib/ipc";
 import { clock } from "../../lib/study/exam";
-import { dateLong, graph, navigate } from "../../lib/store";
+import { activity, dateLong, graph, navigate, newGoal } from "../../lib/store";
 import { Icon } from "../../components/Icon";
 import { Mascot } from "../../components/Mascot";
 import { Skeleton } from "../../components/Skeleton";
 import { TopBar, homeCrumb } from "../../components/TopBar";
 import { locale, t } from "../../lib/i18n";
+import { Calibration, StudyDays } from "./Habits";
+import { run } from "../../lib/study/examRun";
 
 const DAY = 86_400_000;
 const WEEKS = 12;
 const MONTHS = 6;
 /** Fewer answers than this in a week or month show no point: one or two say little. */
 const FEW = 3;
-/** The two series, in the app's colours: what held / predicted. Told apart in every kind of colour
- * blindness (OKLab distance 11 or more, on the dark surface). */
+/** The two series: what held, in the colour of what's firm, against what was expected, in plain
+ * grey and dashed, so they're told apart without colour. */
 const KEPT = "var(--mint)";
-const PREDICTED = "var(--lilac)";
+const PREDICTED = "var(--fg-2)";
+
+/** On a phone the chart shrinks to fit: fewer dates, in larger type (progress.css). */
+const PHONE = matchMedia("(max-width: 760px)");
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const weekFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
@@ -82,21 +87,41 @@ export function ProgressView() {
       predicted: predicted.length ? predicted.reduce((s, [, , r]) => s + r!, 0) / predicted.length : null,
     };
   });
+  /** The month in one sentence: how much was remembered, and whether that was expected. */
+  const saying = () => {
+    const m = month()!;
+    if (m.kept === null) return t("Você não revisou nada nos últimos 30 dias.");
+    const p = pct(m.kept);
+    if (m.predicted === null) return t("Você lembrou {p} do que revisou nos últimos 30 dias.", { p });
+    const off = m.kept - m.predicted;
+    if (Math.abs(off) <= 0.05) return t("Você lembrou {p} do que revisou nos últimos 30 dias, como previsto.", { p });
+    return off > 0
+      ? t("Você lembrou {p} do que revisou nos últimos 30 dias, mais que os {q} previstos.", { p, q: pct(m.predicted) })
+      : t("Você lembrou {p} do que revisou nos últimos 30 dias, menos que os {q} previstos.", { p, q: pct(m.predicted) });
+  };
   const empty = () => data() && !data()!.reviews.length && !data()!.answers.length && !graph().nodes.length && !exams()?.length;
 
   return (
     <div class="screen progress">
-      <TopBar crumbs={[homeCrumb, { label: t("Progresso") }]}>
-        <div class="subbar">
-          <span class="grow" />
-          <button class="btn small primary" onClick={() => navigate({ name: "exam" })}>
-            <Icon name="timer" size={14} />
-            {t("Fazer um simulado")}
-          </button>
-        </div>
-      </TopBar>
+      <TopBar crumbs={[homeCrumb, { label: t("Progresso") }]} />
       <div class="scroll">
         <div class="progress-inner">
+          <header class="page-head">
+            <div>
+              <h1 class="page-title">
+                {t("Progresso")}
+              </h1>
+              <Show when={data() && !empty()} fallback={<p>{t("O que você ainda lembra, semana a semana, e como foi nos simulados.")}</p>}>
+                <p class="progress-say">{saying()}</p>
+              </Show>
+            </div>
+            <Show when={data() && !empty()}>
+              <button class="btn primary" onClick={() => navigate({ name: "exam" })}>
+                <Icon name="timer" size={15} />
+                {run() ? t("Continuar o simulado") : t("Fazer um simulado")}
+              </button>
+            </Show>
+          </header>
           <Show when={data()} fallback={<Skeleton class="skel-card" label={t("Juntando o seu histórico…")} lines={[30, 100, 88, 64]} />}>
             <Show
               when={!empty()}
@@ -105,23 +130,20 @@ export function ProgressView() {
                   <Mascot size={72} mood="idle" class="empty-mascot" />
                   <h3>{t("Ainda sem histórico")}</h3>
                   <p class="muted">{t("O progresso aparece aqui conforme você aprende nas sessões, revisa e faz simulados.")}</p>
+                  <button class="btn" onClick={newGoal}>
+                    {t("Aprender algo novo")}
+                    <Icon name="arrowRight" size={14} />
+                  </button>
                 </div>
               }
             >
-              <section class="stat-row">
-                <Stat label={t("Ideias no grafo")} value={String(graph().nodes.length)} />
-                <Stat
-                  label={t("Lembradas nas revisões (30 dias)")}
-                  value={month()?.kept != null ? pct(month()!.kept!) : "—"}
-                  note={month()?.predicted != null ? t("previsto: {p}", { p: pct(month()!.predicted!) }) : undefined}
-                />
-                <Stat label={t("Revisões (30 dias)")} value={String(month()?.reviews ?? 0)} />
-                <Stat
-                  label={t("Último simulado")}
-                  value={exams()?.[0] ? pct(exams()![0].correct / Math.max(1, exams()![0].questions)) : "—"}
-                  note={exams()?.[0] ? dateLong(exams()![0].created_at) : undefined}
-                />
-              </section>
+              <p class="progress-facts">
+                {[
+                  graph().nodes.length === 1 ? t("1 ideia no grafo") : t("{n} ideias no grafo", { n: graph().nodes.length }),
+                  month()!.reviews === 1 ? t("1 revisão em 30 dias") : t("{n} revisões em 30 dias", { n: month()!.reviews }),
+                  ...(exams()?.[0] ? [t("{p} no último simulado, em {date}", { p: pct(exams()![0].correct / Math.max(1, exams()![0].questions)), date: dateLong(exams()![0].created_at) })] : []),
+                ].join(" · ")}
+              </p>
 
               <Panel
                 title={t("Retenção nas revisões")}
@@ -135,7 +157,20 @@ export function ProgressView() {
                 lede={t("Nas questões de múltipla escolha das sessões, por mês: a confiança que você declarou e quanto acertou. Quando as linhas andam juntas, sua confiança é um bom guia.")}
               >
                 <Chart points={monthly(data()!)} a={t("Acertos")} b={t("Confiança")} />
+                <Calibration />
               </Panel>
+
+              <Show when={activity()?.days.length}>
+                <Panel
+                  title={t("Dias de estudo")}
+                  lede={[
+                    activity()!.streak === 1 ? t("Sequência de 1 dia.") : activity()!.streak ? t("Sequência de {n} dias.", { n: activity()!.streak }) : t("Sem sequência agora."),
+                    ...(activity()!.best > 1 ? [t("Seu recorde é de {n} dias.", { n: activity()!.best })] : []),
+                  ].join(" ")}
+                >
+                  <StudyDays />
+                </Panel>
+              </Show>
 
               <Show when={data()!.subjects.length}>
                 <Panel title={t("Matérias")} lede={t("Quanto das ideias de cada matéria você lembraria hoje.")}>
@@ -184,22 +219,10 @@ export function ProgressView() {
   );
 }
 
-function Stat(props: { label: string; value: string; note?: string }) {
-  return (
-    <div class="stat">
-      <span>{props.label}</span>
-      <b>{props.value}</b>
-      <Show when={props.note}>
-        <small>{props.note}</small>
-      </Show>
-    </div>
-  );
-}
-
 function Panel(props: { title: string; lede?: string; children: JSX.Element }) {
   return (
     <section class="panel">
-      <h2>{props.title}</h2>
+      <h2 class="section-title">{props.title}</h2>
       <Show when={props.lede}>
         <p class="panel-lede">{props.lede}</p>
       </Show>
@@ -263,7 +286,7 @@ function Chart(props: { points: Point[]; a: string; b: string; bars?: boolean })
             {props.a}
           </span>
           <span>
-            <i class="key-line" style={{ background: PREDICTED }} />
+            <i class="key-line expected" style={{ color: PREDICTED }} />
             {props.b}
           </span>
         </div>
@@ -297,8 +320,8 @@ function Chart(props: { points: Point[]; a: string; b: string; bars?: boolean })
                       fill={KEPT}
                     />
                   </Show>
-                  <Show when={i() % (props.points.length > 8 ? 2 : 1) === 0}>
-                    <text class="tick" x={x(i())} y={H - 6} text-anchor="middle">
+                  <Show when={i() % (props.points.length > 8 ? (PHONE.matches ? 3 : 2) : 1) === 0}>
+                    <text class="tick date" x={x(i())} y={H - 6} text-anchor="middle">
                       {p.label}
                     </text>
                   </Show>
@@ -308,7 +331,7 @@ function Chart(props: { points: Point[]; a: string; b: string; bars?: boolean })
             <Show when={!props.bars}>
               <path class="series" d={line("a")} stroke={KEPT} />
             </Show>
-            <path class="series" d={line("b")} stroke={PREDICTED} />
+            <path class="series expected" d={line("b")} stroke={PREDICTED} />
             <For each={props.points}>
               {(p, i) => (
                 <>

@@ -135,7 +135,8 @@ Silicon e no Linux ARM64, roda na CPU.
 - **Cópias de segurança.** Configurações › Sobre salva tudo num arquivo `.saberi`, sem as chaves de
   API, e restaura dele. Além disso, o app guarda uma cópia automática por dia, as últimas 7.
 - **O que sai da máquina.** Para responder, o trecho necessário da conversa vai para o modelo que você
-  escolheu. Com um modelo local, nada sai.
+  escolheu. Com um modelo local, nada disso sai. Quando a aula mostra uma imagem, o termo buscado vai
+  para o Wikimedia Commons; dá para desligar em Configurações › Tutor.
 - **Chaves protegidas.** As chaves de API ficam com o backend em Rust; a interface só sabe se existe
   uma, nunca qual é. Uma chave só vai para o servidor em que foi salva.
 - **Comportamento à vista.** As instruções que o tutor segue estão em

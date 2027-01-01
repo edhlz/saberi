@@ -298,6 +298,7 @@ function Frame(props: { state: State; big?: boolean }) {
                   max={range().hi}
                   step={(range().hi - range().lo) / 200 || 0.01}
                   value={at()}
+                  style={{ "--at": `${((at() - range().lo) / (range().hi - range().lo || 1)) * 100}%` }}
                   onInput={(e) => s.setCutAt(Number(e.currentTarget.value))}
                 />
                 <output class="mono">

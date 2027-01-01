@@ -1,10 +1,12 @@
 // The plan as a path: one rail from the first prerequisite down to the goal, each idea a stop
 // on it. What the learner already knew is struck through (the tutor skips it), what's been
-// learned gets a solid check, the current idea glows, and the rest waits. Prerequisites
+// learned gets the teacher's visto, the current idea is ringed, and the rest waits. Prerequisites
 // always come before what depends on them.
-import { For, Show, createEffect, createMemo, on } from "solid-js";
+import { For, Show, createEffect, createMemo, on, untrack, type JSX } from "solid-js";
 import type { Plan, PlanNode } from "../../lib/ipc";
 import { Icon } from "../../components/Icon";
+import { PenMark } from "../../components/PenMark";
+import { reducedMotion } from "../../lib/prefs";
 import { t } from "../../lib/i18n";
 
 const STATUS_LABEL: Record<PlanNode["status"], string> = {
@@ -34,14 +36,13 @@ export function ordered(plan: Plan): PlanNode[] {
 
 const passed = (s: PlanNode["status"]) => s === "known" || s === "done";
 
-export function LessonMap(props: { plan: Plan | null }) {
+export function LessonMap(props: { plan: Plan | null; /** What goes under a step, by its id. */ note?: (id: string) => JSX.Element }) {
   const nodes = createMemo(() => (props.plan?.nodes.length ? ordered(props.plan) : []));
   const labels = createMemo(() => new Map(nodes().map((n) => [n.id, n.label])));
-  const progress = createMemo(() => {
-    const ns = nodes();
-    return ns.length ? Math.round((ns.filter((n) => passed(n.status)).length / ns.length) * 100) : 0;
-  });
   let list!: HTMLOListElement;
+  // Finished when the plan first showed: their vistos are already there, the next ones get drawn.
+  let before: Set<string> | null = null;
+  const old = (id: string) => (before ??= new Set(untrack(nodes).filter((n) => n.status === "done").map((n) => n.id))).has(id);
 
   // Keep the current idea in sight as the lesson moves along.
   createEffect(
@@ -49,8 +50,7 @@ export function LessonMap(props: { plan: Plan | null }) {
       () => nodes().find((n) => n.status === "current")?.id,
       (id) => {
         if (!id || !list) return;
-        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        list.querySelector(".lm-stop.current")?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+        list.querySelector(".lm-stop.current")?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
       },
       { defer: true },
     ),
@@ -62,15 +62,10 @@ export function LessonMap(props: { plan: Plan | null }) {
         when={nodes().length}
         fallback={<p class="muted small">{t("O plano aparece aqui depois que o tutor entender de onde você está partindo.")}</p>}
       >
-        <div class="lm-progress">
-          <div class="bar">
-            <i style={{ width: `${progress()}%` }} />
-          </div>
-          <span>{progress()}%</span>
-        </div>
         <ol class="lm-path" ref={list} aria-label={t("Mapa da lição")}>
           <For each={nodes()}>
             {(n, i) => {
+              old(n.id);
               const next = () => nodes()[i() + 1];
               const deps = () => (n.deps ?? []).map((id) => labels().get(id)).filter(Boolean);
               return (
@@ -80,14 +75,18 @@ export function LessonMap(props: { plan: Plan | null }) {
                   title={deps().length ? `${t("Depois de")}: ${deps().join(", ")}` : undefined}
                 >
                   <span class="lm-dot" aria-hidden="true">
-                    <Show when={passed(n.status)}>
+                    <Show when={n.status === "known"}>
                       <Icon name="check" size={12} />
+                    </Show>
+                    <Show when={n.status === "done"}>
+                      <PenMark kind="done" seed={n.id} draw={!old(n.id)} />
                     </Show>
                   </span>
                   <span class="lm-label">
                     <span>{n.label}</span>
+                    {props.note?.(n.id)}
                   </span>
-                  <span class="lm-tag">{STATUS_LABEL[n.status] ?? n.status}</span>
+                  <span class={n.status === "current" ? "lm-tag" : "sr-only"}>{STATUS_LABEL[n.status] ?? n.status}</span>
                 </li>
               );
             }}

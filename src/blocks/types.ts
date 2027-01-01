@@ -23,7 +23,8 @@ export interface Block<T = unknown> {
   prompt?: string;
   /** Drawn in the tutor's message, where the block was written. */
   render?(data: T): JSX.Element;
-  /** Runs once the tutor's reply is saved: store something, change something. */
+  /** Runs once the tutor's reply is saved: store something, change something. `turn.session` is
+   * the one the screen shows next, so a field changed there is seen at once. */
   apply?(data: T, turn: TurnInfo): Promise<void>;
   /** A section of the tutor's [app context], every turn, with its own heading; "" for none. */
   context?(turn: TurnInfo): Promise<string>;

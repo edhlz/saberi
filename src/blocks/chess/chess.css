@@ -141,7 +141,7 @@
 }
 .chess-moves button.on {
   background: var(--now-soft);
-  border-color: #f3dc5555;
+  border-color: var(--now-line);
 }
 .chess-num {
   font-family: var(--mono);

@@ -6,7 +6,7 @@
 // coalesced pointer events, so a 240 Hz pen keeps every sample without
 // redrawing the whole page.
 import { getStroke } from "perfect-freehand";
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { Presence } from "../lib/motion";
 import { INK_SIZES as SIZES, inkGrid as grid, inkPenOnly as penOnly, inkPressure, inkSide, inkSize as size, setInkGrid as setGrid, setInkPenOnly as setPenOnly, setInkSize as setSize } from "../lib/prefs";
 import { pref } from "../lib/store";
@@ -25,6 +25,15 @@ interface Stroke {
   simulate: boolean;
   path?: Path2D;
   box?: [number, number, number, number];
+}
+
+/** A page of the board: its drawing, its undo and where it was scrolled to. */
+export interface InkPage {
+  strokes: Stroke[];
+  undo: Stroke[][];
+  redo: Stroke[][];
+  x: number;
+  y: number;
 }
 
 export interface InkApi {
@@ -101,6 +110,9 @@ export function InkPad(props: {
   onToggle(): void;
   attention?: boolean;
   onChange?: (strokeCount: number) => void;
+  /** Which page is on the board, each with its own drawing and undo, and where they are kept. */
+  page?: number;
+  pages?: Map<number, InkPage>;
   ref?: (api: InkApi) => void;
 }) {
   const [tool, setToolRaw] = createSignal<Tool>("pen");
@@ -355,6 +367,35 @@ export function InkPad(props: {
     sync();
   }
 
+  let onPage = props.page;
+  function putAway() {
+    if (onPage !== undefined) props.pages?.set(onPage, { strokes, undo: undoStack.splice(0), redo: redoStack, ...view });
+  }
+  function takeOut() {
+    const p = onPage !== undefined ? props.pages?.get(onPage) : undefined;
+    current = null;
+    strokes = p?.strokes ?? [];
+    undoStack.push(...(p?.undo ?? []));
+    redoStack = p?.redo ?? [];
+    view.x = p?.x ?? 0;
+    view.y = p?.y ?? 0;
+    redrawBase();
+    schedule();
+    sync();
+  }
+  createEffect(
+    on(
+      () => props.page,
+      (page) => {
+        putAway();
+        onPage = page;
+        takeOut();
+      },
+      { defer: true },
+    ),
+  );
+  onCleanup(putAway);
+
   function exportPng(): string | null {
     if (!strokes.length) return null;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -446,6 +487,7 @@ export function InkPad(props: {
     live = liveEl.getContext("2d", { desynchronized: true }) as CanvasRenderingContext2D;
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
+    if (onPage !== undefined) takeOut();
     liveEl.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKeyUp);
@@ -472,7 +514,7 @@ export function InkPad(props: {
   );
 
   return (
-    <aside class="inkpad" classList={{ open: props.open, left: inkSide() === "left" }} style={{ "--ink-w": `${width()}px` }}>
+    <aside class="inkpad" aria-label={t("Quadro")} classList={{ open: props.open, left: inkSide() === "left" }} style={{ "--ink-w": `${width()}px` }}>
       <button
         class="inkpad-handle"
         classList={{ attention: props.attention && !props.open }}

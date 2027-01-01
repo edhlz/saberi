@@ -3,6 +3,7 @@ import type { AssistantBody, Message, UserBody } from "../lib/ipc";
 import { renderMarkdown, sanitize } from "../lib/markdown";
 import { citedDoc, keepSegments, openingText, parseSegments, type Question, type Segment } from "../lib/tutor/protocol";
 import { Icon } from "./Icon";
+import { PenMark } from "./PenMark";
 import { parseBlock } from "../blocks";
 import { t, tx } from "../lib/i18n";
 import { PhotoStrip } from "./PhotoStrip";
@@ -40,13 +41,29 @@ function linkCites(html: string, docs: { title: string }[]) {
 export function Markdown(props: { text: string; class?: string }) {
   const cites = useContext(CiteContext);
   const html = createMemo(() => (cites().length ? sanitize(linkCites(renderMarkdown(props.text), cites())) : renderMarkdown(props.text)));
-  return <div class={`md ${props.class ?? ""}`} innerHTML={html()} />;
+  return <div class={`md ${props.class ?? ""}`} innerHTML={html()} onClick={copyCode} />;
+}
+
+/** The copy button over a code block, which comes as HTML (lib/markdown.ts). */
+async function copyCode(e: MouseEvent) {
+  const b = (e.target as Element).closest?.(".code-copy");
+  const code = b?.closest(".code-box")?.querySelector("code")?.textContent;
+  if (!b || code == null) return;
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    return;
+  }
+  b.textContent = t("Copiado");
+  setTimeout(() => (b.textContent = t("Copiar")), 1500);
 }
 
 export function QuestionCard(props: {
   q: Question;
   /** Its place among the lesson's questions; surveys have none. */
   number?: number;
+  /** In a mock exam, which holds the key back until the end. */
+  exam?: boolean;
   /** Interactive when this is the question awaiting an answer. */
   pending: boolean;
   selected?: number | null;
@@ -56,29 +73,37 @@ export function QuestionCard(props: {
   onSure?: (value: number) => void;
   /** For a question answered with a photo: opens the picker for it. */
   onAttach?: () => void;
+  /** Answers are marked with the teacher's pen; not where the key is in doubt. */
+  pen?: boolean;
 }) {
   const graded = () => props.q.answer !== undefined;
   // Answered while you were here (it was the open question): the right and wrong marks play.
   // Answers already in the history just show their colours.
   let live = false;
   const isLive = () => (props.pending ? (live = true) : live);
-  const kindLabel = () =>
+  const numbered = () => !!props.number && !props.q.survey;
+  // Options on show already say it's multiple choice: only what they don't say is written.
+  const kind = () =>
     ({
       // A subject question that arrived without its answer key is graded by the tutor in its reply.
-      choice: graded() ? t("Múltipla escolha") : props.q.survey ? t("Sem certo ou errado") : t("O tutor corrige na resposta"),
+      choice: graded() || props.exam ? "" : props.q.survey ? t("Sem certo ou errado") : t("O tutor corrige na resposta"),
       open: t("Resposta aberta"),
       ink: t("Resolva no quadro"),
       photo: t("Responda com uma foto ou print"),
     })[props.q.kind];
   return (
     <div class="question" classList={{ pending: props.pending, [props.q.kind]: true }}>
-      <div class="q-kind">
-        <Show when={props.number && !props.q.survey}>
-          <b class="q-num">{t("Questão {n}", { n: props.number! })}</b>
-        </Show>
-        <Icon name={props.q.kind === "ink" ? "pen" : props.q.kind === "choice" ? "check" : props.q.kind === "photo" ? "image" : "book"} size={14} />
-        {kindLabel()}
-      </div>
+      <Show when={numbered() || kind()}>
+        <div class="q-kind">
+          <Show when={numbered()}>
+            <b class="q-num">{t("Questão {n}", { n: props.number! })}</b>
+          </Show>
+          <Show when={props.q.kind === "ink" || props.q.kind === "photo"}>
+            <Icon name={props.q.kind === "ink" ? "pen" : "image"} size={14} />
+          </Show>
+          {kind()}
+        </div>
+      </Show>
       <Markdown text={props.q.prompt} class="q-prompt" />
       <Show when={props.q.kind === "photo" && props.pending && props.onAttach}>
         <div class="q-photo">
@@ -90,7 +115,7 @@ export function QuestionCard(props: {
         </div>
       </Show>
       <Show when={props.q.kind === "choice" && props.q.options}>
-        <div class="q-options" classList={{ live: isLive() }}>
+        <div class="q-options" classList={{ live: isLive(), penned: !!props.pen }}>
           <For each={props.q.options}>
             {(opt, i) => {
               const state = () => {
@@ -106,6 +131,10 @@ export function QuestionCard(props: {
                   <button class={`q-opt ${state()}`} disabled={!props.pending} onClick={() => props.onSelect?.(i())} aria-expanded={props.onSure && !props.q.survey ? asking() : undefined}>
                     <span class="letter">{String.fromCharCode(65 + i())}</span>
                     <Markdown text={opt} />
+                    {/* On what they picked only: the right one they missed just shows its colour. */}
+                    <Show when={props.pen && props.answered?.index === i() && (state() === "right" || state() === "wrong") && state()}>
+                      {(s) => <PenMark kind={s() as "right" | "wrong"} label={s() === "right" ? t("Certa") : t("Errada")} seed={props.q.prompt + i()} draw={isLive()} />}
+                    </Show>
                   </button>
                   {/* The second half of the answer, where the eye already is: how sure, and that sends it. */}
                   <Show when={asking()}>
@@ -187,6 +216,7 @@ export function AssistantMessage(props: {
                   answered={props.answered}
                   onSure={props.onSure}
                   onAttach={props.onAttach}
+                  pen
                 />
               )}
             </Match>
@@ -255,17 +285,19 @@ export const CONFIDENCE = [
   { value: 95, label: t("Tenho certeza") },
 ];
 
-function UserMessage(props: { body: UserBody; id?: string; enter?: boolean; goal?: string }) {
+function UserMessage(props: { body: UserBody; id?: string; enter?: boolean; goal?: string; mark?: boolean | null }) {
   const [showThinking, setShowThinking] = createSignal(false);
   const [zoom, setZoom] = createSignal(false);
   const b = () => props.body;
   return (
     <div class="msg user" classList={{ enter: !!props.enter }} data-msg={props.id}>
+      <Show when={props.mark != null}>
+        <PenMark kind={props.mark ? "right" : "wrong"} label={props.mark ? t("Certa") : t("Errada")} seed={props.id} draw={props.enter} />
+      </Show>
       <Show when={b().choice}>
         {(c) => (
-          <div class="answer-line" classList={{ right: c().correct === true, wrong: c().correct === false }}>
+          <div class="answer-line">
             {t("Opção {letter}", { letter: String.fromCharCode(65 + c().index) })}
-            <Show when={c().correct !== null}>{c().correct ? t(" · correta") : t(" · incorreta")}</Show>
           </div>
         )}
       </Show>
@@ -293,7 +325,9 @@ function UserMessage(props: { body: UserBody; id?: string; enter?: boolean; goal
         <PhotoStrip photos={b().photos!} class="sent" />
       </Show>
       <Show when={b().ink}>
-        <img class="ink-thumb" classList={{ zoom: zoom() }} src={b().ink} alt={t("Resolução à mão")} onClick={() => setZoom(!zoom())} />
+        <button class="ink-open" onClick={() => setZoom(!zoom())} aria-expanded={zoom()} title={zoom() ? t("Diminuir o desenho") : t("Ampliar o desenho")}>
+          <img class="ink-thumb" classList={{ zoom: zoom() }} src={b().ink} alt={t("Resolução à mão")} />
+        </button>
       </Show>
       <div class="meta">
         <Show when={b().confidence !== undefined}>
@@ -329,9 +363,13 @@ export function MessageView(props: {
   enter?: boolean;
   onSure?: (value: number) => void;
   onAttach?: () => void;
+  /** Whether this answer of the learner's was right, once somebody marked it. */
+  mark?: boolean;
 }) {
+  // An option with a key has its mark on the card; the rest carry theirs beside the answer.
+  const mark = () => ((props.m.body as UserBody).choice?.correct != null ? null : props.mark);
   return (
-    <Show when={props.m.role === "assistant"} fallback={<UserMessage body={props.m.body as UserBody} id={props.m.id} enter={props.enter} goal={props.goal} />}>
+    <Show when={props.m.role === "assistant"} fallback={<UserMessage body={props.m.body as UserBody} id={props.m.id} enter={props.enter} goal={props.goal} mark={mark()} />}>
       <AssistantMessage
         enter={props.enter}
         onSure={props.onSure}

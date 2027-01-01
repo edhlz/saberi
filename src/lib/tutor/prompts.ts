@@ -14,12 +14,14 @@ export interface TutorPrefs {
   length: "short" | "medium" | "long";
   language: TutorLang;
   about: string;
+  /** false when the learner turned pictures from the internet off: kx-image isn't offered. */
+  images?: boolean;
   /** The app's own language. With "auto", the reply falls back to it when the learner's
    * words don't show theirs. */
   ui?: UiLang;
 }
 export type UiLang = "pt" | "en" | "es";
-const UI_LANG_NAME: Record<UiLang, string> = { pt: "Brazilian Portuguese", en: "English", es: "Spanish" };
+export const UI_LANG_NAME: Record<UiLang, string> = { pt: "Brazilian Portuguese", en: "English", es: "Spanish" };
 
 export type PromptSpec =
   /** The tutor's turn, teaching or practising; `source` when a document is studied. */
@@ -38,7 +40,7 @@ export type PromptSpec =
 /** The preferences the tutor's prompt uses, from the app's settings. */
 export function tutorSpec(t: AppTutorPrefs): TutorPrefs {
   // The app's language too: the reply's fallback when the learner's words don't show theirs.
-  return { level: t.level, style: t.style, length: t.length, language: t.language, about: t.about, ui: lang };
+  return { level: t.level, style: t.style, length: t.length, language: t.language, about: t.about, images: t.images, ui: lang };
 }
 
 const PROTOCOL = `
@@ -215,7 +217,10 @@ function style(t: TutorPrefs): string {
     `- ${LENGTH[t.length]}`,
     t.style !== "balanced" && "- " + TEACHING[t.style],
     "- Math: $...$ inline and $$...$$ display (KaTeX).",
+    "- Code: a snippet goes in a fenced block tagged with its language (```python, ```js, ```sql, ```c); the app colours it and the learner can copy it. ```text for what a program prints. Names and expressions inside a sentence go in `backticks`.",
     "- Figures: whenever an idea is visual, in any subject, show it with a figure block instead of only describing it in words. Math and physics on axes: kx-plot, kx-numberline, kx-tree. Processes, cycles, causes, classifications, concept maps and timelines: kx-diagram. Molecules: kx-molecule. Chess (moves, openings, tactics, endgames): kx-chess, always: never describe a position or a move in words alone. Parts and solids in 3D (CAD, technical drawing, geometry of solids): kx-model. Anything else worth seeing (the body, machines and forces, maps, instruments, shapes, layouts): kx-drawing. When to draw is in HOW A STEP IS LEARNED. Never put the answer to a pending question on a figure.",
+    t.images !== false &&
+      "- What a real thing looks like (an animal, a plant, an organ, a place, a building, a work of art, an object, a historical photo): kx-image, a real picture. kx-drawing is for a schematic you build up or point at yourself.",
     "- Questions too: a question about something to see shows it first, in the same message (a chess question shows the position on a kx-chess board, a question about a part shows it in kx-model), also while probing what they already know.",
     "- Each learner turn may include [confidence] 0 to 100 and [thinking]. Correct with low confidence means shaky: treat it as not yet known.",
     "- [ink] means their handwritten work is attached as an image or a transcript. Read it carefully, including crossed-out attempts.",
@@ -311,6 +316,7 @@ export function buildPrompt(spec: PromptSpec): string {
       const rules = spec.mode === "practice" ? PRACTICE_RULES : TEACH_RULES;
       // Each feature block (src/blocks) brings its own instructions.
       const features = blocks()
+        .filter((b) => b.tag !== "kx-image" || spec.tutor.images !== false)
         .map((b) => b.prompt)
         .filter(Boolean)
         .join("\n\n");

@@ -136,7 +136,8 @@ Silicon Macs and Linux ARM64, it runs on the CPU.
 - **Backups.** Settings › About saves everything to a `.saberi` file, without the API keys, and restores
   from it. The app also keeps one automatic copy a day, the last 7.
 - **What leaves your computer.** To answer, the necessary part of the conversation goes to the model you
-  chose. With a local model, nothing leaves.
+  chose. With a local model, none of it leaves. When a lesson shows a picture, its search term goes to
+  Wikimedia Commons; Settings › Tutor turns this off.
 - **Protected keys.** API keys stay with the Rust backend; the interface only knows whether there is one,
   never what it is. A key only goes to the server it was saved for.
 - **Behavior in plain sight.** The instructions the tutor follows are in

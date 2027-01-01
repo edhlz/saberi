@@ -1,13 +1,14 @@
 // The notebook of mistakes (kx-misconception): the tutor names a misconception it sees in the
 // learner's work, and closes it when a check aimed at it goes right. Stored on the Rust side
-// (the mistakes table in db.rs); shown in the chat as chips and on the home screen (Notebook.tsx);
+// (the mistakes table in db.rs); shown in the chat as a note in the margin and on the home screen (Notebook.tsx);
 // the open ones reach the tutor every turn, so it works on them.
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { defineBlock } from "../types";
 import { api, type Mistake, type MistakeInput } from "../../lib/ipc";
 import { attempts } from "../../lib/tutor/evidence";
 import { slug, tokens } from "../../lib/tutor/protocol";
 import { Icon } from "../../components/Icon";
+import { PenMark } from "../../components/PenMark";
 import { Notebook } from "./Notebook";
 import { t } from "../../lib/i18n";
 import { report } from "../../lib/store";
@@ -53,10 +54,24 @@ export const misconception = defineBlock({
   render: (items) => (
     <For each={items}>
       {(it) => (
-        <div class="chip" classList={{ good: !!it.fixed, mistake: !it.fixed }} title={it.detail}>
-          <Icon name={it.fixed ? "check" : "flag"} size={14} />{" "}
-          {it.fixed ? (it.label ? t("Erro superado: {label}", { label: it.label }) : t("Erro superado")) : t("Anotado no caderno de erros: {label}", { label: it.label })}
-        </div>
+        <Show
+          when={it.fixed}
+          fallback={
+            <div class="pen-note">
+              <PenMark kind="brace" />
+              <b>{it.label}</b>
+              <Show when={it.detail}>
+                <p>{it.detail}</p>
+              </Show>
+              <small>{t("Anotado no caderno de erros")}</small>
+            </div>
+          }
+        >
+          <div class="chip good" title={it.detail}>
+            <Icon name="check" size={14} />{" "}
+            {it.label ? t("Erro superado: {label}", { label: it.label }) : t("Erro superado")}
+          </div>
+        </Show>
       )}
     </For>
   ),

@@ -32,7 +32,7 @@ function cached(): Level[] | null {
   }
 }
 
-/** Reads the cache, or the sessions when it's stale. Called from the home screen. */
+/** Reads the cache, or the sessions when it's stale. Called from the progress screen. */
 export async function loadCalibration() {
   const c = cached();
   if (c) return setLevels(c);

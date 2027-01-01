@@ -136,7 +136,7 @@
 }
 .pl-sliders input {
   width: 100%;
-  accent-color: var(--sky);
+  --fill: var(--sky);
 }
 /* The table of values under a graph. */
 .pl-table-wrap {

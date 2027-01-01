@@ -1,0 +1,52 @@
+/* Pictures from Wikimedia Commons (kx-image). */
+
+/* The card is as wide as the picture shown at the height below, so an upright one has no empty
+   sides. Never so narrow that the head doesn't fit, nor a small file blown up past use. */
+.kx-frame.picture.fit {
+  width: min(100%, max(340px, min(min(520px, 65vh) * var(--ratio), var(--w) * 1.6px)));
+}
+.picture-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+}
+.picture-stage p {
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+/* On white: most diagrams are black lines on nothing. */
+.picture-stage img {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+}
+/* Far taller than wide: whole, in the narrowest card. */
+.picture.tall .picture-stage img {
+  max-height: 700px;
+  object-fit: contain;
+}
+.picture-credit {
+  padding: 6px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-2xs);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.picture-credit:hover,
+.picture-credit:focus-visible {
+  color: var(--fg);
+  text-decoration: underline;
+}

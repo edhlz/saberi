@@ -1,6 +1,6 @@
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Match, Show, Switch, createResource, createSignal, onCleanup, onMount } from "solid-js";
 import { Presence, glide } from "../../lib/motion";
-import { PLAN, modelName, teacherReady } from "../../lib/tutor/models";
+import { PLAN, teacherReady } from "../../lib/tutor/models";
 import { api, tutorPrefs, type Mode } from "../../lib/ipc";
 import { AREAS, areaOf } from "../../lib/study/onboarding";
 import {
@@ -12,7 +12,6 @@ import {
   goalDraft as goal,
   goalPhotos,
   setGoalPhotos,
-  greeting,
   libraryLoaded,
   navigate,
   openSettings,
@@ -28,12 +27,13 @@ import { createPopover } from "../../components/Popover";
 import { Mascot, type Mood } from "../../components/Mascot";
 import { Mic } from "../../components/Mic";
 import { TopBar } from "../../components/TopBar";
-import { ContinueColumn, SidePanels, TodayPanel } from "./HomeBoard";
+import { SessionList, SidePanels, TodayPanel } from "./HomeBoard";
+import { Mend, Question, Resume } from "./Opening";
 import { Welcome } from "./Welcome";
 import { Connect } from "./Connect";
 import { PhotoStrip } from "../../components/PhotoStrip";
 import { MAX_PHOTOS, imageFiles, photosFrom, pickPhotos } from "../../lib/tutor/vision";
-import { t, tx } from "../../lib/i18n";
+import { t } from "../../lib/i18n";
 
 export function Home() {
   const [mode, setMode] = createSignal<Mode>("teach");
@@ -41,7 +41,15 @@ export function Home() {
   const material = createPopover();
   let input: HTMLTextAreaElement | undefined;
 
-  const teacher = () => settings()?.teacher;
+  /** What to pick up again, under the prompt: the lesson left open; with none, a mistake still to
+   * mend. */
+  const resume = () => sessions().find((s) => s.phase !== "done");
+  const [mistakes] = createResource(
+    () => libraryLoaded() && !resume(),
+    () => api.mistakesList().catch(() => []),
+  );
+  const mistake = () => (resume() ? undefined : mistakes()?.find((m) => !m.fixed_at));
+
   const needsSetup = () => {
     const s = settings();
     return !!s && !teacherReady(s);
@@ -90,47 +98,13 @@ export function Home() {
 
   return (
     <div class="screen home-screen">
-      {/* One light from above, falling on the tutor, as on the site's first screen. */}
-      <div class="home-beam" aria-hidden="true" />
       <TopBar crumbs={[{ label: t("Início") }]} />
-
-      <div class="subbar">
-        <div class="seg" ref={glide}>
-          <button classList={{ on: mode() === "teach" }} onClick={() => setMode("teach")}>
-            {t("Aprender")}
-          </button>
-          <button classList={{ on: mode() === "practice" }} onClick={() => setMode("practice")}>
-            {t("Praticar")}
-          </button>
-        </div>
-      </div>
 
       <div class="scroll">
         <div class="hero">
           <HeroMascot busy={starting()} worried={needsSetup() || connect()} />
           <Show when={!welcome() && !connect()} fallback={connect() ? <Connect /> : <Welcome />}>
-            <p class="greet">
-              {greeting()}
-            </p>
-            {/* The word the question turns on, highlighted like the site's: a dark copy of it
-                is uncovered as the yellow passes, so the letters turn to ink with it. */}
-            <h1>
-              {tx("O que você quer {word}?", {
-                word: (() => {
-                  const w = mode() === "practice" ? t("praticar") : t("entender");
-                  return (
-                    <span class="hl" data-word={w}>
-                      {w}
-                    </span>
-                  );
-                })(),
-              })}
-            </h1>
-            <p class="lede">
-              {mode() === "practice"
-                ? t("Problemas variados, sem dizer qual método usar, com dicas só quando você travar.")
-                : t("O tutor descobre até onde vai o seu entendimento e ensina a partir dali, um passo por vez.")}
-            </p>
+            <Question practice={mode() === "practice"} />
 
             <Show when={needsSetup()}>
               <button class="setup" onClick={() => openSettings("models")}>
@@ -172,6 +146,7 @@ export function Home() {
               <textarea
                 ref={input}
                 id="goal-input"
+                aria-labelledby="ask"
                 rows="2"
                 placeholder={
                   goalPhotos().length && !goalDocs().length
@@ -200,10 +175,14 @@ export function Home() {
                 }}
               />
               <div class="prompt-bar">
-                <button class="chip-btn" onClick={() => openSettings("models")} title={t("Trocar o modelo do tutor")}>
-                  <Icon name="sparkle" size={14} />
-                  {teacher()?.model ? modelName(teacher()!.model) : t("Escolher modelo")}
-                </button>
+                <div class="seg" ref={glide}>
+                  <button classList={{ on: mode() === "teach" }} aria-pressed={mode() === "teach"} onClick={() => setMode("teach")}>
+                    {t("Aprender")}
+                  </button>
+                  <button classList={{ on: mode() === "practice" }} aria-pressed={mode() === "practice"} onClick={() => setMode("practice")}>
+                    {t("Praticar")}
+                  </button>
+                </div>
                 <div class="material" ref={material.ref}>
                   <button
                     class="chip-btn"
@@ -275,21 +254,30 @@ export function Home() {
                 </button>
               </div>
             </div>
+
+            <Switch>
+              <Match when={resume()}>{(s) => <Resume session={s()} />}</Match>
+              <Match when={mistake()}>{(m) => <Mend mistake={m()} />}</Match>
+            </Switch>
           </Show>
         </div>
 
         <Show when={!welcome() && !connect()}>
-          <div class="board-wrap">
-            <div class="board">
-              <ContinueColumn
-                starters={starters()}
-                onStarter={(t) => {
-                  setGoal(t);
-                  input?.focus();
-                }}
-              />
+          <div class="board">
+            <SessionList
+              except={resume()?.id}
+              starters={starters()}
+              onStarter={(t) => {
+                setGoal(t);
+                input?.focus();
+              }}
+            />
+            <div class="board-side">
               <TodayPanel />
-              <SidePanels />
+              {/* When a mistake is under the prompt, it isn't repeated under it. */}
+              <Show when={!mistake()}>
+                <SidePanels />
+              </Show>
             </div>
           </div>
         </Show>
@@ -303,6 +291,12 @@ function HeroMascot(props: { busy: boolean; worried: boolean }) {
   const [look, setLook] = createSignal<[number, number]>([0, 0]);
   const [hover, setHover] = createSignal(false);
   const [poked, setPoked] = createSignal(false);
+  // A short window gets the smaller head, so the board under it fits (home.css, the same height).
+  const low = matchMedia("(min-width: 761px) and (max-height: 1040px)");
+  const [short, setShort] = createSignal(low.matches);
+  const resize = () => setShort(low.matches);
+  low.addEventListener("change", resize);
+  onCleanup(() => low.removeEventListener("change", resize));
   let el!: HTMLButtonElement;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -338,7 +332,10 @@ function HeroMascot(props: { busy: boolean; worried: boolean }) {
         timer = setTimeout(() => setPoked(false), 1400);
       }}
     >
-      <Mascot size={128} mood={mood()} look={look()} />
+      {/* Keyed: drawn anew for its size, so its pixels stay whole. */}
+      <Show when={short() ? 88 : 112} keyed>
+        {(size) => <Mascot size={size} mood={mood()} look={look()} />}
+      </Show>
     </button>
   );
 }

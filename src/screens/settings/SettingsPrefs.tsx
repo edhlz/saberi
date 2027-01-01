@@ -105,7 +105,7 @@ export function LanguagePane() {
     <section class="card">
       <div class="card-head">
         <div>
-          <h3>{t("Idioma do app")}</h3>
+          <h2>{t("Idioma do app")}</h2>
           <p>{t("Menus, botões e mensagens. Ao trocar, o Saberi recarrega e volta para esta tela.")}</p>
         </div>
       </div>
@@ -191,7 +191,7 @@ export function TutorPane(props: { value: TutorPrefs; set(patch: Partial<TutorPr
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Como o tutor fala")}</h3>
+            <h2>{t("Como o tutor fala")}</h2>
             <p>{t("Vale para as próximas mensagens, inclusive nas sessões já abertas.")}</p>
           </div>
         </div>
@@ -207,12 +207,15 @@ export function TutorPane(props: { value: TutorPrefs; set(patch: Partial<TutorPr
         <Row title={t("Tamanho das mensagens")} hint={hintOf(LENGTHS, v().length)}>
           <Choice value={v().length} options={LENGTHS} onChange={(length) => props.set({ length })} />
         </Row>
+        <Row title={t("Imagens da internet")} hint={t("Fotos e ilustrações livres do Wikimedia Commons nas explicações. Só o termo buscado sai do computador.")}>
+          <Toggle on={v().images} label={t("Imagens da internet")} onChange={(images) => props.set({ images })} />
+        </Row>
       </section>
 
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Sobre você")}</h3>
+            <h2>{t("Sobre você")}</h2>
             <p>{t("O que você estuda, para quê e do que gosta. O tutor usa isso para escolher exemplos e o ponto de partida.")}</p>
           </div>
         </div>
@@ -243,7 +246,7 @@ export function TutorPane(props: { value: TutorPrefs; set(patch: Partial<TutorPr
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Lembretes")}</h3>
+            <h2>{t("Lembretes")}</h2>
           </div>
         </div>
         <Row title={t("Avisar das revisões")} hint={t("Uma notificação por dia, a partir das 9h, quando houver ideias para revisar e o Saberi estiver em segundo plano.")}>
@@ -301,7 +304,7 @@ export function ReadingPane() {
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Texto das lições")}</h3>
+            <h2>{t("Texto das lições")}</h2>
             <p>{t("Muda as mensagens do tutor e as questões. O resto do app fica igual.")}</p>
           </div>
         </div>
@@ -332,7 +335,7 @@ export function ReadingPane() {
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Movimento")}</h3>
+            <h2>{t("Movimento")}</h2>
           </div>
         </div>
         <Row title={t("Animações")} hint={hintOf(MOTIONS, motion())}>
@@ -356,7 +359,7 @@ export function PenPane() {
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Quadro")}</h3>
+            <h2>{t("Quadro")}</h2>
             <p>{t("O painel onde você resolve à mão. Essas escolhas ficam neste computador.")}</p>
           </div>
         </div>
@@ -388,7 +391,7 @@ export function PenPane() {
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Caneta")}</h3>
+            <h2>{t("Caneta")}</h2>
           </div>
         </div>
         <Row title={t("Espessura padrão")} hint={t("No quadro, [ e ] trocam a espessura.")}>
@@ -441,7 +444,7 @@ export function VoicePane() {
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Modelo de voz")}</h3>
+            <h2>{t("Modelo de voz")}</h2>
             <p>{t("O ditado transforma sua fala em texto com o Whisper, rodando neste computador. O áudio não sai daqui e não fica guardado.")}</p>
             <Show
               when={voiceSetup()?.gpu}
@@ -518,7 +521,7 @@ export function VoicePane() {
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>{t("Como ditar")}</h3>
+            <h2>{t("Como ditar")}</h2>
             <p>{t("Use o botão de microfone ao lado de cada campo de texto. O texto entra onde está o cursor, enquanto você fala.")}</p>
           </div>
         </div>

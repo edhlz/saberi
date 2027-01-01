@@ -11,7 +11,6 @@
 .exam-head {
   text-align: center;
 }
-.exam-head h1,
 .exam-score h1 {
   font: 700 var(--fs-3xl) / 1.1 var(--display);
   letter-spacing: -0.03em;
@@ -37,9 +36,61 @@
   font-weight: 600;
   color: var(--fg-2);
 }
-.exam-row select {
-  width: 100%;
+.exam-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exam-subjects button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   height: var(--ctl);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--fg-2);
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.exam-subjects small {
+  font: 600 var(--fs-xs) var(--mono);
+  color: var(--faint);
+}
+.exam-subjects button:hover:not(:disabled) {
+  border-color: var(--line-3);
+  color: var(--fg);
+}
+.exam-subjects button.on,
+.exam-subjects button.on:hover {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--on-hi);
+}
+.exam-subjects button.on small {
+  color: inherit;
+  opacity: 0.6;
+}
+.exam-subjects button:disabled {
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: none;
+  color: var(--faint);
+  opacity: 0.85;
+}
+.exam-loose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 2px 0 0;
+  font-weight: 500;
+  color: var(--muted);
+}
+.exam-loose .link {
+  font-size: inherit;
+  color: var(--fg-2);
 }
 .exam-row .seg {
   justify-self: start;
@@ -67,60 +118,416 @@
 .doc-ocr-bar.wide {
   width: 220px;
 }
-.exam-count {
-  font-size: var(--fs-xs);
-  color: var(--faint);
+
+/* One left half done, waiting to go on. */
+.exam-paused dl {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 4px;
 }
-.exam-clock svg {
-  color: var(--sky);
+.exam-paused dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.exam-paused dt {
+  color: var(--muted);
+}
+.exam-paused .btn {
+  justify-self: stretch;
+}
+.exam-paused dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- the exam under way ----------
+   A session's three parts (session.css): the margin holds the answer sheet, the page one question
+   that fills it, and the board opens beside. */
+
+.exam-page {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  container-type: size;
+}
+.exam-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1200px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 48px 24px;
+}
+.exam-main .lesson-head {
+  max-width: none;
+  padding: 22px 0 0;
+}
+.exam-q {
+  flex: 1;
+  display: flex;
+  animation: msg-in var(--dur-fast) var(--ease-out);
+}
+.exam-q .question {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 3.4cqh, 32px) clamp(18px, 3.2cqw, 40px);
+  box-shadow: none;
+}
+.exam-q .q-kind {
+  margin-bottom: clamp(8px, 1.8cqh, 16px);
+}
+.exam-q .q-prompt {
+  max-width: 46em;
+  font-size: calc(clamp(16px, 1.1cqw + 9px, 23px) * var(--read-scale, 1));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+/* The options share the height left, up to a comfortable row. */
+.exam-q .q-options {
+  flex: 1;
+  grid-auto-rows: minmax(min-content, 1fr);
+  gap: 10px;
+  max-height: calc(var(--n) * 142px);
+  margin-top: clamp(14px, 3cqh, 28px);
+}
+.exam-q .q-opt {
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  font-size: calc(clamp(14px, 0.4cqw + 11px, 17px) * var(--read-scale, 1));
+}
+.exam-q .q-opt .letter {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.exam-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.exam-sheet h2 {
+  margin: 0;
+}
+.exam-sheet-head {
+  display: grid;
+  gap: 4px;
+}
+.exam-clock {
+  font: 700 var(--fs-4xl) / 1.05 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
 }
 .exam-clock.low {
   color: var(--sun);
-  border-color: var(--sun);
 }
-.exam-clock.low svg {
-  color: var(--sun);
+.exam-count {
+  font-size: var(--fs-sm);
+  color: var(--muted);
 }
-.exam-nav {
+.exam-rows {
+  --row: clamp(27px, 4.4vh, 42px);
+  display: grid;
+  margin: 0 -6px;
+}
+.exam-rows.two {
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  column-gap: 4px;
+}
+.exam-rows button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--row);
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur-fast);
+}
+.exam-rows button:hover {
+  background: var(--surface-2);
+}
+.exam-rows b {
+  position: relative;
+  min-width: 28px;
+  padding: 2px 0;
+  border-radius: 0.2em 0.45em 0.25em 0.5em;
+  font: 650 var(--fs-sm) / 1.4 var(--mono);
+  text-align: center;
+  color: var(--faint);
+}
+.exam-rows .done b {
+  color: var(--fg);
+}
+/* Where you are, marked with the app's highlighter. */
+.exam-rows .on b {
+  background: var(--sun);
+  color: var(--on-hl);
+}
+/* Something on its page of the board. */
+.exam-rows b.drawn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--fg-2);
+}
+.exam-bubbles {
+  display: flex;
+  gap: 11px;
+}
+.exam-bubbles i {
+  display: grid;
+  place-items: center;
+  width: calc(var(--row) - 13px);
+  height: calc(var(--row) - 13px);
+  border-radius: 50%;
+  border: 1px solid var(--line-3);
+  font: 600 max(10px, calc(var(--row) * 0.27))/1 var(--mono);
+  color: var(--faint);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.exam-bubbles i.filled {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--on-hi);
+}
+.exam-rows.two button {
+  height: clamp(24px, 4vh, 34px);
+}
+.exam-rows.two b {
+  min-width: 24px;
+  font-size: var(--fs-xs);
+}
+.exam-rows.two .exam-bubbles {
+  gap: 4px;
+}
+.exam-rows.two i {
+  width: 13px;
+  height: 13px;
+  font-size: 0;
+}
+.exam-early.gone {
+  visibility: hidden;
+}
+.exam-keys {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  text-align: center;
+}
+.exam-blank {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.exam-nav button {
+.exam-blank button {
   min-width: 30px;
   height: 30px;
   padding: 0 6px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--line-2);
-  background: none;
+  border: 1px solid var(--line-3);
   font: 600 var(--fs-xs) var(--mono);
-  color: var(--faint);
-  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
-}
-.exam-nav button.done {
-  background: var(--surface-3);
-  color: var(--fg-2);
-}
-.exam-nav button.on {
-  border-color: var(--fg-2);
   color: var(--fg);
 }
-.exam-q {
-  animation: msg-in var(--dur-fast) var(--ease-out);
+.exam-blank button:hover {
+  border-color: var(--fg-2);
 }
+.exam-tools {
+  display: none;
+}
+/* Too short to share out: each option as tall as its text. */
+@container (max-height: 640px) {
+  .exam-main {
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+  .exam-main .lesson-head {
+    padding-top: 10px;
+  }
+  .exam-main .lesson-head h1 {
+    margin-top: 2px;
+    font-size: 20px;
+  }
+  .exam-q .q-options {
+    grid-auto-rows: auto;
+    align-content: start;
+    gap: 8px;
+  }
+}
+@media (min-width: 761px) {
+  /* Over the question, which gives up the height: the buttons under it stay where they are. */
+  .exam-main > .exam-confirm {
+    order: -1;
+    margin-top: 14px;
+  }
+}
+/* The board open on a window without room for all three: the sheet keeps its numbers and the
+   letters picked. */
+@media (min-width: 761px) and (max-width: 1400px) {
+  .exam-body.with-board .exam-sheet {
+    width: 104px;
+    padding-inline: 14px;
+  }
+  .exam-body.with-board .exam-sheet h2,
+  .exam-body.with-board .exam-count {
+    display: none;
+  }
+  .exam-body.with-board .exam-clock {
+    font-size: 22px;
+  }
+  .exam-body.with-board .exam-rows {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+  .exam-body.with-board .exam-bubbles i:not(.filled) {
+    display: none;
+  }
+  .exam-body.with-board .exam-early {
+    padding: 6px;
+    height: auto;
+    white-space: normal;
+    font-size: var(--fs-xs);
+  }
+  .exam-body.with-board .exam-main {
+    padding-inline: 20px 44px;
+  }
+  .exam-body.with-board .exam-keys {
+    visibility: hidden;
+  }
+}
+@media (max-width: 760px) {
+  .exam-tools {
+    display: flex;
+  }
+  .exam-body {
+    flex-direction: column;
+  }
+  /* The sheet as one strip: the numbers, each with the letter picked. */
+  .exam-body > .exam-sheet {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: none;
+  }
+  .exam-sheet h2 {
+    display: none;
+  }
+  .exam-sheet-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .exam-clock {
+    font-size: var(--fs-2xl);
+  }
+  .exam-rows,
+  .exam-rows.two {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .exam-rows button,
+  .exam-rows.two button {
+    flex: none;
+    height: 34px;
+    padding: 0 3px;
+    gap: 2px;
+  }
+  .exam-bubbles i {
+    display: none;
+  }
+  .exam-bubbles i.filled,
+  .exam-rows.two i.filled {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+  .exam-early {
+    height: 30px;
+    padding: 0 10px;
+    font-size: var(--fs-xs);
+  }
+  .exam-page {
+    min-height: 0;
+  }
+  .exam-main {
+    padding: 0 16px 24px;
+  }
+  .exam-main .lesson-head {
+    padding-top: 14px;
+  }
+  .exam-q {
+    flex: none;
+  }
+  .exam-q .q-options {
+    grid-auto-rows: auto;
+    max-height: none;
+  }
+  .exam-q .q-opt {
+    min-height: 52px;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+  .exam-q .q-opt .letter {
+    width: 26px;
+    height: 26px;
+    font-size: var(--fs-xs);
+  }
+  .exam-keys {
+    visibility: hidden;
+  }
+}
+
 .exam-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
+/* What's still blank, each number goes to its question. */
 .exam-confirm {
-  display: inline-flex;
+  scroll-margin: 12px;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--now-line);
+  background: var(--now-soft);
   font-size: var(--fs-sm);
+  animation: msg-in var(--dur-fast) var(--ease-out);
+}
+.exam-confirm p {
+  margin: 0;
+  font-weight: 600;
   color: var(--now);
+}
+.exam-confirm .btn {
+  margin-left: auto;
 }
 .exam-score {
   display: flex;
@@ -154,10 +561,6 @@
   align-items: baseline;
   justify-content: space-between;
   margin-top: 8px;
-}
-.exam-report-bar h2 {
-  font-size: var(--fs-lg);
-  font-weight: 650;
 }
 .exam-item {
   display: grid;

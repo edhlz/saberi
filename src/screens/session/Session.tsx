@@ -14,13 +14,14 @@ import { PdfViewer } from "../library/PdfViewer";
 import { SessionDocs } from "./SessionDocs";
 import { Icon } from "../../components/Icon";
 import { InkPad, type InkApi } from "../../components/InkPad";
-import { LessonMap, ordered } from "./LessonMap";
+import { ordered } from "./LessonMap";
 import { Mascot, type Mood } from "../../components/Mascot";
 import { Mic } from "../../components/Mic";
 import { ResumeCard, SessionMenu } from "./SessionTools";
 import { TopBar, homeCrumb } from "../../components/TopBar";
 import { Skeleton } from "../../components/Skeleton";
 import { SessionNotes } from "./SessionNotes";
+import { marksOf } from "../../lib/tutor/evidence";
 import { ASKS, AssistantMessage, CONFIDENCE, CiteContext, MessageView, PHASE_LABEL, type Ask } from "../../components/Message";
 import { original, t } from "../../lib/i18n";
 
@@ -70,10 +71,6 @@ export function SessionView(props: { id: string; focus?: string }) {
       return { dot, kicker: t("Passo {n} de {total}", { n: i + 1, total: nodes.length }), title: nodes[i].label, mark: true };
     return { dot, kicker: s.mode === "practice" ? t("Prática") : PHASE_LABEL[s.phase], title: s.title, mark: false };
   });
-  const planDone = () => {
-    const nodes = session()?.plan?.nodes ?? [];
-    return nodes.length ? `${nodes.filter((n) => n.status === "done" || n.status === "known").length}/${nodes.length}` : "";
-  };
   // A step of the plan done: the mascot is glad of it, for a moment.
   const stepsDone = () => (session()?.plan?.nodes ?? []).filter((n) => n.status === "done").length;
   createEffect(on(stepsDone, (n, prev) => prev !== undefined && n > prev && react("happy"), { defer: true }));
@@ -476,6 +473,7 @@ export function SessionView(props: { id: string; focus?: string }) {
   onCleanup(() => turn?.cancel());
 
   const visible = () => messages().filter((m) => !(m.role === "user" && (m.body as UserBody).hidden));
+  const marks = createMemo(() => marksOf(messages()));
   /** Each question's number in the lesson, counting those with an answer to find (not the surveys). */
   const qNumbers = createMemo(() => {
     const out = new Map<string, number>();
@@ -496,7 +494,7 @@ export function SessionView(props: { id: string; focus?: string }) {
         <div class="subbar">
           <div class="seg" ref={glide}>
             <button classList={{ on: mapOpen() }} onClick={() => setMapOpen(true)}>
-              {t("Com margens")}
+              {t("Com mapa")}
             </button>
             <button classList={{ on: !mapOpen() }} onClick={() => setMapOpen(false)}>
               {t("Foco")}
@@ -505,9 +503,6 @@ export function SessionView(props: { id: string; focus?: string }) {
           <button class="status-pill map-pill" onClick={() => setMapSheet(true)} aria-haspopup="dialog">
             <Icon name="map" size={13} />
             {t("Mapa")}
-            <Show when={planDone()}>
-              <span class="mono">{planDone()}</span>
-            </Show>
           </button>
           {/* On a phone the board opens from here, not from a tab over the conversation. */}
           <button
@@ -535,19 +530,17 @@ export function SessionView(props: { id: string; focus?: string }) {
               onChange={setSessionDocs}
             />
           </Show>
-          {/* On an API key, what the session cost; Claude Code's plan isn't paid by the token. */}
-          <Show when={settings()?.teacher.provider_id !== PLAN && usage()}>
-            {(u) => (
-              <span class="status-pill mono" title={t("Total em todas as sessões: {cost}", { cost: formatSpent(u().total_cost, noPrice()) })}>
-                {t("{cost} · {tokens} tokens", { cost: formatSpent(u().session_cost, noPrice()), tokens: formatTokens(u().session_tokens) })}
-              </span>
-            )}
-          </Show>
           <Show when={session()}>
             {(s) => (
               <SessionMenu
                 session={s()}
                 messages={messages()}
+                // On an API key, what the session cost; Claude Code's plan isn't paid by the token.
+                spent={
+                  settings()?.teacher.provider_id !== PLAN && usage()
+                    ? t("{cost} · {tokens} tokens", { cost: formatSpent(usage()!.session_cost, noPrice()), tokens: formatTokens(usage()!.session_tokens) })
+                    : undefined
+                }
                 onSubject={(subject) => setSession({ ...s(), subject })}
                 onExam={(exam_at) => setSession({ ...s(), exam_at })}
               />
@@ -558,14 +551,14 @@ export function SessionView(props: { id: string; focus?: string }) {
 
       <div class="session-body">
         <Show when={mapOpen()}>
-          <aside class="side-map">
-            <h4>{t("Mapa da lição")}</h4>
-            <LessonMap plan={session()?.plan ?? null} />
+          <aside class="side-map" aria-label={t("Mapa da lição")}>
+            <h2>{t("Mapa da lição")}</h2>
+            <SessionNotes plan={session()?.plan ?? null} messages={visible()} marks={marks()} onJump={jump} />
           </aside>
         </Show>
 
-        <main class="chat">
-          <Show when={head()}>
+        <section class="chat" aria-label={t("Conversa com o tutor")}>
+          <Show when={head()} fallback={<h1 class="sr-only">{session()?.title ?? t("Abrindo a sessão…")}</h1>}>
             {(h) => (
               <header class="lesson-head">
                 <span class="lh-kicker">
@@ -575,13 +568,13 @@ export function SessionView(props: { id: string; focus?: string }) {
                 {/* Keyed by the title, so the highlighter swipes again when the step changes. */}
                 <Show when={h().title} keyed>
                   {(title) => (
-                    <h2>
+                    <h1>
                       <Show when={h().mark} fallback={title}>
                         <span class="hl" data-word={title}>
                           {title}
                         </span>
                       </Show>
-                    </h2>
+                    </h1>
                   )}
                 </Show>
               </header>
@@ -620,6 +613,7 @@ export function SessionView(props: { id: string; focus?: string }) {
                     next={visible()[i() + 1]}
                     pending={m === last() && !busy()}
                     number={qNumbers().get(m.id)}
+                    mark={marks().get(m.id)}
                     goal={i() === 0 ? session()?.goal : undefined}
                     selected={choice()}
                     onSelect={pick}
@@ -681,6 +675,11 @@ export function SessionView(props: { id: string; focus?: string }) {
               </button>
             )}
           </Show>
+          <div class="tutor-stand">
+            <span>
+              <Mascot size={72} mood={mood()} look={look()} />
+            </span>
+          </div>
           <div class="composer">
             <Show when={quote()}>
               {(q) => (
@@ -725,12 +724,9 @@ export function SessionView(props: { id: string; focus?: string }) {
                 </Show>
               </div>
             </Show>
-            <div class="tutor-presence" classList={{ speaking: busy() }}>
-              <Mascot size={72} mood={mood()} look={look()} />
-              <Show when={busy()}>
-                <span class="presence-status">{status() ?? t("Escrevendo…")}</span>
-              </Show>
-            </div>
+            <Show when={busy()}>
+              <span class="presence-status">{status() ?? t("Escrevendo…")}</span>
+            </Show>
             {/* A multiple choice asks this under the option picked; the other questions, here. */}
             <Show when={pendingQ() && !pendingQ()!.survey && pendingQ()!.kind !== "choice"}>
               <div class="confidence" role="group" aria-label={t("Confiança")}>
@@ -764,6 +760,7 @@ export function SessionView(props: { id: string; focus?: string }) {
               <textarea
                 ref={answerBox}
                 class="answer"
+                aria-label={t("Sua resposta ou pergunta…")}
                 rows="2"
                 placeholder={
                   quote()
@@ -906,11 +903,7 @@ export function SessionView(props: { id: string; focus?: string }) {
               </div>
             </div>
           </div>
-        </main>
-
-        <Show when={mapOpen()}>
-          <SessionNotes messages={visible()} onJump={jump} />
-        </Show>
+        </section>
 
         {/* Another page of the same document moves the open viewer; another document opens anew. */}
         <Show when={viewing()?.doc} keyed>
@@ -932,12 +925,20 @@ export function SessionView(props: { id: string; focus?: string }) {
         <div class="map-scrim" onClick={() => setMapSheet(false)} />
         <aside class="map-sheet" role="dialog" aria-label={t("Mapa da lição")}>
           <header>
-            <h4>{t("Mapa da lição")}</h4>
+            <h2>{t("Mapa da lição")}</h2>
             <button class="icon-btn" onClick={() => setMapSheet(false)} aria-label={t("Fechar o mapa")}>
               <Icon name="x" size={16} />
             </button>
           </header>
-          <LessonMap plan={session()?.plan ?? null} />
+          <SessionNotes
+            plan={session()?.plan ?? null}
+            messages={visible()}
+            marks={marks()}
+            onJump={(id) => {
+              setMapSheet(false);
+              jump(id);
+            }}
+          />
         </aside>
       </Show>
     </div>

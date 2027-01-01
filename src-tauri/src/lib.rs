@@ -3,6 +3,7 @@ mod db;
 mod dictation;
 mod docs;
 mod fsrs;
+mod images;
 mod llm;
 mod plano;
 mod update;
@@ -388,6 +389,39 @@ async fn open_url(url: String) -> CmdResult<()> {
         std::process::Command::new("xdg-open").arg(&url).spawn()
     };
     cmd.map(|_| ()).map_err(|e| e.to_string())
+}
+
+// ---------- pictures ----------
+
+/// Whether the learner lets the tutor look for pictures on the internet (Configurações › Tutor).
+fn images_on(state: &AppState) -> CmdResult<bool> {
+    Ok(load_settings(&*state.db()?)?.tutor.get("images") != Some(&Value::Bool(false)))
+}
+
+/// Pictures for the tutor's `query`: the ones kept from before or, with `fetch` and when the
+/// learner allows it, from Wikimedia Commons, searched for with `instead` when the first words
+/// brought up nothing that fits. None when there are none kept and it can't look.
+#[tauri::command]
+async fn image_find(state: State<'_, AppState>, query: String, fetch: bool, instead: Option<String>) -> CmdResult<Option<images::Found>> {
+    let dir = state.data_dir.join("images");
+    if let (Some(found), None) = (images::kept(&dir, &query), &instead) {
+        return Ok(Some(found));
+    }
+    if !fetch || !images_on(&state)? {
+        return Ok(None);
+    }
+    images::search(&state.http, &dir, &query, instead.as_deref()).await.map(Some)
+}
+
+#[tauri::command]
+async fn image_file(state: State<'_, AppState>, query: String, index: usize, small: bool) -> CmdResult<tauri::ipc::Response> {
+    let online = images_on(&state)?;
+    images::bytes(&state.http, &state.data_dir.join("images"), &query, index, online, small).await.map(tauri::ipc::Response::new)
+}
+
+#[tauri::command]
+async fn image_pick(state: State<'_, AppState>, query: String, index: usize) -> CmdResult<()> {
+    images::pick(&state.data_dir.join("images"), &query, index)
 }
 
 // ---------- sessions ----------
@@ -962,6 +996,9 @@ pub fn run() {
             update_install,
             settings_get,
             open_url,
+            image_find,
+            image_file,
+            image_pick,
             reviews_due,
             review_stats,
             review_card,

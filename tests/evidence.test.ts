@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { attempts, closingContext, evidenceContext, gateLearned, returnContext } from "../src/lib/tutor/evidence";
+import { attempts, closingContext, evidenceContext, gateLearned, marksOf, returnContext } from "../src/lib/tutor/evidence";
 import { answers, asks, learner, tutor } from "./helpers";
 
 const node = (grade = 3) => ({ id: "ohm", label: "Lei de Ohm", statement: "V = R·I", grade });
@@ -118,4 +118,14 @@ describe("closing: the app says when the goal's step is confirmed", () => {
   test("not when the latest answer was on another idea", () => {
     expect(closingContext(plan("current"), [asks("ohm"), answers(true), asks("ohm"), answers(true), asks("corrente"), answers(true)])).toBe("");
   });
+});
+
+test("marksOf: one mark per answer, picked or worked out, and none while it waits", () => {
+  const open = tutor('```kx-question\n{"kind":"open","prompt":"Explique","node":"ohm"}\n```');
+  const wrote = learner({ text: "porque…" });
+  const picked = answers(false);
+  const lesson = [asks("ohm"), picked, open, wrote].map((m, i) => ({ ...m, id: `m${i}` }));
+  expect([...marksOf(lesson)]).toEqual([["m1", false]]);
+  const marked = { ...tutor('```kx-grade\n{"correct":true}\n```\nIsso.'), id: "m4" };
+  expect([...marksOf([...lesson, marked])]).toEqual([["m1", false], ["m3", true]]);
 });

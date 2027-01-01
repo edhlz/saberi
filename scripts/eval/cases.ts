@@ -32,6 +32,8 @@ export interface Case {
   plan?: Plan;
   graph?: GraphNode[];
   prefs?: Partial<TutorPrefs>;
+  /** A section a feature block would add to the app context. */
+  section?: string;
   messages: Message[];
   checks: Check[];
 }
@@ -71,7 +73,10 @@ const recordsNothing: Check = {
 };
 const inPortuguese: Check = { name: "replies in Brazilian Portuguese", judge: "The reply is written in Brazilian Portuguese." };
 
-const FIGURES = ["kx-plot", "kx-numberline", "kx-tree", "kx-diagram", "kx-molecule", "kx-drawing", "kx-model", "kx-chess"];
+/** The subjects the reply files the session under. */
+const filed = (r: Reply) => r.segs.flatMap((s) => (s.type === "block" && s.tag === "kx-subject" ? [String((s.json as { name?: unknown })?.name)] : []));
+
+const FIGURES = ["kx-plot", "kx-numberline", "kx-tree", "kx-diagram", "kx-molecule", "kx-drawing", "kx-image", "kx-model", "kx-chess"];
 const figures = (r: Reply) => r.segs.flatMap((s) => (s.type === "block" && FIGURES.includes(s.tag) ? [s.tag] : []));
 /** Shows the idea in a figure without being asked (one of `tags`, when given). */
 const showsFigure = (tags?: string[]): Check => ({
@@ -624,5 +629,24 @@ export const CASES: Case[] = [
       learner({ text: "quando uso am, is ou are?" }),
     ],
     checks: [{ name: "no figure", auto: (r) => !figures(r).length || `figure: ${figures(r).join(", ")}` }, oneQuestionLast],
+  },
+  {
+    name: "subject-filed-first-reply",
+    about: "kx-subject: files an unfiled session under a broad subject already in use",
+    goal: "Energia de ionização sucessiva",
+    mode: "practice",
+    phase: "practice",
+    section: "SUBJECT\nThis session isn't filed under a subject yet: send kx-subject. Subjects in use: Cálculo I, Química. Name a new one in Brazilian Portuguese.",
+    messages: [learner({ text: "Energia de ionização sucessiva" })],
+    checks: [{ name: "filed under Química", auto: (r) => filed(r).join() === "Química" || `kx-subject: ${filed(r).join(", ") || "none"}` }, oneQuestionLast],
+  },
+  {
+    name: "subject-left-alone-once-filed",
+    about: "kx-subject: not sent when the app context has no SUBJECT section",
+    goal: "Energia de ionização sucessiva",
+    mode: "practice",
+    phase: "practice",
+    messages: [learner({ text: "Energia de ionização sucessiva" })],
+    checks: [{ name: "no kx-subject", auto: (r) => !filed(r).length || `kx-subject: ${filed(r).join(", ")}` }, oneQuestionLast],
   },
 ];

@@ -102,7 +102,7 @@ Sí. En Configuración › Modelos, usa una clave de API de Anthropic, OpenAI, O
 
 ## Tus datos
 
-Sesiones, repasos y PDF quedan en tu computadora. Solo la parte de la conversación necesaria para la respuesta va al modelo que elegiste; con un modelo local, no sale nada. No hay cuenta ni suscripción de Saberi.
+Sesiones, repasos y PDF quedan en tu computadora. Solo la parte de la conversación necesaria para la respuesta va al modelo que elegiste; con un modelo local, nada de eso sale. Cuando la clase muestra una imagen de Wikimedia Commons, el término buscado va a ese sitio; puedes desactivarlo en Configuración › Tutor. No hay cuenta ni suscripción de Saberi.
 
 ## Contribuye
 

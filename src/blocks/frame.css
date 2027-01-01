@@ -42,6 +42,8 @@
 }
 .model-foot .md p {
   margin: 0;
+  /* Running text: laid out as flex, the words around a formula or code would drift apart. */
+  display: block;
 }
 .model-nav {
   display: flex;
@@ -71,6 +73,6 @@
 /* A head button that stays on (Cotas, Tabela): lit like the step that's showing. */
 .model-head .kx-toggle.on {
   color: var(--sun);
-  border-color: #f3dc5555;
+  border-color: var(--now-line);
   background: var(--now-soft);
 }

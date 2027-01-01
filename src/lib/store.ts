@@ -232,7 +232,8 @@ export function bucket(ms: number) {
   return t("Mais antigas");
 }
 
-export const [drawerOpen, setDrawerOpen] = pref("drawer.open", true);
+/** The app always opens with the sessions list closed, so this isn't kept between runs. */
+export const [drawerOpen, setDrawerOpen] = createSignal(false);
 
 export type SettingsTab = "language" | "tutor" | "reading" | "pen" | "voice" | "models" | "about";
 export const [settingsTab, setSettingsTab] = pref<SettingsTab>("settings.tab", "tutor");
@@ -253,11 +254,6 @@ export const [goalDraft, setGoalDraft] = createSignal("");
 export function newGoal() {
   navigate({ name: "home" });
   requestAnimationFrame(() => document.getElementById("goal-input")?.focus());
-}
-
-export function greeting() {
-  const h = new Date().getHours();
-  return h < 5 ? t("Boa madrugada") : h < 12 ? t("Bom dia") : h < 18 ? t("Boa tarde") : t("Boa noite");
 }
 
 // ---------- documents ----------

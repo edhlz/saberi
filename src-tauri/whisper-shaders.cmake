@@ -9,6 +9,16 @@ if (NOT PROJECT_NAME STREQUAL "ggml")
     return()
 endif()
 
+# Some shaders include rte.glsl twice, once through another header, and so declare its rounding
+# mode twice: shaderc 2026.5 refuses that. A guard makes the second time count for nothing.
+set(_rte "${CMAKE_CURRENT_SOURCE_DIR}/src/ggml-vulkan/vulkan-shaders/rte.glsl")
+if (EXISTS "${_rte}")
+    file(READ "${_rte}" _rte_src)
+    if (NOT _rte_src MATCHES "SABERI_RTE")
+        file(WRITE "${_rte}" "#ifndef SABERI_RTE\n#define SABERI_RTE\n${_rte_src}\n#endif // SABERI_RTE\n")
+    endif()
+endif()
+
 set(_gen "${CMAKE_CURRENT_SOURCE_DIR}/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp")
 if (NOT EXISTS "${_gen}")
     return()

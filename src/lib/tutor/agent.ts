@@ -277,7 +277,7 @@ export function runTurn(session: Session, messages: Message[], cb: TurnCallbacks
       else if (seg.type === "phase") next.phase = seg.phase;
       else if (seg.type === "block") {
         const b = parseBlock(seg.tag, seg.json);
-        if (b?.block.apply) await b.block.apply(b.data, { session, messages, reply: text }).catch(report(t("Não consegui guardar parte do que o tutor registrou nesta resposta.")));
+        if (b?.block.apply) await b.block.apply(b.data, { session: next, messages, reply: text }).catch(report(t("Não consegui guardar parte do que o tutor registrou nesta resposta.")));
       } else if (seg.type === "learned" && seg.nodes.length) {
         // Held to the learner's answers (with this reply's kx-grade on the last one): an idea
         // whose last answer was wrong isn't recorded, and the grade comes down to what they

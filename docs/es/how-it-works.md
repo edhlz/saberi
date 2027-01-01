@@ -133,7 +133,8 @@ Apple Silicon y en Linux ARM64, corre en la CPU.
 - **Copias de seguridad.** Configuración › Acerca de guarda todo en un archivo `.saberi`, sin las claves de
   API, y restaura desde él. Además, la app guarda una copia automática por día, las últimas 7.
 - **Lo que sale de tu equipo.** Para responder, la parte necesaria de la conversación va al modelo que
-  elegiste. Con un modelo local, no sale nada.
+  elegiste. Con un modelo local, nada de eso sale. Cuando la clase muestra una imagen, el término buscado
+  va a Wikimedia Commons; se desactiva en Configuración › Tutor.
 - **Claves protegidas.** Las claves de API quedan en el backend en Rust; la interfaz solo sabe si existe una,
   nunca cuál es. Una clave solo va al servidor para el que se guardó.
 - **Comportamiento a la vista.** Las instrucciones que sigue el tutor están en

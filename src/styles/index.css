@@ -15,4 +15,6 @@
 @import "../screens/review/review.css";
 @import "../screens/exam/exam.css";
 @import "../screens/progress/progress.css";
+@import "./pen.css";
+@import "./touch.css";
 @import "./print.css";

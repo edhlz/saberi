@@ -12,13 +12,14 @@ export function Frame(props: {
   title?: string;
   kind: string;
   class?: string;
+  style?: JSX.CSSProperties;
   /** Buttons at the right of the head. */
   actions?: JSX.Element;
   note?: string;
   children: JSX.Element;
 }) {
   return (
-    <figure class={`kx-frame ${props.class ?? ""}`} aria-label={props.kind}>
+    <figure class={`kx-frame ${props.class ?? ""}`} style={props.style} aria-label={props.kind}>
       <figcaption class="model-head">
         <Icon name={props.icon} size={15} />
         <Show when={props.title} fallback={<b>{props.kind}</b>}>

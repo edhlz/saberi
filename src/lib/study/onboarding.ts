@@ -57,7 +57,7 @@ export const AREAS: Area[] = [
     id: "livre",
     label: t("Por conta própria"),
     blurb: t("Curiosidade, trabalho ou um assunto novo"),
-    icon: "sparkle",
+    icon: "globe",
     about: t("Estudo por conta própria."),
     example: t("Ex.: trabalho com marketing e quero entender estatística."),
     suggestions: [t("Como a inflação funciona"), t("Primeiros passos em Python"), t("Estatística para ler notícias"), t("Por que o céu é azul"), t("Como a memória funciona")],

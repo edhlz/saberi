@@ -44,9 +44,11 @@ export interface TutorPrefs {
   about: string;
   /** What they study for, from the first visit; empty until they answer. */
   area: TutorArea;
+  /** The tutor may show pictures from the internet (kx-image); src-tauri checks it too. */
+  images: boolean;
 }
 export type TutorArea = "" | "enem" | "faculdade" | "concurso" | "escola" | "livre";
-export const TUTOR_DEFAULTS: TutorPrefs = { language: "auto", level: "standard", style: "balanced", length: "medium", about: "", area: "" };
+export const TUTOR_DEFAULTS: TutorPrefs = { language: "auto", level: "standard", style: "balanced", length: "medium", about: "", area: "", images: true };
 export const tutorPrefs = (s: Settings | null | undefined): TutorPrefs => ({ ...TUTOR_DEFAULTS, ...(s?.tutor ?? {}) });
 
 export type Phase = "probe" | "plan" | "teach" | "practice" | "done";
@@ -362,6 +364,22 @@ export interface BackupSnapshot {
   bytes: number;
 }
 
+/** A picture from Wikimedia Commons (src-tauri/src/images.rs). */
+export interface Picture {
+  title: string;
+  about: string;
+  author: string;
+  license: string;
+  page: string;
+}
+export interface PicturesFound {
+  items: Picture[];
+  /** The one shown; past the last when none fitted. */
+  picked: number;
+  /** The choice was made: by the model that looked at them, or by the learner. */
+  judged: boolean;
+}
+
 export const api = {
   updateSupport: () => invoke<UpdateSupport>("update_support"),
   updateCheck: (channel: "stable" | "rolling") => invoke<UpdateFound | null>("update_check", { channel }),
@@ -375,6 +393,12 @@ export const api = {
   settingsSave: (settings: Settings) => invoke<void>("settings_save", { settings }),
 
   openUrl: (url: string) => invoke<void>("open_url", { url }),
+
+  /** `instead` searches for other words and keeps what they bring as this query's results.
+   * null when none are kept and it may not look for them (`fetch` false, or turned off). */
+  imageFind: (query: string, fetch: boolean, instead?: string) => invoke<PicturesFound | null>("image_find", { query, fetch, instead: instead ?? null }),
+  imageFile: (query: string, index: number, small = false) => invoke<ArrayBuffer>("image_file", { query, index, small }),
+  imagePick: (query: string, index: number) => invoke<void>("image_pick", { query, index }),
 
   claudeStatus: () => invoke<ClaudeStatus>("claude_status"),
   claudeInstall: (onLine: (line: string) => void) => {

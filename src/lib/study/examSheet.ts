@@ -52,3 +52,29 @@ export function clock(seconds: number): string {
   const ss = String(s % 60).padStart(2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
+
+/** An exam not handed in yet. */
+export interface ExamRun {
+  items: ExamItem[];
+  /** The question on screen. */
+  at: number;
+  /** Seconds on the clock so far. */
+  used: number;
+  /** Seconds allowed; null for no limit. */
+  limit: number | null;
+  subject: string | null;
+}
+
+/** The exam stored on this device, or null when there's none or it can't be read. */
+export function parseRun(raw: string | null): ExamRun | null {
+  if (!raw) return null;
+  try {
+    const r = JSON.parse(raw) as Partial<ExamRun> | null;
+    if (!r || !Array.isArray(r.items) || !r.items.length) return null;
+    if (!r.items.every((i) => i && typeof i.prompt === "string" && Array.isArray(i.options) && typeof i.answer === "number")) return null;
+    const at = Number.isInteger(r.at) ? Math.max(0, Math.min(r.items.length - 1, r.at!)) : 0;
+    return { items: r.items, at, used: Math.max(0, Number(r.used) || 0), limit: typeof r.limit === "number" ? r.limit : null, subject: r.subject ?? null };
+  } catch {
+    return null;
+  }
+}

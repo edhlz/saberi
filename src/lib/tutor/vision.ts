@@ -13,7 +13,7 @@ export const MAX_PHOTOS = 4;
 const PHOTO_SIDE = 1600;
 
 /** The model that reads pictures: the vision model when one is chosen, else the tutor's. */
-function visionModel(): ModelRef | null {
+export function visionModel(): ModelRef | null {
   const s = settings();
   if (s?.vision.model) return s.vision;
   return s?.teacher.model ? s.teacher : null;
@@ -23,7 +23,7 @@ const imageFile = (f: File) => f.type.startsWith("image/") || /\.(jpe?g|png|webp
 export const imageFiles = (files: File[]) => files.filter(imageFile);
 
 /** A file decoded as an image. Through <img>: createImageBitmap isn't everywhere (older WebKitGTK). */
-function decode(blob: Blob): Promise<HTMLImageElement> {
+export function decode(blob: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(blob);
     const img = new Image();

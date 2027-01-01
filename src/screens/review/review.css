@@ -55,7 +55,7 @@
 .review-topic {
   align-self: center;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-xs);
   border: 1px solid var(--line);
   font-size: var(--fs-xs);
   font-weight: 650;
@@ -84,7 +84,7 @@
   line-height: 1.55;
 }
 .review-answer textarea:focus {
-  border-color: var(--line-4);
+  border-color: var(--focus);
   outline: none;
 }
 .review-actions {
@@ -145,20 +145,26 @@
   background: var(--surface);
 }
 /* The handwritten work, as sent: dark ink on white, like the board's export. */
-.review-ink {
+.review-sent {
+  position: relative;
   align-self: flex-end;
   max-width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.review-ink {
+  max-width: 100%;
   max-height: 220px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
 }
 .review-mine {
   margin: 0;
   padding: 10px 14px;
   border-radius: 14px 14px 4px 14px;
-  align-self: flex-end;
-  max-width: 85%;
   background: var(--surface-2);
   border: 1px solid var(--line);
   white-space: pre-wrap;
@@ -201,13 +207,13 @@
   --c: var(--rose);
 }
 .rate .tone-peach {
-  --c: var(--peach);
+  --c: var(--sun);
 }
 .rate .tone-mint {
   --c: var(--mint);
 }
 .rate .tone-sky {
-  --c: var(--sky);
+  --c: var(--mint);
 }
 .rate button {
   position: relative;
@@ -276,10 +282,10 @@
   position: absolute;
   top: -8px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--r-xs);
   background: var(--c);
   color: var(--on-hl);
-  font: normal 700 9.5px var(--font);
+  font: normal 700 var(--fs-2xs) / 1.4 var(--font);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -306,10 +312,6 @@
   gap: 8px;
   text-align: center;
 }
-.review-end h1 {
-  font: 700 var(--fs-3xl) / 1.1 var(--display);
-  letter-spacing: -0.03em;
-}
 .review-end p {
   max-width: 420px;
   margin: 0 0 10px;
@@ -334,8 +336,8 @@
   margin-bottom: 18px;
 }
 .memory h2 {
-  font: 700 var(--fs-lg) var(--display);
-  letter-spacing: -0.02em;
+  font: 700 var(--fs-xl) / 1.2 var(--display);
+  letter-spacing: -0.01em;
 }
 .memory header .mono,
 .memory h3 {

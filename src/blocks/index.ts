@@ -17,12 +17,14 @@ import { misconception } from "./misconception";
 import { model } from "./model";
 import { chess } from "./chess";
 import { drawing } from "./drawing";
+import { image } from "./image";
+import { subject } from "./subject";
 
 export type { Block, TurnInfo } from "./types";
 
 // A function, not a constant: the blocks' modules import components that import this file back,
 // and a list built at load time could meet one of them not yet loaded.
-const all = (): Block<any>[] => [plot, numberline, tree, diagram, molecule, model, chess, drawing, misconception];
+const all = (): Block<any>[] => [plot, numberline, tree, diagram, molecule, model, chess, drawing, image, misconception, subject];
 
 let byTag: Map<string, Block<any>> | undefined;
 

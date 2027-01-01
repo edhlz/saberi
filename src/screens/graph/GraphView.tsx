@@ -7,6 +7,7 @@ import { dateLong, navigate, newGoal, pref, refreshLibrary, route } from "../../
 import { ALIKE, findIdeas, likeIdea, pairKey, twins } from "../../lib/study/ideas";
 import { Icon } from "../../components/Icon";
 import { Markdown } from "../../components/Message";
+import { createPopover } from "../../components/Popover";
 import { TopBar, homeCrumb } from "../../components/TopBar";
 import { locale, t } from "../../lib/i18n";
 import { Mascot } from "../../components/Mascot";
@@ -15,10 +16,11 @@ import { Presence } from "../../lib/motion";
 /** How well an idea is held, from the chance of recalling it now. */
 type Strength = "firm" | "fading" | "weak";
 const strengthOf = (recall: number): Strength => (recall >= 0.9 ? "firm" : recall >= 0.75 ? "fading" : "weak");
-const STRENGTH: Record<Strength, { label: string; color: string }> = {
-  firm: { label: t("Firme"), color: "#e9e8e4" },
-  fading: { label: t("Enfraquecendo"), color: "#f3dc55" },
-  weak: { label: t("Precisa revisar"), color: "#f59ac0" },
+/** `tone` is the colour's name in base.css: the canvas reads its value, the page uses it as it is. */
+const STRENGTH: Record<Strength, { label: string; tone: string }> = {
+  firm: { label: t("Firme"), tone: "--good" },
+  fading: { label: t("Enfraquecendo"), tone: "--now" },
+  weak: { label: t("Precisa revisar"), tone: "--bad" },
 };
 
 interface Sim {
@@ -113,7 +115,7 @@ export function GraphView() {
   let dpr = 1;
   const cam = { x: 0, y: 0, k: 1 };
   let hover: Sim | null = null;
-  let drag: { s: Sim | null; x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
+  let drag: { id: number; s: Sim | null; x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
 
   function build() {
     const g = graph();
@@ -174,8 +176,8 @@ export function GraphView() {
     }
     for (const s of nodes) {
       if (drag?.s === s) continue;
-      s.vx -= s.x * 0.004 * alpha;
-      s.vy -= s.y * 0.004 * alpha;
+      s.vx -= s.x * 0.016 * alpha;
+      s.vy -= s.y * 0.024 * alpha;
       s.x += s.vx *= 0.6;
       s.y += s.vy *= 0.6;
     }
@@ -191,6 +193,8 @@ export function GraphView() {
     const line = css.getPropertyValue("--line-2").trim();
     const fg = css.getPropertyValue("--fg").trim();
     const muted = css.getPropertyValue("--muted").trim();
+    const bg = css.getPropertyValue("--bg").trim();
+    const tones = Object.fromEntries(Object.entries(STRENGTH).map(([st, x]) => [st, css.getPropertyValue(x.tone).trim()])) as Record<Strength, string>;
     const q = query().toLowerCase();
     const sub = subject();
     const sel = selected();
@@ -211,13 +215,31 @@ export function GraphView() {
     }
 
     for (const s of nodes) {
-      const r = 4 + Math.min(6, s.deg);
+      // Zoomed out, the dots keep their size on screen, as the names do.
+      const r = (4 + Math.min(6, s.deg)) / Math.min(1, cam.k);
       const p = held?.get(s.n.id);
       ctx.globalAlpha = lit(s) ? 1 : 0.18;
-      ctx.fillStyle = p === undefined ? muted : STRENGTH[strengthOf(p)].color;
+      // How firm it is shows in the shape as well as the colour: full, half full, or a ring.
+      const st = p === undefined ? null : strengthOf(p);
+      const tone = st ? tones[st] : muted;
+      ctx.fillStyle = st && st !== "firm" ? bg : tone;
       ctx.beginPath();
       ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
       ctx.fill();
+      if (st && st !== "firm") {
+        const w = r * 0.36;
+        ctx.strokeStyle = tone;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r - w / 2, 0, Math.PI * 2);
+        ctx.stroke();
+        if (st === "fading") {
+          ctx.fillStyle = tone;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r - w / 2, 0, Math.PI);
+          ctx.fill();
+        }
+      }
       if (s === hover || s.n.id === sel?.id) {
         ctx.strokeStyle = fg;
         ctx.lineWidth = 2 / cam.k;
@@ -227,13 +249,13 @@ export function GraphView() {
         ctx.lineWidth = 1 / cam.k;
       }
     }
-    if (cam.k > 0.55) {
+    if (cam.k > 0.34) {
       ctx.fillStyle = fg;
-      ctx.font = `${12 / Math.max(cam.k, 1)}px system-ui, sans-serif`;
+      ctx.font = `500 ${12 / cam.k}px ${css.getPropertyValue("--font")}`;
       ctx.textAlign = "center";
       for (const s of nodes) {
         ctx.globalAlpha = lit(s) ? 0.9 : 0.12;
-        ctx.fillText(s.n.label, s.x, s.y - 10 - Math.min(6, s.deg));
+        ctx.fillText(s.n.label, s.x, s.y - (4 + Math.min(6, s.deg)) / Math.min(1, cam.k) - 6 / cam.k);
       }
     }
     ctx.globalAlpha = 1;
@@ -241,6 +263,7 @@ export function GraphView() {
 
   /** Selects an idea and brings it to the middle. */
   function show(n: GraphNode) {
+    moved = true;
     select(n);
     const s = byId.get(n.id);
     if (s) {
@@ -250,9 +273,23 @@ export function GraphView() {
     redraw();
   }
 
+  /** Until the learner moves it, the whole graph stays in view while it settles. */
+  let moved = false;
+  function fit() {
+    if (moved || !nodes.length || !w) return;
+    const xs = nodes.map((s) => s.x);
+    const ys = nodes.map((s) => s.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // Room at the edges for the names, wider than their ideas.
+    cam.k = Math.max(0.35, Math.min(1, (w - Math.min(180, w * 0.4)) / Math.max(1, x1 - x0), (h - 110) / Math.max(1, y1 - y0)));
+    cam.x = (-(x0 + x1) / 2) * cam.k;
+    cam.y = (-(y0 + y1) / 2) * cam.k;
+  }
+
   function tick() {
     raf = 0;
     step();
+    fit();
     draw();
     if (alpha > 0.02 || drag) raf = requestAnimationFrame(tick);
   }
@@ -275,6 +312,7 @@ export function GraphView() {
     canvas.height = h * dpr;
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
+    fit();
     redraw();
   }
 
@@ -294,14 +332,111 @@ export function GraphView() {
     return best;
   }
 
+  /** The gesture is over, or was taken away (the system's own gesture, another window): let go. */
+  function drop(e?: PointerEvent) {
+    if (e) fingers.delete(e.pointerId);
+    else fingers.clear();
+    if (fingers.size < 2) pinch = null;
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    drag = null;
+    redraw();
+  }
+
+  // Two fingers zoom and move the graph, about the point between them.
+  const fingers = new Map<number, [number, number]>();
+  let pinch: { d: number; x: number; y: number } | null = null;
+  function spread() {
+    const [a, b] = [...fingers.values()];
+    return { d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+  }
+  function squeeze() {
+    const now = spread();
+    const was = pinch!;
+    const r = canvas.getBoundingClientRect();
+    const k = Math.min(4, Math.max(0.15, (cam.k * now.d) / was.d));
+    const [wx, wy] = [was.x - r.left - w / 2, was.y - r.top - h / 2];
+    cam.x = now.x - r.left - w / 2 - ((wx - cam.x) * k) / cam.k;
+    cam.y = now.y - r.top - h / 2 - ((wy - cam.y) * k) / cam.k;
+    cam.k = k;
+    pinch = now;
+    moved = true;
+    redraw();
+  }
+
+  // The graph by keyboard: the arrows go to the nearest idea that way, Enter opens it.
+  const [at, setAt] = createSignal<GraphNode | null>(null);
+  /** An idea in words: its name, how firm it is, and what it's linked to. */
+  const spoken = (n: GraphNode) => {
+    const p = recall()?.get(n.id);
+    const near = links.flatMap(([a, b]) => (a.n.id === n.id ? [b.n.label] : b.n.id === n.id ? [a.n.label] : []));
+    return [n.label, p === undefined ? "" : STRENGTH[strengthOf(p)].label, near.length ? t("ligada a {list}", { list: near.join(", ") }) : t("sem ligações")].filter(Boolean).join(". ");
+  };
+  function stand(s: Sim) {
+    hover = s;
+    moved = true;
+    setAt(s.n);
+    // Only as far as it takes to have it in view.
+    const [x, y] = [s.x * cam.k + cam.x, s.y * cam.k + cam.y];
+    const [mx, my] = [Math.max(0, w / 2 - 90), Math.max(0, h / 2 - 50)];
+    cam.x += Math.max(-mx, Math.min(mx, x)) - x;
+    cam.y += Math.max(-my, Math.min(my, y)) - y;
+    redraw();
+  }
+  function zoom(f: number) {
+    const k = Math.min(4, Math.max(0.15, cam.k * f));
+    cam.x *= k / cam.k;
+    cam.y *= k / cam.k;
+    cam.k = k;
+    moved = true;
+    redraw();
+  }
+  const WAYS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function onKey(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const way = WAYS[e.key];
+    const from = byId.get(at()?.id ?? selected()?.id ?? "");
+    if (way && nodes.length) {
+      e.preventDefault();
+      // The first one: the most linked.
+      if (!from) return stand(nodes.reduce((a, b) => (b.deg > a.deg ? b : a)));
+      let best: Sim | null = null;
+      let bd = Infinity;
+      for (const s of nodes) {
+        const along = (s.x - from.x) * way[0] + (s.y - from.y) * way[1];
+        const aside = Math.abs((s.x - from.x) * way[1]) + Math.abs((s.y - from.y) * way[0]);
+        // That way, and more that way than to the side.
+        if (s === from || along <= 0 || aside > along * 2) continue;
+        if (along + aside * 2 < bd) (bd = along + aside * 2), (best = s);
+      }
+      if (best) stand(best);
+    } else if ((e.key === "Enter" || e.key === " ") && from) {
+      e.preventDefault();
+      select(from.n);
+      requestAnimationFrame(() => card?.focus());
+    } else if (e.key === "+" || e.key === "=") zoom(1.25);
+    else if (e.key === "-") zoom(0.8);
+    else if (e.key === "Escape") select(null);
+  }
+  let card: HTMLDivElement | undefined;
+  /** Closes the idea's card; from the keyboard, back on the graph where it was. */
+  function closeCard() {
+    const inside = card?.contains(document.activeElement);
+    select(null);
+    if (inside) canvas.focus({ preventScroll: true });
+  }
+
   onMount(() => {
     ctx = canvas.getContext("2d")!;
+    const blur = () => drop();
+    window.addEventListener("blur", blur);
+    onCleanup(() => window.removeEventListener("blur", blur));
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     canvas.addEventListener(
       "wheel",
       (e) => {
         e.preventDefault();
+        moved = true;
         const k = Math.min(4, Math.max(0.15, cam.k * Math.exp(-e.deltaY * 0.0015)));
         const r = canvas.getBoundingClientRect();
         const mx = e.clientX - r.left - w / 2;
@@ -352,15 +487,20 @@ export function GraphView() {
   return (
     <div class="screen graph-page">
       <TopBar crumbs={[homeCrumb, { label: t("Grafo de conhecimento") }]} />
+      <h1 class="sr-only">{t("Grafo de conhecimento")}</h1>
       <div class="subbar">
         <div class="graph-search">
           <label class="field-pill">
             <Icon name="search" size={14} />
             <input
               placeholder={t("Buscar uma ideia")}
+              aria-label={t("Buscar uma ideia")}
               value={query()}
               role="combobox"
+              aria-autocomplete="list"
               aria-expanded={searching() && !!query().trim()}
+              aria-controls="graph-found"
+              aria-activedescendant={searching() && found().length ? `found-${hit()}` : undefined}
               onInput={(e) => (setQuery(e.currentTarget.value), setHit(0), setSearching(true), redraw())}
               onFocus={() => setSearching(true)}
               onBlur={() => setSearching(false)}
@@ -374,11 +514,13 @@ export function GraphView() {
             />
           </label>
           <Show when={searching() && query().trim()}>
-            <div class="graph-results" role="listbox">
+            <div class="graph-results" id="graph-found" role="listbox" aria-label={t("Buscar uma ideia")}>
               <For each={found()} fallback={<p class="graph-results-none">{t("Nenhuma ideia com isso")}</p>}>
                 {(n, i) => (
                   <button
                     role="option"
+                    id={`found-${i()}`}
+                    tabindex="-1"
                     aria-selected={i() === hit()}
                     classList={{ on: i() === hit() }}
                     onMouseDown={(e) => e.preventDefault()}
@@ -394,10 +536,7 @@ export function GraphView() {
           </Show>
         </div>
         <Show when={subjects().length}>
-          <select class="graph-subject" onChange={(e) => setSubject(e.currentTarget.value)} aria-label={t("Matéria")}>
-            <option value="">{t("Todas as matérias")}</option>
-            <For each={subjects()}>{(s) => <option value={s}>{s}</option>}</For>
-          </select>
+          <SubjectFilter value={subject()} subjects={subjects()} onChange={setSubject} />
         </Show>
         <span class="grow" />
         <Show when={twinPairs().length}>
@@ -414,12 +553,34 @@ export function GraphView() {
         <canvas
           ref={canvas}
           classList={{ ready: !!graph() }}
+          tabindex={ideaCount() ? 0 : -1}
+          role="application"
+          aria-label={t("Grafo de conhecimento: {ideas} e {links}. As setas vão de uma ideia a outra, Enter abre.", {
+            ideas: ideaCount() === 1 ? t("1 ideia") : t("{n} ideias", { n: ideaCount() }),
+            links: linkCount() === 1 ? t("1 ligação") : t("{n} ligações", { n: linkCount() }),
+          })}
+          onKeyDown={onKey}
+          onBlur={() => {
+            hover = null;
+            redraw();
+          }}
           onPointerDown={(e) => {
+            fingers.set(e.pointerId, [e.clientX, e.clientY]);
+            // A second finger turns the drag into a pinch; a third changes nothing.
+            if (fingers.size > 1) {
+              drag = null;
+              if (fingers.size === 2) pinch = spread();
+              return;
+            }
             canvas.setPointerCapture(e.pointerId);
-            drag = { s: pick(e), x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+            moved = true;
+            drag = { id: e.pointerId, s: pick(e), x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
           }}
           onPointerMove={(e) => {
+            if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+            if (pinch) return squeeze();
             if (drag) {
+              if (e.pointerId !== drag.id) return;
               if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
               if (drag.s) {
                 const [x, y] = toWorld(e);
@@ -433,6 +594,8 @@ export function GraphView() {
               }
               return;
             }
+            // The finger left from a pinch does nothing until it's lifted.
+            if (fingers.size) return;
             const s = pick(e);
             if (s !== hover) {
               hover = s;
@@ -440,16 +603,23 @@ export function GraphView() {
               redraw();
             }
           }}
-          onPointerUp={() => {
-            if (drag && !drag.moved) select(drag.s?.n ?? null);
-            drag = null;
-            redraw();
+          onPointerUp={(e) => {
+            if (drag && e.pointerId === drag.id && !drag.moved) {
+              select(drag.s?.n ?? null);
+              setAt(drag.s?.n ?? null);
+            }
+            drop(e);
           }}
+          onPointerCancel={drop}
+          onLostPointerCapture={drop}
         />
+        <p class="sr-only" role="status">
+          {at() ? spoken(at()!) : ""}
+        </p>
         <Show when={graph()?.nodes.length === 0}>
           <div class="empty-state">
             <Mascot size={72} mood="idle" class="empty-mascot" />
-            <h3>{t("Ainda vazio")}</h3>
+            <h2>{t("Ainda vazio")}</h2>
             <p class="muted">{t("Cada coisa que você aprende numa sessão vira uma proposição aqui, ligada às suas premissas.")}</p>
             <button class="btn" onClick={newGoal}>
               {t("Aprender algo novo")}
@@ -458,11 +628,11 @@ export function GraphView() {
           </div>
         </Show>
         <Show when={graph()?.nodes.length}>
-          <div class="graph-legend" aria-label={t("Legenda")}>
-            <For each={Object.values(STRENGTH)}>
-              {(x) => (
+          <div class="graph-legend" role="group" aria-label={t("Legenda")}>
+            <For each={Object.entries(STRENGTH)}>
+              {([st, x]) => (
                 <span>
-                  <i style={{ background: x.color }} />
+                  <i class={`held ${st}`} style={{ color: `var(${x.tone})` }} />
                   {x.label}
                 </span>
               )}
@@ -471,13 +641,20 @@ export function GraphView() {
         </Show>
         <Presence when={selected()}>
           {(n) => (
-            <div class="graph-card">
+            <div
+              class="graph-card"
+              ref={card}
+              role="region"
+              aria-label={n().label}
+              tabindex="-1"
+              onKeyDown={(e) => e.key === "Escape" && mode() === "view" && closeCard()}
+            >
               <Show when={mode() === "view"}>
                 <button class="icon-btn edit-idea" onClick={() => setMode("edit")} aria-label={t("Corrigir a ideia")} title={t("Corrigir a ideia")}>
                   <Icon name="pen" size={14} />
                 </button>
               </Show>
-              <button class="icon-btn close" onClick={() => select(null)} aria-label={t("Fechar")}>
+              <button class="icon-btn close" onClick={closeCard} aria-label={t("Fechar")}>
                 <Icon name="x" size={15} />
               </button>
               <Switch>
@@ -501,12 +678,12 @@ export function GraphView() {
                   />
                 </Match>
                 <Match when={mode() === "view"}>
-              <h3>{n().label}</h3>
+              <h2>{n().label}</h2>
               <Markdown class="graph-statement" text={n().statement} />
               <Show when={memory()}>
                 {(m) => (
                   <p class="graph-memory">
-                    <i style={{ background: STRENGTH[m().st].color }} />
+                    <i class={`held ${m().st}`} style={{ color: `var(${STRENGTH[m().st].tone})` }} />
                     {m().text}
                   </p>
                 )}
@@ -579,7 +756,7 @@ export function GraphView() {
             <button class="icon-btn close" onClick={() => setTwinsOpen(false)} aria-label={t("Fechar")}>
               <Icon name="x" size={15} />
             </button>
-            <h3>{t("Ideias parecidas")}</h3>
+            <h2>{t("Ideias parecidas")}</h2>
             <p>{t("Podem ser a mesma ideia anotada duas vezes, em sessões diferentes. Junte as que forem.")}</p>
             <For each={twinPairs()}>
               {(pair) => (
@@ -631,7 +808,7 @@ function EditIdea(props: { node: GraphNode; onCancel: () => void; onSaved: () =>
   }
   return (
     <form class="idea-form" onSubmit={save}>
-      <h3>{t("Corrigir a ideia")}</h3>
+      <h2>{t("Corrigir a ideia")}</h2>
       <label>
         <span>{t("Nome")}</span>
         <input value={label()} onInput={(e) => setLabel(e.currentTarget.value)} ref={focusSoon} />
@@ -689,7 +866,7 @@ function MergeIdea(props: {
   }
   return (
     <div class="idea-merge">
-      <h3>{t("Juntar ideias repetidas")}</h3>
+      <h2>{t("Juntar ideias repetidas")}</h2>
       <Show
         when={props.other}
         fallback={
@@ -756,6 +933,75 @@ function MergeIdea(props: {
           </button>
         </div>
       </Show>
+    </div>
+  );
+}
+
+/** Which subject stays lit in the graph; "" is all of them. Arrows walk the list, as in a native one. */
+function SubjectFilter(props: { value: string; subjects: string[]; onChange(v: string): void }) {
+  const pop = createPopover();
+  let trigger!: HTMLButtonElement;
+  let list: HTMLDivElement | undefined;
+
+  function open() {
+    pop.setOpen(true);
+    queueMicrotask(() => list?.querySelector<HTMLElement>("[aria-selected=true]")?.focus());
+  }
+  function close() {
+    pop.setOpen(false);
+    trigger.focus();
+  }
+  function onKey(e: KeyboardEvent) {
+    if (!pop.open()) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") (e.preventDefault(), open());
+      return;
+    }
+    const items = [...(list?.querySelectorAll<HTMLElement>("button") ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "Escape") close();
+    else if (e.key === "Tab") pop.setOpen(false);
+    else if (e.key === "ArrowDown") (e.preventDefault(), items[(at + 1) % items.length]?.focus());
+    else if (e.key === "ArrowUp") (e.preventDefault(), items[at <= 0 ? items.length - 1 : at - 1]?.focus());
+    else if (e.key === "Home") (e.preventDefault(), items[0]?.focus());
+    else if (e.key === "End") (e.preventDefault(), items[items.length - 1]?.focus());
+  }
+
+  return (
+    <div class="graph-filter" ref={pop.ref} onKeyDown={onKey}>
+      <button
+        ref={trigger}
+        class="graph-subject"
+        classList={{ open: pop.open() }}
+        onClick={() => (pop.open() ? close() : open())}
+        aria-haspopup="listbox"
+        aria-expanded={pop.open()}
+        aria-label={`${t("Matéria")}: ${props.value || t("Todas as matérias")}`}
+      >
+        <span>{props.value || t("Todas as matérias")}</span>
+        <Icon name="chevronDown" size={13} />
+      </button>
+      <Presence when={pop.open()}>
+        <div class="menu subject-menu" role="listbox" aria-label={t("Matéria")} ref={list}>
+          <For each={["", ...props.subjects]}>
+            {(s) => (
+              <button
+                role="option"
+                aria-selected={s === props.value}
+                classList={{ on: s === props.value }}
+                onClick={() => {
+                  props.onChange(s);
+                  close();
+                }}
+              >
+                <span class="menu-title">{s || t("Todas as matérias")}</span>
+                <Show when={s === props.value}>
+                  <Icon name="check" size={14} />
+                </Show>
+              </button>
+            )}
+          </For>
+        </div>
+      </Presence>
     </div>
   );
 }

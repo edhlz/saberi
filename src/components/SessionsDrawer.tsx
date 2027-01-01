@@ -1,6 +1,6 @@
 // Retractable sessions list, like the chat history in Claude or ChatGPT.
 // It sits flush against the rail on the same canvas and slides closed to zero width.
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, on } from "solid-js";
 import { glide } from "../lib/motion";
 import type { Session } from "../lib/ipc";
 import { PLAN, unpriced } from "../lib/tutor/models";
@@ -61,11 +61,23 @@ export function SessionsDrawer() {
     navigate({ name: "session", id });
   };
 
+  // Folded away with the keyboard inside it, the focus goes back to the button that opens it.
+  let aside!: HTMLElement;
+  createEffect(
+    on(drawerOpen, (open) => {
+      if (!open && aside.contains(document.activeElement)) document.getElementById("sessions-toggle")?.focus();
+    }),
+  );
+
   return (
     <aside
+      ref={aside}
       class="drawer"
+      id="sessions"
+      aria-label={t("Sessões")}
       classList={{ open: drawerOpen() }}
-      aria-hidden={!drawerOpen()}
+      // Closed it's only folded to no width: inert keeps the keyboard and screen readers out.
+      inert={!drawerOpen()}
       // In a narrow window the list lies over the screen: the dimmed part closes it, and so does Esc.
       onClick={(e) => e.target === e.currentTarget && setDrawerOpen(false)}
       onKeyDown={(e) => e.key === "Escape" && narrow.matches && setDrawerOpen(false)}
@@ -109,7 +121,7 @@ export function SessionsDrawer() {
             <For each={groups()}>
               {(g) => (
                 <section>
-                  <h6>{g.label}</h6>
+                  <h2>{g.label}</h2>
                   <For each={g.items}>
                     {(s) => (
                       <div

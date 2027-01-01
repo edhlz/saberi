@@ -50,10 +50,15 @@ export function LibraryView() {
     refreshLibrary();
   }
 
-  async function rename(d: Doc, title: string) {
+  /** Ends the renaming, once: taking the field away also blurs it, which must not save what Esc
+   * gave up, nor save twice. `title` is null to leave the name as it was. */
+  async function rename(d: Doc, title: string | null, back = false) {
+    if (renaming() !== d.id) return;
     setRenaming(null);
-    if (title.trim() && title.trim() !== d.title) {
-      await api.docRename(d.id, title);
+    if (back) document.getElementById(`rename-${d.id}`)?.focus();
+    const name = title?.trim();
+    if (name && name !== d.title) {
+      await api.docRename(d.id, name);
       refreshDocs();
     }
   }
@@ -63,9 +68,11 @@ export function LibraryView() {
       <TopBar crumbs={[homeCrumb, { label: t("Biblioteca") }]} />
       <div class="scroll">
         <div class="library-inner">
-          <header class="library-head">
+          <header class="page-head">
             <div>
-              <h1>{t("Biblioteca")}</h1>
+              <h1 class="page-title">
+                {t("Biblioteca")}
+              </h1>
               <p>{t("Livros, apostilas e anotações em PDF. O tutor ensina a partir deles e cita as páginas.")}</p>
             </div>
             <button class="btn primary" onClick={pickPdf} disabled={!!importing() && !importing()!.error}>
@@ -101,7 +108,7 @@ export function LibraryView() {
                       <Show
                         when={renaming() === d.id}
                         fallback={
-                          <button class="doc-title" onDblClick={() => setRenaming(d.id)} onClick={() => setViewing(d)} title={t("Clique para ver, duplo clique para renomear")}>
+                          <button class="doc-title" onClick={() => setViewing(d)} title={t("Ver o PDF")}>
                             {d.title}
                           </button>
                         }
@@ -109,10 +116,15 @@ export function LibraryView() {
                         <input
                           class="doc-rename"
                           value={d.title}
+                          aria-label={t("Nome do PDF")}
                           ref={(el) => requestAnimationFrame(() => el.select())}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter") rename(d, e.currentTarget.value);
-                            else if (e.key === "Escape") setRenaming(null);
+                            if (e.key === "Enter" && !e.isComposing) {
+                              // Or the same Enter would press the pencil the focus goes back to.
+                              e.preventDefault();
+                              rename(d, e.currentTarget.value, true);
+                            }
+                            else if (e.key === "Escape") rename(d, null, true);
                           }}
                           onBlur={(e) => rename(d, e.currentTarget.value)}
                         />
@@ -172,6 +184,17 @@ export function LibraryView() {
                       <button class="btn" onClick={() => study(d)}>
                         {t("Estudar")}
                         <Icon name="arrowRight" size={14} />
+                      </button>
+                      <button
+                        class="icon-btn"
+                        id={`rename-${d.id}`}
+                        title={t("Renomear")}
+                        aria-label={t("Renomear {title}", { title: d.title })}
+                        // With the field already open, pressing it again leaves it open.
+                        onMouseDown={(e) => renaming() === d.id && e.preventDefault()}
+                        onClick={() => setRenaming(d.id)}
+                      >
+                        <Icon name="pen" size={15} />
                       </button>
                       <button
                         class="icon-btn"

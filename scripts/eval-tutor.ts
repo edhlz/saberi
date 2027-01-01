@@ -149,7 +149,7 @@ function request(c: Case) {
   });
   // As agent.ts builds it (no documents, no review cards, no blocks' sections).
   const context = turnContext(s, { nodes: c.graph ?? [], edges: [] }, undefined, "", evidenceContext(c.messages), {
-    sections: (s.mode === "teach" ? [returnContext(c.messages), closingContext(s.plan, c.messages)] : []).filter(Boolean),
+    sections: (s.mode === "teach" ? [returnContext(c.messages), closingContext(s.plan, c.messages)] : []).concat(c.section ?? "").filter(Boolean),
   });
   return { system, history: buildHistory(c.messages, context) };
 }

@@ -102,7 +102,7 @@ Yes. In Settings › Models, use an API key from Anthropic, OpenAI, OpenRouter, 
 
 ## Your data
 
-Sessions, reviews and PDFs stay on your computer. Only the part of the conversation needed for an answer goes to the model you chose; with a local model, nothing leaves. There is no Saberi account or subscription.
+Sessions, reviews and PDFs stay on your computer. Only the part of the conversation needed for an answer goes to the model you chose; with a local model, none of it leaves. When a lesson shows a picture from Wikimedia Commons, the search term goes to that site; you can turn this off in Settings › Tutor. There is no Saberi account or subscription.
 
 ## Contribute
 

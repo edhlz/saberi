@@ -1,0 +1,122 @@
+/* The teacher's pen (PenMark), wherever an answer is corrected: the lesson, review, a mock
+   exam's report. It marks the answer, so the option under it keeps just a tint and its bubble. */
+.pen {
+  flex: none;
+  display: block;
+  overflow: visible;
+  fill: var(--good);
+  pointer-events: none;
+}
+.pen.wrong,
+.pen.brace {
+  fill: var(--bad);
+}
+.pen.half {
+  fill: var(--sun);
+}
+.pen-way {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pen.draw .pen-way {
+  stroke-dasharray: 1.2;
+  animation: pen-draw 340ms cubic-bezier(0.5, 0, 0.3, 1) calc(120ms + var(--i) * var(--lift, 240ms)) both;
+}
+.pen.half.draw {
+  --lift: 480ms;
+}
+.pen:is(.right, .half).draw .pen-way {
+  animation-duration: 560ms;
+}
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Over the option's end and a little past the card, where a hand would leave it. */
+.q-options.penned .q-opt {
+  position: relative;
+}
+.q-options.penned .q-opt > .md {
+  flex: 1;
+  min-width: 0;
+}
+.q-options.penned .q-opt > .pen {
+  width: 74px;
+  margin: -6px -30px -10px 0;
+  align-self: center;
+}
+.q-options.penned .q-opt > .pen.wrong {
+  width: 34px;
+  margin-right: -22px;
+}
+.q-options.penned .q-opt.right,
+.q-options.penned .q-opt.wrong {
+  border-color: var(--line);
+}
+/* The pen is the moment here: no swipe and no shake beside it. */
+.q-options.live.penned .q-opt.right::before {
+  content: none;
+}
+.q-options.live.penned .q-opt.wrong,
+.q-options.live.penned .q-opt.right .letter {
+  animation: none;
+}
+/* On an answer worked out, beside its bubble. */
+.msg.user {
+  position: relative;
+}
+:is(.msg.user, .review-sent) > .pen {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  width: 74px;
+  translate: 0 -50%;
+}
+:is(.msg.user, .review-sent) > .pen.wrong {
+  width: 34px;
+}
+@media (max-width: 760px) {
+  :is(.msg.user, .review-sent) > .pen {
+    right: calc(100% + 6px);
+    width: 44px;
+  }
+  :is(.msg.user, .review-sent) > .pen.wrong {
+    width: 24px;
+  }
+}
+/* A mistake the tutor noted: a brace and a few words in the margin. */
+.pen-note {
+  position: relative;
+  max-width: 480px;
+  padding: 2px 0 2px 24px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.pen-note .pen {
+  position: absolute;
+  left: 2px;
+  top: 0;
+  width: 12px;
+  height: 100%;
+}
+.pen-note b {
+  font-weight: 650;
+  color: var(--bad);
+}
+.pen-note p {
+  margin: 2px 0 0;
+  color: var(--fg-2);
+}
+.pen-note small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}

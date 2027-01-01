@@ -1,0 +1,179 @@
+/* Fingers: on a touch screen, and in a window as narrow as a phone's, every control is at least
+   44px to the touch. The two heights carry most of it (--ctl, --ctl-lg); here are the ones with a
+   size of their own. The :root in front wins over the screens' files, which load after this one. */
+@media (pointer: coarse), (max-width: 760px) {
+  :root {
+    --ctl: 44px;
+    --ctl-lg: 48px;
+  }
+
+  /* Segmented controls: the options fill the box. */
+  :root .seg button {
+    height: var(--ctl);
+    min-width: 44px;
+  }
+  :root .doc-cover {
+    min-width: 44px;
+  }
+  :root .drawer-group {
+    height: auto;
+  }
+  :root .win-btns button {
+    width: 44px;
+  }
+  :root .field-pill,
+  :root .graph-subject {
+    height: var(--ctl);
+  }
+
+  /* Delete and the like, shown only under the pointer with a mouse: here they'd be unseen and
+     still answer a tap. */
+  :root .cont-del,
+  :root .drawer-item .di-del {
+    opacity: 1;
+    background: none;
+    color: var(--faint);
+  }
+  :root .cont-del {
+    right: 0;
+  }
+  :root .cont-main {
+    padding-right: 52px;
+  }
+  :root .drawer-item {
+    padding-right: 52px;
+  }
+  :root .di-del {
+    right: 2px;
+    width: 44px;
+    height: 44px;
+  }
+  :root .starter-row .go {
+    opacity: 1;
+  }
+
+  /* Rows and words that open something: taller, with the words where they were. */
+  :root .today-exam-link,
+  :root .today-exam {
+    min-height: 44px;
+  }
+  :root .chart-table summary {
+    padding-block: 13px;
+  }
+  :root .doc-title {
+    min-height: 44px;
+    margin-block: -8px;
+  }
+
+  :root .lm-note {
+    min-height: 44px;
+  }
+  :root .ans-dot {
+    min-width: 44px;
+    height: 44px;
+  }
+  /* The round button never gives up its width: the words beside it do. */
+  :root .send {
+    flex: none;
+  }
+  :root .help-chip {
+    min-width: 44px;
+    overflow: hidden;
+  }
+
+  /* A small mark that stays small: what answers the finger is the space around it. */
+  :root .switch::after,
+  :root .swatch::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+  }
+  :root .swatch {
+    position: relative;
+    margin: 0 12px;
+  }
+
+  :root .inkpad-toolbar .tb,
+  :root .inkpad-toolbar .tb.size {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  :root .inkpad.open .inkpad-handle {
+    height: 44px;
+  }
+}
+@media (pointer: coarse) and (min-width: 761px) {
+  /* The side rail and the top bar, which a narrow window lays out its own way. */
+  :root .rail-logo {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+  }
+  :root .rail-logo img {
+    width: 32px;
+    height: 32px;
+    margin: auto;
+  }
+  :root .qs-field,
+  :root .crumb {
+    height: 44px;
+  }
+  :root .crumb {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+  }
+  :root .crumb:not(.current) {
+    justify-content: center;
+  }
+  :root .qs-menu {
+    top: 50px;
+  }
+  :root .set-nav button {
+    height: 44px;
+  }
+  /* Wider to the touch, not to the eye: it would cover the edge of the answers. */
+  :root .inkpad-handle::after {
+    content: "";
+    position: absolute;
+    inset: 0 -6px;
+  }
+}
+/* No pointer to rest on things: a tap would leave the rail's label stuck over the screen. And no
+   keyboard to promise shortcuts for. */
+@media (hover: none) and (pointer: coarse) {
+  :root .rail-btn::after,
+  :root .qs-field kbd,
+  :root .prompt-bar .hint {
+    display: none;
+  }
+}
+/* The narrowest phones: what doesn't fit on one line takes two, instead of being cut. */
+@media (max-width: 400px) {
+  :root .prompt-bar {
+    flex-wrap: wrap;
+  }
+  :root .prompt-bar > .seg {
+    flex: 1 0 100%;
+  }
+  :root .prompt-bar > .seg button {
+    flex: 1;
+  }
+}
+@media (max-width: 480px) {
+  :root .doc {
+    flex-wrap: wrap;
+  }
+  :root .doc-main {
+    flex-basis: calc(100% - 64px);
+  }
+  :root .doc-actions {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+}

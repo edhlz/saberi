@@ -30,6 +30,11 @@ export const HEARD: string[] = [
   said("Não consegui baixar a atualização: {e}"),
   said("Não consegui instalar a atualização: {e}"),
   said("Canal de atualização desconhecido: {channel}"),
+  // Pictures (images.rs).
+  said("Não consegui buscar a imagem. Confira a internet e tente de novo."),
+  said("O Wikimedia Commons está ocupado agora. Tente de novo em instantes."),
+  said("Imagem não encontrada."),
+  said("A imagem é grande demais."),
   // Documents (db.rs).
   said("Documento não encontrado."),
   // The knowledge graph (db.rs).

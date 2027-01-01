@@ -1,14 +1,16 @@
-// The lesson's right margin, as in a study book: what this session has made so far. The ideas
-// that went into the graph, and how each question went. Each entry jumps to where it happened.
+// The lesson's margin, as in a study book: the map, with each idea learned written under the step
+// it came from, and how each question went. Each entry jumps to where it happened.
 import { For, Show, createMemo } from "solid-js";
-import type { AssistantBody, Message, UserBody } from "../../lib/ipc";
+import type { AssistantBody, Message, Plan } from "../../lib/ipc";
 import { parseSegments, type LearnedNode } from "../../lib/tutor/protocol";
+import { LessonMap } from "./LessonMap";
+import { PenMark } from "../../components/PenMark";
 import { t } from "../../lib/i18n";
 
 type Learned = { node: LearnedNode; msg: string; fresh: boolean };
 type Answer = { msg: string; right: boolean; n: number };
 
-export function SessionNotes(props: { messages: Message[]; onJump: (id: string) => void }) {
+export function SessionNotes(props: { plan: Plan | null; messages: Message[]; marks: Map<string, boolean>; onJump: (id: string) => void }) {
   // The ids there when the session opened: those are history, the rest arrive while you watch.
   let initial: Set<string> | null = null;
   // One object per idea, kept across updates, so <For> doesn't rebuild (and replay) the list.
@@ -36,30 +38,50 @@ export function SessionNotes(props: { messages: Message[]; onJump: (id: string) 
   const answers = createMemo(() => {
     const out: Answer[] = [];
     for (const m of props.messages) {
-      const c = m.role === "user" ? (m.body as UserBody).choice : undefined;
-      if (!c || c.correct === null || c.correct === undefined) continue;
+      const right = props.marks.get(m.id);
+      if (right === undefined) continue;
       let a = kept.get(m.id);
-      if (!a) kept.set(m.id, (a = { msg: m.id, right: c.correct, n: out.length + 1 }));
+      if (!a) kept.set(m.id, (a = { msg: m.id, right, n: out.length + 1 }));
       out.push(a);
     }
     return out;
   });
   const rights = () => answers().filter((a) => a.right).length;
 
-  return (
-    <aside class="side-notes" aria-label={t("Anotações da sessão")}>
-      <h4>{t("Anotações")}</h4>
+  /** Each idea under the step it came from: the tutor records a step by its plan id. */
+  const byStep = createMemo(() => {
+    const out = new Map<string, Learned>();
+    for (const e of learned()) {
+      const step = props.plan?.nodes.find((n) => n.id === e.node.id) ?? props.plan?.nodes.find((n) => n.label === e.node.label);
+      if (step && !out.has(step.id)) out.set(step.id, e);
+    }
+    return out;
+  });
+  const loose = createMemo(() => {
+    const placed = new Set(byStep().values());
+    return learned().filter((e) => !placed.has(e));
+  });
 
-      <section>
-        <h5>
-          {t("Aprendido nesta sessão")}
-          <Show when={learned().length}>
-            <span class="mono">{learned().length}</span>
+  return (
+    <>
+      <LessonMap
+        plan={props.plan}
+        note={(id) => (
+          <Show when={byStep().get(id)}>
+            {(e) => (
+              <button class="lm-note" classList={{ fresh: e().fresh }} onClick={() => props.onJump(e().msg)} title={t("Ver onde foi")}>
+                {e().node.statement}
+              </button>
+            )}
           </Show>
-        </h5>
-        <Show when={learned().length} fallback={<p class="notes-empty">{t("Cada ideia que você firmar aqui entra no seu grafo e fica anotada nesta margem.")}</p>}>
+        )}
+      />
+
+      <Show when={loose().length}>
+        <section class="notes">
+          <h3>{t("Também aprendido aqui")}</h3>
           <ol class="notes-learned">
-            <For each={learned()}>
+            <For each={loose()}>
               {(e) => (
                 <li classList={{ fresh: e.fresh }}>
                   <button onClick={() => props.onJump(e.msg)} title={t("Ver onde foi")}>
@@ -74,17 +96,17 @@ export function SessionNotes(props: { messages: Message[]; onJump: (id: string) 
               )}
             </For>
           </ol>
-        </Show>
-      </section>
+        </section>
+      </Show>
 
       <Show when={answers().length}>
-        <section>
-          <h5>
+        <section class="notes">
+          <h3>
             {t("Suas respostas")}
             <span class="mono">
               {rights()}/{answers().length}
             </span>
-          </h5>
+          </h3>
           <div class="notes-answers">
             <For each={answers()}>
               {(a) => (
@@ -94,12 +116,14 @@ export function SessionNotes(props: { messages: Message[]; onJump: (id: string) 
                   onClick={() => props.onJump(a.msg)}
                   title={a.right ? t("Resposta {n}: certa", { n: a.n }) : t("Resposta {n}: errada", { n: a.n })}
                   aria-label={a.right ? t("Resposta {n}: certa", { n: a.n }) : t("Resposta {n}: errada", { n: a.n })}
-                />
+                >
+                  <PenMark kind={a.right ? "right" : "wrong"} seed={a.msg} />
+                </button>
               )}
             </For>
           </div>
         </section>
       </Show>
-    </aside>
+    </>
   );
 }

@@ -4,24 +4,20 @@ import { For, Show, createSignal } from "solid-js";
 import { Presence } from "../../lib/motion";
 import { api, type Message, type Session } from "../../lib/ipc";
 import { sessionMarkdown } from "../../lib/study/export";
-import { ago, graph, refreshLibrary, refreshReviews, sessions } from "../../lib/store";
+import { ago, graph, refreshLibrary, refreshReviews } from "../../lib/store";
 import { daysUntil, examDate, examIn, fromInput, toInput } from "../../lib/study/deadline";
+import { fileByHand, subjects } from "../../lib/study/subjects";
 import { Icon } from "../../components/Icon";
 import { createPopover } from "../../components/Popover";
-import { locale, t } from "../../lib/i18n";
-
-/** Every subject in use, most used first. */
-export const subjects = () => {
-  const count = new Map<string, number>();
-  for (const s of sessions()) if (s.subject) count.set(s.subject, (count.get(s.subject) ?? 0) + 1);
-  return [...count.keys()].sort((a, b) => count.get(b)! - count.get(a)! || a.localeCompare(b, locale));
-};
+import { t } from "../../lib/i18n";
 
 /** The session's less frequent tools, behind one button in its bar: the subject it's filed
  * under, and the export. The subject opens its own list in the same menu. */
 export function SessionMenu(props: {
   session: Session;
   messages: Message[];
+  /** What it has cost so far, when it's paid by the token. */
+  spent?: string;
   onSubject: (subject: string | null) => void;
   onExam: (at: number | null) => void;
 }) {
@@ -49,7 +45,7 @@ export function SessionMenu(props: {
 
   async function setSubject(subject: string | null) {
     close();
-    await api.sessionSetSubject(props.session.id, subject);
+    await fileByHand(props.session.id, subject);
     props.onSubject(subject);
     refreshLibrary();
   }
@@ -190,6 +186,9 @@ export function SessionMenu(props: {
                   <small>{t("A conversa como na tela, com as fórmulas. Para um PDF, escolha \"Salvar como PDF\" na impressão.")}</small>
                 </span>
               </button>
+              <Show when={props.spent}>
+                <p class="export-spent">{t("Gasto nesta sessão: {spent}", { spent: props.spent! })}</p>
+              </Show>
             </div>
           }
         >

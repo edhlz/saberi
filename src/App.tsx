@@ -135,7 +135,7 @@ function UpdateToast() {
     <Presence when={updateOffer()} exit={SINK}>
       {(u) => (
         <div class="toast update-toast" role="status">
-          <Icon name="sparkle" size={16} />
+          <Icon name="download" size={16} />
           <div class="toast-main">
             <b>{t("Nova versão do Saberi")}</b>
             <span>
@@ -163,14 +163,19 @@ function UpdateToast() {
   );
 }
 
-function RailBtn(props: { icon: IconName; label: string; active?: boolean; badge?: boolean; onClick(): void }) {
+function RailBtn(props: { icon: IconName; label: string; active?: boolean; badge?: boolean; opens?: boolean; onClick(): void }) {
   const click = () => {
     // In a narrow window the sessions list covers the screen: any other tab closes it.
     if (narrow.matches && props.icon !== "sidebar") setDrawerOpen(false);
     props.onClick();
   };
   return (
-    <button class="rail-btn" classList={{ active: props.active }} onClick={click} data-label={props.label} aria-label={props.label}>
+    <button class="rail-btn" classList={{ active: props.active }} onClick={click} data-label={props.label} aria-label={props.label}
+      id={props.opens === undefined ? undefined : "sessions-toggle"}
+      aria-expanded={props.opens}
+      aria-controls={props.opens === undefined ? undefined : "sessions"}
+      aria-current={props.active && props.opens === undefined ? "page" : undefined}
+    >
       <Icon name={props.icon} size={18} />
       <Show when={props.badge}>
         <i class="rail-badge" />
@@ -193,9 +198,8 @@ export function App() {
     refreshLibrary();
     refreshDocs();
   };
-  // In a narrow window the sessions list covers the screen: it starts closed and gets out of the
-  // way of whatever is opened from it.
-  if (narrow.matches) setDrawerOpen(false);
+  // In a narrow window the sessions list covers the screen: it gets out of the way of whatever is
+  // opened from it.
   createEffect(on(route, () => narrow.matches && setDrawerOpen(false), { defer: true }));
 
   onMount(() => {
@@ -274,6 +278,7 @@ export function App() {
               icon="sidebar"
               label={drawerOpen() ? t("Recolher sessões (Ctrl+B)") : t("Mostrar sessões (Ctrl+B)")}
               active={drawerOpen()}
+              opens={drawerOpen()}
               onClick={() => setDrawerOpen(!drawerOpen())}
             />
             <RailBtn icon="home" label={t("Início ({replace})", { replace: "Ctrl+N" })} active={is("home")} onClick={newGoal} />

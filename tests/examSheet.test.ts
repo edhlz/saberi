@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { agreed, clock, parseCheck, parseExam, scored } from "../src/lib/study/examSheet";
+import { agreed, clock, parseCheck, parseExam, parseRun, scored } from "../src/lib/study/examSheet";
 import type { ExamItem } from "../src/lib/ipc";
 import { idea } from "./helpers";
 
@@ -93,4 +93,20 @@ test("clock", () => {
   expect(clock(65)).toBe("1:05");
   expect(clock(3729)).toBe("1:02:09");
   expect(clock(-3)).toBe("0:00");
+});
+
+describe("the exam left half done", () => {
+  const item: ExamItem = { node: "a", label: "A", prompt: "?", options: ["1", "2"], answer: 0, picked: 1, why: "" };
+  const kept = { items: [item, { ...item, picked: null }], at: 1, used: 42.5, limit: 240, subject: "Física" };
+
+  test("comes back as it was", () => {
+    expect(parseRun(JSON.stringify(kept))).toEqual(kept);
+    expect(parseRun(JSON.stringify({ ...kept, limit: null, subject: null }))).toEqual({ ...kept, limit: null, subject: null });
+  });
+  test("opens on a question it has", () => {
+    expect(parseRun(JSON.stringify({ ...kept, at: 9 }))?.at).toBe(1);
+  });
+  test("is left out when it can't be read", () => {
+    for (const raw of [null, "", "{", "null", "{}", '{"items":[]}', '{"items":[{"prompt":"?"}]}']) expect(parseRun(raw)).toBeNull();
+  });
 });

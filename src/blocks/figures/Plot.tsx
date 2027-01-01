@@ -297,6 +297,7 @@ export function Plot(props: { spec: PlotSpec }) {
                   max={s.max}
                   step={s.step}
                   value={vals()[s.name]}
+                  style={{ "--at": `${((vals()[s.name] - s.min) / (s.max - s.min || 1)) * 100}%` }}
                   onInput={(e) => setVals({ ...vals(), [s.name]: Number(e.currentTarget.value) })}
                 />
               </label>

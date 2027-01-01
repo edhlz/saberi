@@ -6,13 +6,19 @@ import { t } from "../lib/i18n";
 
 export function PhotoStrip(props: { photos: string[]; onRemove?: (i: number) => void; class?: string }) {
   const [open, setOpen] = createSignal<string | null>(null);
+  // The focus goes back to the photo it was opened from.
+  let from: HTMLElement | undefined;
+  const close = () => {
+    setOpen(null);
+    from?.focus();
+  };
   return (
     <>
       <div class={`photo-strip ${props.class ?? ""}`}>
         <For each={props.photos}>
           {(src, i) => (
             <span class="photo">
-              <button class="photo-open" onClick={() => setOpen(src)} title={t("Ver a foto")} aria-label={t("Ver a foto {n}", { n: i() + 1 })}>
+              <button class="photo-open" onClick={(e) => ((from = e.currentTarget), setOpen(src))} title={t("Ver a foto")} aria-label={t("Ver a foto {n}", { n: i() + 1 })}>
                 <img src={src} alt="" />
               </button>
               <Show when={props.onRemove}>
@@ -26,7 +32,7 @@ export function PhotoStrip(props: { photos: string[]; onRemove?: (i: number) => 
       </div>
       <Show when={open()}>
         {(src) => (
-          <div class="photo-view" role="dialog" aria-label={t("Foto")} onClick={() => setOpen(null)} onKeyDown={(e) => e.key === "Escape" && setOpen(null)} tabindex="-1" ref={(el) => requestAnimationFrame(() => el.focus())}>
+          <div class="photo-view" role="dialog" aria-modal="true" aria-label={t("Foto")} onClick={close} onKeyDown={(e) => (e.key === "Escape" ? close() : e.key === "Tab" && e.preventDefault())} tabindex="-1" ref={(el) => requestAnimationFrame(() => el.focus())}>
             <img src={src()} alt={t("Foto do material")} />
           </div>
         )}

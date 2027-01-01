@@ -16,16 +16,16 @@
   z-index: 60;
   padding: 24px;
   display: flex;
-  background: #000000b3;
+  background: var(--shade-deep);
 }
 .model.big {
   flex: 1;
   min-height: 0;
-  box-shadow: 0 24px 80px #000000aa;
+  box-shadow: var(--shadow-high);
 }
 .model .model-toggle.on {
   color: var(--sun);
-  border-color: #f3dc5555;
+  border-color: var(--now-line);
   background: var(--now-soft);
 }
 .model-saved {
@@ -74,7 +74,7 @@
 }
 .model-tree button.on {
   background: var(--now-soft);
-  border-color: #f3dc5555;
+  border-color: var(--now-line);
 }
 .model-n {
   flex: 0 0 24px;
@@ -152,7 +152,7 @@
   border-radius: 4px;
   font: 500 11px var(--mono);
   color: var(--fg);
-  background: #0b0b0dcc;
+  background: var(--veil);
   white-space: nowrap;
 }
 .model-reset {
@@ -226,7 +226,7 @@
   padding: 6px 10px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
-  background: #0b0b0dd9;
+  background: var(--veil);
   backdrop-filter: blur(6px);
 }
 .model-cut .seg {
@@ -240,7 +240,7 @@
 .model-cut input {
   flex: 1;
   min-width: 60px;
-  accent-color: var(--lilac);
+  --fill: var(--fg-2);
 }
 .model-cut output {
   flex: none;
