@@ -3,6 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // "/" opens in the visitor's language: the one picked in the bar, else the browser's first
+      // one that the site has. Here, and not in a component, so that English never flashes by.
+      (() => {
+        const KEY = "lang";
+        const PATHS = { en: "/", pt: "/pt-br", es: "/es" };
+        const pick = (e) => {
+          const a = e.target.closest?.("a[hreflang]");
+          try {
+            if (a) localStorage.setItem(KEY, a.hreflang.slice(0, 2));
+          } catch {}
+        };
+        addEventListener("click", pick, true);
+        addEventListener("auxclick", pick, true);
+        if (location.pathname !== "/") return;
+        let picked = null;
+        try {
+          picked = localStorage.getItem(KEY);
+        } catch {}
+        const wanted = [picked, ...(navigator.languages ?? [navigator.language])];
+        const lang = wanted.map((l) => l?.slice(0, 2).toLowerCase()).find((l) => Object.hasOwn(PATHS, l));
+        if (lang && lang !== "en") location.replace(PATHS[lang] + location.search + location.hash);
+      })();
+    </script>
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0e0e10" />
     <link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="32x32" />

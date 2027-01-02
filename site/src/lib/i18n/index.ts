@@ -1,6 +1,8 @@
 // The site's words, by the language in the address: English at /, Portuguese at /pt-br and
 // Spanish at /es. The components read them through useI18n(). Going from one language to another
 // loads the page anew (data-sveltekit-reload on the links), so words read once stay right.
+// A first visit to / goes to the browser's language: the script in app.html, which has its own
+// list of the addresses.
 import { page } from "$app/state";
 import { en } from "./en";
 import { es } from "./es";
